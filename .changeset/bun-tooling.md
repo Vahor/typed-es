@@ -2,4 +2,4 @@
 "@vahor/typed-es": patch
 ---
 
-Add native Bun linting and type checks alongside Biome’s existing checks.
+Use Bun canary through mise for local development and CI. Run `bun check` for type checking and `bun lint` with its default rules alongside Biome.
