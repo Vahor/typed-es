@@ -6,7 +6,7 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
 
 ### Prerequisites
 
-- **Bun >= 1.2.20** - Required for expect type features
+- Install and activate [mise](https://mise.jdx.dev/). Without shell activation, prefix each Bun command with `mise exec --`, for example `mise exec -- bun check`.
 
 ### Development Setup
 
@@ -17,9 +17,10 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
    cd typed-es
    ```
 
-2. Install dependencies:
+2. Install Bun 1.4.5 and Node 26 from `mise.toml`, then install dependencies:
 
    ```bash
+   mise install
    bun install
    ```
 
@@ -27,16 +28,18 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
 
    ```bash
    bun run build
-   bun run typecheck
+   bun check
+   bun test
    ```
 
 ## Development Workflow
 
-### Available Scripts
+### Development Commands
 
 - `bun run build` - Build the project
-- `bun run format` - Format code with Biome
-- `bun run typecheck` - Run TypeScript type checking
+- `bun run format` - Format code, organize imports and apply safe Biome lint fixes
+- `bun run format:check` - Check formatting, import order and Biome lint rules without writing files
+- `bun check` - Run TypeScript type checking
 
 ## Types of Contributions
 
@@ -72,13 +75,13 @@ If you need an aggregation that's not implemented:
 
 ### Type Testing
 
-Since this is a type-focused library, we primarily use TypeScript's compiler for testing:
+Run both commands. `bun test` runs the suite. `bun check` verifies the inferred types in `src` and `tests`.
 
 ```bash
-bun run typecheck  # This runs tsc --noEmit
+bun check
+bun test
 ```
 
-Most tests verify that types compile correctly and infer the expected shapes.
 
 ### Test Requirements
 
@@ -99,7 +102,7 @@ Most tests verify that types compile correctly and infer the expected shapes.
 5. **Create a changeset** (optional):
 
    ```bash
-   bunx @changesets/cli
+   bun run changeset
    ```
 
    - Choose "patch" for bug fixes, "minor" for new features, "major" for breaking changes (we follow semver since v1)
@@ -108,8 +111,9 @@ Most tests verify that types compile correctly and infer the expected shapes.
 6. **Ensure quality checks pass**:
 
    ```bash
-   bun run format
-   bun run typecheck
+   bun run format:check
+   bun check
+   bun test
    bun run build
    ```
 

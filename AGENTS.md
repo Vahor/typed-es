@@ -7,10 +7,11 @@ Always start by making a plan for your changes. Gather requirements, read issue 
 
 ## Build/Test/Lint Commands
 
-- **Build**: `bun run build` (uses build.ts)
-- **Format**: `bunx @biomejs/biome check ./ --write`
-- **Typecheck**: `bun typecheck`
-- **Test**: `bun test` (uses Bun test runner; Even tests pass, run typecheck to make sure types are correct ; Add `AGENT=1` env variable to reduce noise)
+- **Build**: `bun run build` (uses tsdown)
+- **Format**: `bun run format`
+- **Lint**: `bun run format:check` (Biome)
+- **Typecheck**: `bun check`
+- **Test**: `bun test` (uses Bun test runner; also run `bun check` to verify types. Add `AGENT=1` env variable to reduce noise)
 - **Test single file**: `bun test tests/index.test.ts`
 - **Adding changesets**:
 ```bash
@@ -26,7 +27,7 @@ EOF
 ## Code Style Guidelines
 
 - **Formatter**: Biome with tab indentation, double quotes for JS/TS
-- **Imports**: Auto-organize imports enabled, use type imports (`import type`)
+- **Imports**: Biome organizes imports. Use type imports (`import type`)
 - **Types**: Strict TypeScript, use `const` assertions, prefer type-only imports
 - **Naming**: camelCase for variables/functions, PascalCase for types/interfaces
 - **Comments**: Avoid comments unless necessary for complex type logic
@@ -37,10 +38,9 @@ EOF
 
 ## Project Specifics
 
-- Uses Bun as runtime and package manager
+- Uses Bun 1.4.5 as runtime and package manager (see `mise.toml`)
 - Complex TypeScript utility types for Elasticsearch query typing
-- Biome linting with recommended rules (noBannedTypes disabled)
-- Pre-commit hooks with husky and lint-staged
+- Pre-commit hooks with Husky run `bun run biome check --staged --no-errors-on-unmatched`
 - Export types and utilities for Elasticsearch type safety
 - Add changesets when making a pull request. Use "patch" for bug fixes, "minor" for new features, "major" for breaking changes.
 - When adding an aggregation, update the README.md table.

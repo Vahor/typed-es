@@ -135,7 +135,7 @@ describe("Field Extraction", () => {
 		test("Should fail if the index is not found", () => {
 			expectTypeOf<
 				TypedSearchResponse<typeof testQueries.invalidIndex, CustomIndexes>
-			>().toEqualTypeOf<"Index 'invalid' not found">;
+			>().toEqualTypeOf<"Index 'invalid' not found">();
 		});
 	});
 });
