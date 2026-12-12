@@ -53,6 +53,7 @@
 		"query"
 	],
 	"devDependencies": {
+		"@biomejs/biome": "2.6.4",
 		"@changesets/changelog-github": "^1.0.1",
 		"@changesets/cli": "^3.0.3",
 		"@elastic/elasticsearch": "^8.19.2",
@@ -70,6 +71,8 @@
 	"scripts": {
 		"prepare": "husky",
 		"build": "bunx tsdown",
+		"format": "biome format --write .",
+		"format:check": "biome format .",
 		"lint": "bunx --package bun@1.4.5-canary.20261212.1 bun lint --no-script",
 		"test": "bun test",
 		"ci:version": "bunx @changesets/cli version",

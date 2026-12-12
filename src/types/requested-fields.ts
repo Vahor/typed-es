@@ -47,13 +47,11 @@ type ExcludeSourceFields<
 			}
 		: Source extends object
 			? {
-					[
-						K in keyof Source as IsNever<
-							WildcardSearch<`${Prefix}${Extract<K, string>}`, Excludes>
-						> extends true
-							? K
-							: never
-					]: ExcludeSourceFields<
+					[K in keyof Source as IsNever<
+						WildcardSearch<`${Prefix}${Extract<K, string>}`, Excludes>
+					> extends true
+						? K
+						: never]: ExcludeSourceFields<
 						Source[K],
 						Excludes,
 						`${Prefix}${Extract<K, string>}.`
@@ -63,7 +61,8 @@ type ExcludeSourceFields<
 
 export type ExcludeQuerySource<Query, Source> = Query extends {
 	_source: infer Filter extends
-		{ excludes: readonly string[] } | { exclude: readonly string[] };
+		| { excludes: readonly string[] }
+		| { exclude: readonly string[] };
 }
 	? ExcludeSourceFields<
 			Source,

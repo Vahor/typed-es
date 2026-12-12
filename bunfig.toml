@@ -1,7 +1,3 @@
-[fmt]
-useTabs = true
-ignorePatterns = ["**/*.md", ".changeset/**"]
-
 [lint.rules]
 # Type utilities intentionally match broad types.
 "@typescript-eslint/no-empty-object-type" = "off"

@@ -28,9 +28,9 @@ export type StringStats<
 					avg_length: number;
 					entropy: number;
 				} & {
-					[
-						K in "distribution" as ShowDistribution extends true ? K : never
-					]: Record<string, number>;
+					[K in "distribution" as ShowDistribution extends true
+						? K
+						: never]: Record<string, number>;
 				}
 			>,
 			Field

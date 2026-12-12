@@ -31,7 +31,8 @@ describe("Moving Percentiles Pipeline Aggregation", () => {
 					doc_count: number;
 					the_percentile: { values: { "1.0": number; "99.0": number } };
 					the_movperc:
-						{ values: { "1.0": number; "99.0": number } } | undefined;
+						| { values: { "1.0": number; "99.0": number } }
+						| undefined;
 				}>;
 			};
 		}>();

@@ -75,10 +75,7 @@ export type TypedClient<E extends ElasticsearchIndexes> = Omit<
 	search<
 		Query extends TypedSearchRequest<E>,
 		O extends TransportOptions = TransportRequestOptionsWithOutMeta,
-	>(
-		query: Query,
-		options?: O,
-	): WithTransport<O, TypedSearchResponse<Query, E>>;
+	>(query: Query, options?: O): WithTransport<O, TypedSearchResponse<Query, E>>;
 
 	/**
 	 * Run multiple independent searches in a single request.

@@ -30,7 +30,9 @@ export type MergeProperties<
 
 // https://stackoverflow.com/a/73641837/12903953
 export type UnionToIntersection<U> = (
-	U extends any ? (k: U) => void : never
+	U extends any
+		? (k: U) => void
+		: never
 ) extends (k: infer I) => void
 	? Prettify<I>
 	: never;
@@ -102,7 +104,8 @@ export type Enumerate<T extends number, Acc extends number[] = []> = T extends 0
 		: Enumerate<T, [...Acc, Acc["length"]]>;
 
 export type RangeInclusive<T extends number, U extends number> =
-	U | Exclude<Enumerate<U>, Enumerate<T>>;
+	| U
+	| Exclude<Enumerate<U>, Enumerate<T>>;
 
 export type AtLeastOneOf<
 	T,
@@ -131,9 +134,10 @@ export type And<A, B> = A extends true
 export type Not<A> = A extends true ? false : true;
 
 export type AtMostN<T, N extends number, R extends unknown[] = []> =
-	R | (R["length"] extends N ? never : AtMostN<T, N, [T, ...R]>);
+	| R
+	| (R["length"] extends N ? never : AtMostN<T, N, [T, ...R]>);
 
-// prettier-ignore
+// biome-ignore format: formatting this will be ugly
 type CharCode<C extends string> = 
   C extends "0" ? 48 : C extends "1" ? 49 : C extends "2" ? 50 : C extends "3" ? 51 :
   C extends "4" ? 52 : C extends "5" ? 53 : C extends "6" ? 54 : C extends "7" ? 55 :

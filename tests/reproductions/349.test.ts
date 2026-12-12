@@ -47,7 +47,8 @@ describe("349", () => {
 							type: "aa",
 							query: { match_all: {} },
 							inner_hits: { size: 0, name: "hello" } as
-								{ size: 0; name: "hello" } | undefined,
+								| { size: 0; name: "hello" }
+								| undefined,
 						},
 					},
 				},

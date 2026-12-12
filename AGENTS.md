@@ -8,7 +8,7 @@ Always start by making a plan for your changes. Gather requirements, read issue 
 ## Build/Test/Lint Commands
 
 - **Build**: `bun run build` (uses tsdown)
-- **Format**: `bun fmt`
+- **Format**: `bun run format`
 - **Lint**: `bun lint` (uses a pinned Bun canary for native linting)
 - **Typecheck**: `bun check`
 - **Test**: `bun test` (uses Bun test runner; also run `bun check` to verify types. Add `AGENT=1` env variable to reduce noise)
@@ -26,7 +26,7 @@ EOF
 
 ## Code Style Guidelines
 
-- **Formatter**: bun fmt with tab indentation, double quotes for JS/TS
+- **Formatter**: Biome with tab indentation, double quotes for JS/TS
 - **Imports**: Use type imports (`import type`)
 - **Types**: Strict TypeScript, use `const` assertions, prefer type-only imports
 - **Naming**: camelCase for variables/functions, PascalCase for types/interfaces
@@ -40,7 +40,7 @@ EOF
 
 - Uses Bun 1.4.5 as runtime and package manager (see `mise.toml`)
 - Complex TypeScript utility types for Elasticsearch query typing
-- Pre-commit hooks with Husky run `bun fmt --check --staged` and `bun lint --staged`
+- Pre-commit hooks with Husky run `bunx biome format --staged --no-errors-on-unmatched` and `bun lint --staged`
 - Export types and utilities for Elasticsearch type safety
 - Add changesets when making a pull request. Use "patch" for bug fixes, "minor" for new features, "major" for breaking changes.
 - When adding an aggregation, update the README.md table.

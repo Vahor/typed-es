@@ -36,8 +36,8 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
 ### Development Commands
 
 - `bun run build` - Build the project
-- `bun fmt` - Format code
-- `bun fmt --check` - Verify formatting without writing files
+- `bun run format` - Format code with Biome
+- `bun run format:check` - Verify formatting without writing files
 - `bun lint` - Run Bun’s native linter. Bun 1.4.5 enables it only in canary builds, so this script uses `bunx` to fetch a pinned canary on first use.
 - `bun check` - Run TypeScript type checking
 
@@ -111,7 +111,7 @@ bun test
 6. **Ensure quality checks pass**:
 
    ```bash
-   bun fmt --check
+   bun run format:check
    bun lint
    bun check
    bun test

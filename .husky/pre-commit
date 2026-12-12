@@ -1,2 +1,2 @@
-bun fmt --check --staged
+bunx biome format --staged --no-errors-on-unmatched
 bun lint --staged

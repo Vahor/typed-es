@@ -75,9 +75,7 @@ type OverrideSearchResponse<
 					inner_hits: IsNever<ExtractHasChildInnerHitsKeys<Query>> extends true
 						? undefined
 						: {
-								[
-									K in ExtractHasChildInnerHitsKeys<Query> as K["name"]
-								]: Optional<
+								[K in ExtractHasChildInnerHitsKeys<Query> as K["name"]]: Optional<
 									{
 										hits: {
 											total: InnerHitsQueryTotal<Query>;
