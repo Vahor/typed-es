@@ -90,13 +90,12 @@ export type PossibleFields<
 		}[Extract<keyof Indexes, string>]
 	: Index extends keyof Indexes
 		? AllowVariants extends true
-			?
-					| FilterToOnlyLeaf<
-							WithVariants<JoinKeys<Indexes[Index], OnlyLeaf>>,
-							Indexes,
-							Extract<Index, string>
-					  >
-					| JoinKeys<Indexes[Index], OnlyLeaf>
+			? | FilterToOnlyLeaf<
+						WithVariants<JoinKeys<Indexes[Index], OnlyLeaf>>,
+						Indexes,
+						Extract<Index, string>
+				  >
+				| JoinKeys<Indexes[Index], OnlyLeaf>
 			: JoinKeys<Indexes[Index], OnlyLeaf>
 		: never;
 
@@ -626,7 +625,7 @@ type RecursiveExtractHasChild<Q> =
 							: Q[K] extends {
 										inner_hits: Optional<unknown>;
 										type: infer T extends string;
-									}
+								  }
 								? { name: T; optional: IsOptional<Q[K]["inner_hits"]> }
 								: never
 						: RecursiveExtractHasChild<Q[K]>;
@@ -715,8 +714,7 @@ export type SearchRequest = Pick<
 	_source?: estypes.SearchRequest["_source"] | SearchSourceRequest<string>;
 	fields?: estypes.SearchRequest["fields"] | SearchFieldsRequest<string>;
 	docvalue_fields?:
-		| estypes.SearchRequest["docvalue_fields"]
-		| SearchFieldsRequest<string>;
+		estypes.SearchRequest["docvalue_fields"] | SearchFieldsRequest<string>;
 	collapse?: SearchCollapseRequest<string>;
 };
 
@@ -725,12 +723,7 @@ export type SearchRequest = Pick<
  * The correct fix would be to override these types but as we don't really have to, we simply skip them.
  */
 type IssueWithReadonlyArray =
-	| "sort"
-	| "query"
-	| "index"
-	| "_source"
-	| "fields"
-	| "docvalue_fields";
+	"sort" | "query" | "index" | "_source" | "fields" | "docvalue_fields";
 
 /**
  * A type-safe Elasticsearch search request that provides autocomplete and validation
@@ -813,7 +806,6 @@ export type TypedSearchRequest<Indexes extends ElasticsearchIndexes> = Omit<
 	);
 
 export type ExtractAggs<V> = V extends
-	| { aggs: infer A }
-	| { aggregations: infer A }
+	{ aggs: infer A } | { aggregations: infer A }
 	? A
 	: never;

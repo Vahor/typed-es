@@ -20,16 +20,14 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - name: Setup Biome
-        uses: biomejs/setup-biome@v2.7.1
-        with:
-          version: latest
-      - name: Run Biome
-        run: biome ci .
+      - uses: jdx/mise-action@v5.6.0
+      - run: bun install --frozen-lockfile
+      - run: bun fmt --check
+      - run: bun lint
 
-  typecheck:
+  check:
     runs-on: ubuntu-latest
-    name: typecheck (${{ matrix.elasticsearch-version }}, ${{ matrix.typescript }})
+    name: check (${{ matrix.elasticsearch-version }}, ${{ matrix.typescript }})
     strategy:
       fail-fast: false
       matrix:
@@ -39,10 +37,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: oven-sh/setup-bun@v2.2.0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
+      - uses: jdx/mise-action@v5.6.0
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Install Elasticsearch ${{ matrix.elasticsearch-version }}
@@ -55,8 +50,12 @@ jobs:
         if: matrix.typescript == 'typescript-v6'
         run: bun add typescript@^6 --dev
 
-      - name: Run typecheck
-        run: bun run typecheck -- --extendedDiagnostics
+      - name: Check types
+        if: matrix.typescript == 'typescript'
+        run: bun check --timing
+      - name: Check TypeScript 6 compatibility
+        if: matrix.typescript == 'typescript-v6'
+        run: bunx tsc --noEmit --declaration --extendedDiagnostics
       - name: Run tests
         run: bun test
       - name: Build package

@@ -6,7 +6,7 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
 
 ### Prerequisites
 
-- **Bun >= 1.2.20** - Required for expect type features
+- **Bun 1.4.5** - Run `mise install` to install Bun and Node 26 from `mise.toml`, as CI does
 
 ### Development Setup
 
@@ -27,16 +27,19 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
 
    ```bash
    bun run build
-   bun run typecheck
+   bun check
+   bun test
    ```
 
 ## Development Workflow
 
-### Available Scripts
+### Development Commands
 
 - `bun run build` - Build the project
-- `bun run format` - Format code with Biome
-- `bun run typecheck` - Run TypeScript type checking
+- `bun fmt` - Format code
+- `bun fmt --check` - Verify formatting without writing files
+- `bun lint` - Run Bun’s native linter. Bun 1.4.5 enables it only in canary builds, so this script uses `bunx` to fetch a pinned canary on first use.
+- `bun check` - Run TypeScript type checking
 
 ## Types of Contributions
 
@@ -72,13 +75,13 @@ If you need an aggregation that's not implemented:
 
 ### Type Testing
 
-Since this is a type-focused library, we primarily use TypeScript's compiler for testing:
+Run both commands. `bun test` runs the suite. `bun check` verifies the inferred types in `src` and `tests`.
 
 ```bash
-bun run typecheck  # This runs tsc --noEmit
+bun check
+bun test
 ```
 
-Most tests verify that types compile correctly and infer the expected shapes.
 
 ### Test Requirements
 
@@ -108,8 +111,10 @@ Most tests verify that types compile correctly and infer the expected shapes.
 6. **Ensure quality checks pass**:
 
    ```bash
-   bun run format
-   bun run typecheck
+   bun fmt --check
+   bun lint
+   bun check
+   bun test
    bun run build
    ```
 

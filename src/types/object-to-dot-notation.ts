@@ -1,28 +1,16 @@
 import type { ArrayItem } from "./helpers";
 
 export type Primitive =
-	| string
-	| number
-	| boolean
-	| bigint
-	| symbol
-	| null
-	| undefined;
+	string | number | boolean | bigint | symbol | null | undefined;
 
 export type DotNotationLeaf = Primitive | Date | Function;
 
 export type JoinKeys<T, OnlyLeaf = false, Prefix extends string = ""> = {
 	[K in keyof T]: NonNullable<T[K]> extends
-		| DotNotationLeaf
-		| ReadonlyArray<DotNotationLeaf>
+		DotNotationLeaf | ReadonlyArray<DotNotationLeaf>
 		? `${Prefix}${Extract<K, string>}`
-		:
-				| (OnlyLeaf extends true ? never : `${Prefix}${Extract<K, string>}`)
-				| JoinKeys<
-						ArrayItem<T[K]>,
-						OnlyLeaf,
-						`${Prefix}${Extract<K, string>}.`
-				  >;
+		: | (OnlyLeaf extends true ? never : `${Prefix}${Extract<K, string>}`)
+			| JoinKeys<ArrayItem<T[K]>, OnlyLeaf, `${Prefix}${Extract<K, string>}.`>;
 }[keyof T];
 
 // Inverse steps

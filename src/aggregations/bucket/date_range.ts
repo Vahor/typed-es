@@ -27,13 +27,13 @@ type RangeOutput<
 						? `${FormatToKey<F>}-${FormatToKey<T>}`
 						: CustomKey
 				> & {
-					[K in "from" | "from_as_string" as F extends string
-						? K
-						: never]: K extends "from_as_string" ? string : number;
+					[
+						K in "from" | "from_as_string" as F extends string ? K : never
+					]: K extends "from_as_string" ? string : number;
 				} & {
-					[K in "to" | "to_as_string" as T extends string
-						? K
-						: never]: K extends "to_as_string" ? string : number;
+					[
+						K in "to" | "to_as_string" as T extends string ? K : never
+					]: K extends "to_as_string" ? string : number;
 				}
 			> &
 				AppendSubAggs<BaseQuery, E, Index, Agg>

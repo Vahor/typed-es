@@ -48,17 +48,13 @@ type IpRangeOutput<
 							? M
 							: `${FormatToKey<F>}-${FormatToKey<T>}`
 				> & {
-					[K in "from" as F extends string
-						? K
-						: M extends string
-							? K
-							: never]: M extends string ? string : F;
+					[
+						K in "from" as F extends string ? K : M extends string ? K : never
+					]: M extends string ? string : F;
 				} & {
-					[K in "to" as T extends string
-						? K
-						: M extends string
-							? K
-							: never]: M extends string ? string : T;
+					[
+						K in "to" as T extends string ? K : M extends string ? K : never
+					]: M extends string ? string : T;
 				} & AppendSubAggs<BaseQuery, E, Index, Agg>
 			>
 		: never;
