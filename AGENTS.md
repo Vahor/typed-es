@@ -9,7 +9,7 @@ Always start by making a plan for your changes. Gather requirements, read issue 
 
 - **Build**: `bun run build` (uses tsdown)
 - **Format**: `bun run format`
-- **Lint**: `bun lint`
+- **Lint**: `bun run format:check` (Biome) and `bun lint`
 - **Typecheck**: `bun check`
 - **Test**: `bun test` (uses Bun test runner; also run `bun check` to verify types. Add `AGENT=1` env variable to reduce noise)
 - **Test single file**: `bun test tests/index.test.ts`
@@ -27,7 +27,7 @@ EOF
 ## Code Style Guidelines
 
 - **Formatter**: Biome with tab indentation, double quotes for JS/TS
-- **Imports**: Use type imports (`import type`)
+- **Imports**: Biome organizes imports. Use type imports (`import type`)
 - **Types**: Strict TypeScript, use `const` assertions, prefer type-only imports
 - **Naming**: camelCase for variables/functions, PascalCase for types/interfaces
 - **Comments**: Avoid comments unless necessary for complex type logic
@@ -40,7 +40,7 @@ EOF
 
 - Uses Bun canary as runtime and package manager (see `mise.toml`)
 - Complex TypeScript utility types for Elasticsearch query typing
-- Pre-commit hooks with Husky run `bun run biome format --staged --no-errors-on-unmatched` and `bun lint --staged`
+- Pre-commit hooks with Husky run `bun run biome check --staged --no-errors-on-unmatched` and `bun lint --staged`
 - Export types and utilities for Elasticsearch type safety
 - Add changesets when making a pull request. Use "patch" for bug fixes, "minor" for new features, "major" for breaking changes.
 - When adding an aggregation, update the README.md table.

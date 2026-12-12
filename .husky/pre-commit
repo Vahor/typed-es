@@ -1,2 +1,2 @@
-bun run biome format --staged --no-errors-on-unmatched
+bun run biome check --staged --no-errors-on-unmatched
 bun lint --staged

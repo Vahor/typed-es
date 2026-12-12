@@ -37,8 +37,8 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
 ### Development Commands
 
 - `bun run build` - Build the project
-- `bun run format` - Format code with Biome
-- `bun run format:check` - Verify formatting without writing files
+- `bun run format` - Format code, organize imports and apply safe Biome lint fixes
+- `bun run format:check` - Check formatting, import order and Biome lint rules without writing files
 - `bun lint` - Run Bun’s native linter.
 - `bun check` - Run TypeScript type checking
 

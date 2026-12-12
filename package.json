@@ -71,8 +71,8 @@
 	"scripts": {
 		"prepare": "husky",
 		"build": "tsdown",
-		"format": "biome format --write .",
-		"format:check": "biome format .",
+		"format": "biome check --write .",
+		"format:check": "biome ci .",
 		"test": "bun test",
 		"ci:version": "changeset version",
 		"ci:publish": "bun run build && changeset publish"

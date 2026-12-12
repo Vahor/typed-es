@@ -2,4 +2,4 @@
 "@vahor/typed-es": patch
 ---
 
-Use Bun for linting and type checks while keeping Biome for formatting.
+Add native Bun linting and type checks alongside Biome’s existing checks.
