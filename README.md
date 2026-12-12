@@ -466,7 +466,7 @@ PRs are welcome to fix these limitations.
 
 ## Contributing
 
-Run `mise install` to set up Bun 1.4.5 and Node 26. See the [contributing guide](CONTRIBUTING.md) for setup and how to run `bun lint`, `bun run format`, and `bun check`.
+With mise activated, run `mise install` to set up Bun canary and Node 26. See the [contributing guide](CONTRIBUTING.md) for setup and how to run `bun lint`, `bun run format`, and `bun check`.
 
 ## License
 

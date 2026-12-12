@@ -6,7 +6,7 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
 
 ### Prerequisites
 
-- **Bun 1.4.5** - Run `mise install` to install Bun and Node 26 from `mise.toml`, as CI does
+- Install and activate [mise](https://mise.jdx.dev/). Without shell activation, prefix each Bun command with `mise exec --`, for example `mise exec -- bun lint`.
 
 ### Development Setup
 
@@ -17,9 +17,10 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
    cd typed-es
    ```
 
-2. Install dependencies:
+2. Install Bun canary and Node 26 from `mise.toml`, then install dependencies:
 
    ```bash
+   mise install
    bun install
    ```
 
@@ -38,7 +39,7 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
 - `bun run build` - Build the project
 - `bun run format` - Format code with Biome
 - `bun run format:check` - Verify formatting without writing files
-- `bun lint` - Run Bun’s native linter. Bun 1.4.5 enables it only in canary builds, so this script uses `bunx` to fetch a pinned canary on first use.
+- `bun lint` - Run Bun’s native linter.
 - `bun check` - Run TypeScript type checking
 
 ## Types of Contributions
@@ -102,7 +103,7 @@ bun test
 5. **Create a changeset** (optional):
 
    ```bash
-   bunx @changesets/cli
+   bun run changeset
    ```
 
    - Choose "patch" for bug fixes, "minor" for new features, "major" for breaking changes (we follow semver since v1)

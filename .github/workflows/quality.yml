@@ -27,7 +27,7 @@ jobs:
 
   check:
     runs-on: ubuntu-latest
-    name: check (${{ matrix.elasticsearch-version }}, ${{ matrix.typescript }})
+    name: typecheck (${{ matrix.elasticsearch-version }}, ${{ matrix.typescript }})
     strategy:
       fail-fast: false
       matrix:
@@ -55,7 +55,7 @@ jobs:
         run: bun check --timing
       - name: Check TypeScript 6 compatibility
         if: matrix.typescript == 'typescript-v6'
-        run: bunx tsc --noEmit --declaration --extendedDiagnostics
+        run: bun run tsc --noEmit --declaration --extendedDiagnostics
       - name: Run tests
         run: bun test
       - name: Build package
