@@ -34,10 +34,10 @@ describe("VariableWidthHistogram Aggregations", () => {
 		}>();
 
 		const buckets = [] as Aggregations["aggregations"]["prices"]["buckets"];
-		void buckets[0];
-		void buckets[1];
+		buckets[0];
+		buckets[1];
 		// @ts-expect-error: index out of bounds
-		void buckets[2];
+		buckets[2];
 	});
 
 	test("supports nested sub-aggregations in buckets", () => {
@@ -78,10 +78,10 @@ describe("VariableWidthHistogram Aggregations", () => {
 		}>();
 
 		const buckets = [] as Aggregations["aggregations"]["prices"]["buckets"];
-		void buckets[2];
-		void buckets[9];
+		buckets[2];
+		buckets[9];
 		// @ts-expect-error: index out of bounds
-		void buckets[10];
+		buckets[10];
 	});
 
 	test("fails when using an invalid field type", () => {

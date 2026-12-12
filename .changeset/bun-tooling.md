@@ -2,4 +2,4 @@
 "@vahor/typed-es": patch
 ---
 
-Use Bun canary through mise for local development and CI. Run `bun check` for type checking and `bun lint` with its default rules alongside Biome.
+Use `bun check` for type checking and manage Bun 1.4.5 and Node 26 through mise locally and in CI.
