@@ -17,8 +17,8 @@
         "typescript": "^7.0.2",
       },
       "peerDependencies": {
-        "@elastic/elasticsearch": ">=8.0.0",
-        "@elastic/transport": ">=8.0.0",
+        "@elastic/elasticsearch": "^8.0.0 || ^9.0.0",
+        "@elastic/transport": "^8.0.0 || ^9.0.0",
       },
     },
   },
