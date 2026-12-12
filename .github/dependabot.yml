@@ -6,6 +6,11 @@ updates:
     schedule:
       interval: "weekly"
     labels: ["dependencies"]
+    ignore:
+      - dependency-name: "@elastic/elasticsearch"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@elastic/transport"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
