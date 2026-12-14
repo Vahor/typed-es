@@ -1,5 +1,13 @@
 # @vahor/typed-es
 
+## 1.0.4
+
+### Patch Changes
+
+- [#495](https://github.com/Vahor/typed-es/pull/495) [`5911e92`](https://github.com/Vahor/typed-es/commit/5911e92978ed182b84ae35160fd22bfabb4e9fcb) Thanks [@Vahor](https://github.com/Vahor)! - Use `bun check` for type checking and manage Bun 1.4.5 and Node 26 through mise locally and in CI.
+
+- [#497](https://github.com/Vahor/typed-es/pull/497) [`f8187b6`](https://github.com/Vahor/typed-es/commit/f8187b6dc0a1733b1cfe898fb4aef0130a19052a) Thanks [@Vahor](https://github.com/Vahor)! - Declare support for versions 8 and 9 of `@elastic/elasticsearch` and `@elastic/transport` in the peer dependencies.
+
 ## 1.0.3
 
 ### Patch Changes
