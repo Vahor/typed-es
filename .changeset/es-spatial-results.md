@@ -2,4 +2,4 @@
 "@vahor/typed-es": major
 ---
 
-Treat coordinate objects and shapes as spatial inputs. Model absent bounds and centroids, and return sort values when requested by `geo_line`.
+Check for missing bounds and centroids when a spatial aggregation has no data.

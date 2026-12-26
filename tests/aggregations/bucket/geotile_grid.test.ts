@@ -3,10 +3,25 @@ import type {
 	InvalidFieldInAggregation,
 	InvalidPropertyTypeInAggregation,
 } from "../../../src/index";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { RangeInclusive } from "../../../src/types/helpers";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Geotile Aggregations", () => {
+	test("accept coordinate objects", () => {
+		type Aggregations = TypedSearchResponse<
+			{
+				index: "places";
+				aggs: { grid: { geotile_grid: { field: "point"; precision: 6 } } };
+			},
+			{ places: { point: { lat: number; lon: number } } }
+		>["aggregations"];
+
+		expectTypeOf<
+			Aggregations["grid"]["buckets"][number]["key"]
+		>().toEqualTypeOf<`6/${number}/${number}`>();
+	});
+
 	test("with default values", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",

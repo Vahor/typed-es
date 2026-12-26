@@ -152,7 +152,7 @@ export type AggregationTwoFieldTypeResult<
 	FirstField
 >;
 
-// A spatial mapping can be a single field even when its JSON representation is an object.
+// NOTE: Elasticsearch can map a coordinate object as one field.
 type SpatialValue =
 	| { lat: number; lon: number }
 	| { x: number; y: number }
