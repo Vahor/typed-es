@@ -6,6 +6,30 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Range Aggregations", () => {
+	test("format ranges with open endpoints", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				prices: {
+					range: {
+						field: "price";
+						format: "0.00";
+						ranges: [{ from: null; to: 100 }, { from: 100; key: "large" }];
+					};
+				};
+			}
+		>["aggregations"];
+
+		type Buckets = Aggregations["prices"]["buckets"];
+		expectTypeOf<Buckets[0]>().toEqualTypeOf<{
+			key: string;
+			doc_count: number;
+			to: 100;
+			to_as_string: string;
+		}>();
+		expectTypeOf<Buckets[1]["key"]>().toEqualTypeOf<"large">();
+	});
+
 	test("with from-to", () => {
 		const startRange = 100 as number;
 		const midRange = 200 as number;
