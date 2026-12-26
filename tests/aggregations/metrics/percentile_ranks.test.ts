@@ -21,8 +21,8 @@ describe("PercentileRanks Aggregation", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			load_time_ranks: {
 				values: {
-					"500.0": number;
-					"600.0": number;
+					"500.0": number | null;
+					"600.0": number | null;
 				};
 			};
 		}>();
@@ -45,13 +45,13 @@ describe("PercentileRanks Aggregation", () => {
 			load_time_ranks: {
 				values: [
 					{
-						key: "500.0";
-						value: number;
+						key: 500;
+						value: number | null;
 						value_as_string?: string;
 					},
 					{
-						key: "600.0";
-						value: number;
+						key: 600;
+						value: number | null;
 						value_as_string?: string;
 					},
 				];

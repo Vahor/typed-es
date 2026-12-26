@@ -1,19 +1,16 @@
-import type { ToDecimal } from "../../types/helpers";
-
-type DefaultPercents = [1, 5, 25, 50, 75, 95, 99];
-type GetPercents<Percents> = Percents extends number[]
-	? Percents
-	: DefaultPercents;
+import type { PercentileValues } from "../percentile-values";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-pipeline-percentiles-bucket-aggregation
  */
 export type PercentilesBucket<Agg> = Agg extends {
-	percentiles_bucket: { buckets_path: string; percents?: infer Percents };
+	percentiles_bucket: {
+		buckets_path: string;
+		percents?: infer Percents;
+		keyed?: infer Keyed;
+	};
 }
 	? {
-			values: {
-				[key in GetPercents<Percents>[number] as ToDecimal<key>]: number;
-			};
+			values: PercentileValues<Percents, Keyed>;
 		}
 	: never;

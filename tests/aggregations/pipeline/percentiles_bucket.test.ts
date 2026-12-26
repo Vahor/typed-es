@@ -29,9 +29,9 @@ describe("Percentiles Bucket Pipeline Aggregation", () => {
 			};
 			percentiles_monthly_sales: {
 				values: {
-					"25.0": number;
-					"50.0": number;
-					"75.0": number;
+					"25.0": number | null;
+					"50.0": number | null;
+					"75.0": number | null;
 				};
 			};
 		}>();
@@ -63,13 +63,13 @@ describe("Percentiles Bucket Pipeline Aggregation", () => {
 			};
 			percentiles_monthly_sales: {
 				values: {
-					"1.0": number;
-					"5.0": number;
-					"25.0": number;
-					"50.0": number;
-					"75.0": number;
-					"95.0": number;
-					"99.0": number;
+					"1.0": number | null;
+					"5.0": number | null;
+					"25.0": number | null;
+					"50.0": number | null;
+					"75.0": number | null;
+					"95.0": number | null;
+					"99.0": number | null;
 				};
 			};
 		}>();

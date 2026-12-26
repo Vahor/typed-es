@@ -31,13 +31,13 @@ describe("Percentiles Aggregation", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			load_time_outlier: {
 				values: {
-					"1.0": number;
-					"5.0": number;
-					"25.0": number;
-					"50.0": number;
-					"75.0": number;
-					"95.0": number;
-					"99.0": number;
+					"1.0": number | null;
+					"5.0": number | null;
+					"25.0": number | null;
+					"50.0": number | null;
+					"75.0": number | null;
+					"95.0": number | null;
+					"99.0": number | null;
 				};
 			};
 		}>();
@@ -58,9 +58,9 @@ describe("Percentiles Aggregation", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			load_time_outlier: {
 				values: {
-					"95.0": number;
-					"99.0": number;
-					"99.9": number;
+					"95.0": number | null;
+					"99.0": number | null;
+					"99.9": number | null;
 				};
 			};
 		}>();
@@ -82,38 +82,38 @@ describe("Percentiles Aggregation", () => {
 			load_time_outlier: {
 				values: [
 					{
-						key: "1.0";
-						value: number;
+						key: 1;
+						value: number | null;
 						value_as_string?: string;
 					},
 					{
-						key: "5.0";
-						value: number;
+						key: 5;
+						value: number | null;
 						value_as_string?: string;
 					},
 					{
-						key: "25.0";
-						value: number;
+						key: 25;
+						value: number | null;
 						value_as_string?: string;
 					},
 					{
-						key: "50.0";
-						value: number;
+						key: 50;
+						value: number | null;
 						value_as_string?: string;
 					},
 					{
-						key: "75.0";
-						value: number;
+						key: 75;
+						value: number | null;
 						value_as_string?: string;
 					},
 					{
-						key: "95.0";
-						value: number;
+						key: 95;
+						value: number | null;
 						value_as_string?: string;
 					},
 					{
-						key: "99.0";
-						value: number;
+						key: 99;
+						value: number | null;
 						value_as_string?: string;
 					},
 				];
@@ -162,5 +162,13 @@ describe("Percentiles Aggregation", () => {
 				Aggregations["input"]["load_time_outlier"]
 			>;
 		}>();
+	});
+
+	test("runtime percent arrays accept decimal keys", () => {
+		type Values = TestAggregationOutput<
+			"demo",
+			{ p: { percentiles: { field: "score"; percents: number[] } } }
+		>["aggregations"]["p"]["values"];
+		expectTypeOf<keyof Values>().toEqualTypeOf<`${number}`>();
 	});
 });
