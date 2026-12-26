@@ -692,13 +692,15 @@ export type OverwrittenSearchRequestFields =
 	| "query";
 
 type SearchSourceRequest<Field extends string> =
+	| Field
 	| RArray<Field>
-	| false
+	| boolean
 	| {
-			includes?: RArray<Field>;
-			include?: RArray<Field>;
-			excludes?: RArray<Field>;
-			exclude?: RArray<Field>;
+			exclude_vectors?: boolean;
+			includes?: Field | RArray<Field>;
+			include?: Field | RArray<Field>;
+			excludes?: Field | RArray<Field>;
+			exclude?: Field | RArray<Field>;
 	  };
 
 type SearchFieldsRequest<Field extends string> = RArray<

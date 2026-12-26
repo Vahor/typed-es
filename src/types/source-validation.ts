@@ -41,7 +41,7 @@ type ValidateSourceFieldList<
 				? ValidateSourceField<Fields[K], Index, Indexes>
 				: Fields[K];
 		}
-	: Fields;
+	: ValidateSourceField<Fields, Index, Indexes>;
 
 type ValidateSourceObject<
 	Source,
@@ -63,7 +63,7 @@ type ValidateSource<
 		? ValidateSourceFieldList<Source, Index, Indexes>
 		: Source extends object
 			? ValidateSourceObject<Source, Index, Indexes>
-			: Source;
+			: ValidateSourceField<Source, Index, Indexes>;
 
 export type ValidateTypedSearchRequest<
 	Indexes extends ElasticsearchIndexes,
