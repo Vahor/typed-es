@@ -701,10 +701,11 @@ type SearchSortOptions<Field extends string> = estypes.SortOptionsKeys &
 
 type SearchSortRequest<Field extends string> = Field | SearchSortOptions<Field>;
 
-// Accept reusable `as const` requests, including nested filters and aggregation arrays.
+// NOTE: Elasticsearch expects mutable arrays even in nested filters.
 type ReadonlyRequest<T> = T extends object
 	? { readonly [K in keyof T]: ReadonlyRequest<T[K]> }
 	: T;
+
 type SearchFiltersAndAggregations = {
 	post_filter?: ReadonlyRequest<estypes.SearchRequest["post_filter"]>;
 	aggs?: ReadonlyRequest<estypes.SearchRequest["aggs"]>;
@@ -728,9 +729,6 @@ export type SearchRequest = SearchFiltersAndAggregations &
 		collapse?: SearchCollapseRequest<string>;
 	};
 
-/**
- * These options have separate definitions to accommodate readonly arrays.
- */
 type ReadonlyRequestFields =
 	| "sort"
 	| "query"
