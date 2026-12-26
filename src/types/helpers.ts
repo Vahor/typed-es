@@ -133,7 +133,7 @@ export type And<A, B> = A extends true
 
 export type Not<A> = A extends true ? false : true;
 
-// Keep exact bounds for small literals without recursing for arbitrary bucket counts.
+// NOTE: Large tuples can exceed the compiler’s recursion limit.
 export type AtMostN<
 	T,
 	N extends number,
