@@ -181,7 +181,7 @@ describe("Leaf Function Aggregations", () => {
 								_source: {
 									total: number;
 								};
-								sort: Array<unknown>;
+								sort: undefined;
 								_score: number | null;
 							}>;
 						};

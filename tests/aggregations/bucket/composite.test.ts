@@ -162,7 +162,7 @@ describe("Composite Aggregations", () => {
 										_source: {
 											total: number;
 										};
-										sort: Array<unknown>;
+										sort: undefined;
 										_score: number | null;
 									}>;
 								};

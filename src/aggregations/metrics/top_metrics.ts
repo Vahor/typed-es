@@ -18,7 +18,9 @@ export type TopMetrics<
 				top: PrettyArray<{
 					sort: unknown[];
 					metrics: {
-						[k in Field]: TypeOfField<k, E, Index>;
+						[k in Field]: [TypeOfField<k, E, Index>] extends [never]
+							? unknown
+							: TypeOfField<k, E, Index>;
 					};
 				}>;
 			}
