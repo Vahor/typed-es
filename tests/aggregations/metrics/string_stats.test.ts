@@ -18,10 +18,10 @@ describe("String Stats Aggregation", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			rating_stats: {
 				count: number;
-				min_length: number;
-				max_length: number;
-				avg_length: number;
-				entropy: number;
+				min_length: number | null;
+				max_length: number | null;
+				avg_length: number | null;
+				entropy: number | null;
 			};
 		}>();
 	});
@@ -38,11 +38,11 @@ describe("String Stats Aggregation", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			rating_stats: {
 				count: number;
-				min_length: number;
-				max_length: number;
-				avg_length: number;
-				entropy: number;
-				distribution: Record<string, number>;
+				min_length: number | null;
+				max_length: number | null;
+				avg_length: number | null;
+				entropy: number | null;
+				distribution: Record<string, number> | null;
 			};
 		}>();
 	});

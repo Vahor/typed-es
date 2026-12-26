@@ -27,24 +27,24 @@ describe("Extended Stats Bucket Pipeline Aggregation", () => {
 			};
 			stats_monthly_sales: {
 				count: number;
-				min: number;
-				max: number;
-				avg: number;
+				min: number | null;
+				max: number | null;
+				avg: number | null;
 				sum: number;
 				sum_of_squares: number;
-				variance: number;
-				variance_population: number;
-				variance_sampling: number;
-				std_deviation: number;
-				std_deviation_population: number;
-				std_deviation_sampling: number;
+				variance: number | null;
+				variance_population: number | null;
+				variance_sampling: number | null;
+				std_deviation: number | null;
+				std_deviation_population: number | null;
+				std_deviation_sampling: number | null;
 				std_deviation_bounds: {
-					upper: number;
-					lower: number;
-					upper_population: number;
-					lower_population: number;
-					upper_sampling: number;
-					lower_sampling: number;
+					upper: number | null;
+					lower: number | null;
+					upper_population: number | null;
+					lower_population: number | null;
+					upper_sampling: number | null;
+					lower_sampling: number | null;
 				};
 				std_deviation_bounds_as_string?: {
 					upper: string;

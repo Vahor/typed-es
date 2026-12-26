@@ -11,7 +11,8 @@ export type StringStats<
 	Agg,
 > = Agg extends {
 	string_stats: {
-		field: infer Field extends string;
+		field?: infer Field extends string;
+		script?: unknown;
 		show_distribution?: infer ShowDistribution;
 	};
 }
@@ -23,14 +24,14 @@ export type StringStats<
 			Prettify<
 				{
 					count: number;
-					min_length: number;
-					max_length: number;
-					avg_length: number;
-					entropy: number;
+					min_length: number | null;
+					max_length: number | null;
+					avg_length: number | null;
+					entropy: number | null;
 				} & {
 					[K in "distribution" as ShowDistribution extends true
 						? K
-						: never]: Record<string, number>;
+						: never]: Record<string, number> | null;
 				}
 			>,
 			Field
