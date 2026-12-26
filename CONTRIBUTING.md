@@ -41,6 +41,10 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
 - `bun run format:check` - Check formatting, import order and Biome lint rules without writing files
 - `bun check` - Run TypeScript type checking
 
+### Measuring type instantiations
+
+Run `bun run tsc -p benchmarks --singleThreaded --extendedDiagnostics` with the locked TypeScript 7 compiler. Compare the `Instantiations` lines using the same fixture, lockfile and compiler on both revisions. For TypeScript 6 omit `--singleThreaded`. The fixture accesses nested buckets and adjacency keys so TypeScript evaluates the inferred response. Use `bun run tsc --singleThreaded --extendedDiagnostics` separately to measure the full suite, including test assertions.
+
 ## Types of Contributions
 
 ### 1. Adding Missing Elasticsearch Aggregations

@@ -11,32 +11,36 @@ export type Primitive =
 
 export type DotNotationLeaf = Primitive | Date | Function;
 
-export type JoinKeys<T, OnlyLeaf = false, Prefix extends string = ""> = {
-	[K in keyof T]: NonNullable<T[K]> extends
-		| DotNotationLeaf
-		| ReadonlyArray<DotNotationLeaf>
-		? `${Prefix}${Extract<K, string>}`
-		:
-				| (OnlyLeaf extends true ? never : `${Prefix}${Extract<K, string>}`)
-				| JoinKeys<
-						ArrayItem<T[K]>,
-						OnlyLeaf,
-						`${Prefix}${Extract<K, string>}.`
-				  >;
-}[keyof T];
+// An open dictionary already accepts every suffix. Avoid expanding generic schemas recursively.
+export type JoinKeys<
+	T,
+	OnlyLeaf = false,
+	Prefix extends string = "",
+> = T extends unknown
+	? string extends keyof T
+		? `${Prefix}${string}`
+		: {
+				[K in keyof T & string]-?: T[K] extends
+					| DotNotationLeaf
+					| ReadonlyArray<DotNotationLeaf>
+					? `${Prefix}${K}`
+					:
+							| (OnlyLeaf extends true ? never : `${Prefix}${K}`)
+							| JoinKeys<ArrayItem<T[K]>, OnlyLeaf, `${Prefix}${K}.`>;
+			}[keyof T & string]
+	: never;
 
 // Inverse steps
 
-export type RecursiveDotNotation<
-	T,
-	Path extends string,
-> = Path extends `${infer Key}.${infer Rest}`
-	? Key extends keyof T
-		? RecursiveDotNotation<ArrayItem<T[Key]>, Rest>
-		: never
-	: Path extends keyof T
-		? T[Path]
-		: never;
+export type RecursiveDotNotation<T, Path extends string> = T extends unknown
+	? Path extends `${infer Key}.${infer Rest}`
+		? Key extends keyof T
+			? RecursiveDotNotation<ArrayItem<T[Key]>, Rest>
+			: never
+		: Path extends keyof T
+			? T[Path]
+			: never
+	: never;
 
 export type FLAT_UNKNOWN = "FLAT_UNKNOWN";
 

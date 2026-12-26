@@ -34,22 +34,11 @@ import type {
 	WildcardSearch,
 } from "./types/wildcard-search";
 
-type WithVariants<T extends string> = `${T}.${string}` | T;
 type AllIndex = "_all";
 export type ElasticsearchIndex<Indexes extends ElasticsearchIndexes> =
 	| Extract<keyof Indexes, string>
 	| AllIndex
 	| RArray<Extract<keyof Indexes, string>>;
-
-type FilterToOnlyLeaf<
-	T extends string,
-	E extends ElasticsearchIndexes,
-	Index,
-> = Index extends string
-	? keyof {
-			[K in T as IsParentKeyALeaf<K, E, Index> extends true ? K : never]: K;
-		}
-	: never;
 
 /**
  * Extracts all possible field paths from an index, supporting nested objects via dot notation.
@@ -89,15 +78,11 @@ export type PossibleFields<
 			>;
 		}[Extract<keyof Indexes, string>]
 	: Index extends keyof Indexes
-		? AllowVariants extends true
-			?
-					| FilterToOnlyLeaf<
-							WithVariants<JoinKeys<Indexes[Index], OnlyLeaf>>,
-							Indexes,
-							Extract<Index, string>
-					  >
-					| JoinKeys<Indexes[Index], OnlyLeaf>
-			: JoinKeys<Indexes[Index], OnlyLeaf>
+		?
+				| JoinKeys<Indexes[Index], OnlyLeaf>
+				| (AllowVariants extends true
+						? `${JoinKeys<Indexes[Index], true>}.${string}`
+						: never)
 		: never;
 
 export type CanBeUsedInAggregation<
@@ -597,12 +582,20 @@ export type ElasticsearchOutputFields<
 	>,
 	OutputFields = MatchedFields | VariantFields,
 > = Type extends "_source"
-	? DeepPickFieldsForIndex<
-			{ [K in keyof E]: ExcludeQuerySource<QueryWithSource, E[K]> },
-			Index,
-			Extract<OutputFields, string>
-		>
-	: ElasticsearchFieldsResult<E, Index, OutputFields, VariantFields>;
+	? "_source" extends keyof QueryWithSource
+		? QueryWithSource["_source"] extends false
+			? {}
+			: DeepPickFieldsForIndex<
+					{ [K in keyof E]: ExcludeQuerySource<QueryWithSource, E[K]> },
+					Index,
+					Extract<OutputFields, string>
+				>
+		: Index extends AllIndex
+			? E[keyof E]
+			: E[Index]
+	: Extract<"fields" | "docvalue_fields", keyof QueryWithSource> extends never
+		? {}
+		: ElasticsearchFieldsResult<E, Index, OutputFields, VariantFields>;
 
 export type ExtractScriptFieldsKeys<Query extends SearchRequest> =
 	Query extends {

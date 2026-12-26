@@ -13,11 +13,6 @@ export type InvalidSourceField<
 	readonly "~error": `\`${Field}\` is not a valid field for index \`${Index}\``;
 };
 
-type ValidSourceFieldVariant<
-	Index extends string,
-	Indexes extends ElasticsearchIndexes,
-> = `${PossibleFields<Index, Indexes, true>}.${string}`;
-
 type ValidateSourceField<
 	Field,
 	Index extends string,
@@ -27,15 +22,13 @@ type ValidateSourceField<
 		? Field
 		: Field extends PossibleFields<Index, Indexes, false, true>
 			? Field
-			: Field extends ValidSourceFieldVariant<Index, Indexes>
-				? Field
-				: Field extends `${string}*${string}`
-					? IsNever<
-							WildcardSearch<PossibleFields<Index, Indexes>, Field>
-						> extends true
-						? InvalidSourceField<Field, Index>
-						: Field
-					: InvalidSourceField<Field, Index>
+			: Field extends `${string}*${string}`
+				? IsNever<
+						WildcardSearch<PossibleFields<Index, Indexes>, Field>
+					> extends true
+					? InvalidSourceField<Field, Index>
+					: Field
+				: InvalidSourceField<Field, Index>
 	: Field;
 
 type ValidateSourceFieldList<
