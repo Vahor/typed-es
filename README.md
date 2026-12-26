@@ -153,19 +153,23 @@ npm install -D @vahor/typed-es
 
 ### Aggregation inference and diagnostics
 
-Write your usual request with `aggs` or `aggregations`. Literal names give the most precise results. You can reuse filters or source lists declared with `as const`.
+Use literal field names for more precise results. Filters and field lists
+declared with `as const` can be reused across requests.
 
-| Request                                      | Inferred result                                                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `terms` on a string array                    | Each bucket has a single string key. Dynamic fields and scripts fall back to `string \| number`. |
-| `multi_terms`                                | A list of literal fields gives an ordered tuple of key values.                                   |
-| Named `filters` with `other_bucket: true`    | The default extra key is `_other_`. Set `other_bucket_key` to rename it.                         |
-| `percentiles` with `percents: [95]`          | Read `values["95.0"]`, or a numeric `key` of `95` with `keyed: false`. Values may be `null`.     |
-| `composite`                                  | `after_key` can be absent. Its fields follow the sources used for each bucket key.               |
-| `derivative`, `serial_diff`, `bucket_script` | A bucket can lack a result. Use optional chaining, for example `bucket.change?.value`.           |
-| `bucket_selector`, `bucket_sort`             | These modify their parent buckets without adding a result property.                              |
+- `terms` on a string array returns one string per bucket key. Scripts and
+  dynamic field names fall back to `string | number`.
+- `multi_terms` keeps the requested field order in each key tuple.
+- Named `filters` with `other_bucket: true` add `_other_` by default.
+  Use `other_bucket_key` to rename it.
+- For `percentiles` with `percents: [95]`, read `values["95.0"]`.
+  With `keyed: false`, look for the numeric key `95`. Values can be `null`.
+- Check for `after_key` before requesting another page of `composite` buckets.
+- A bucket can omit a `derivative`, `serial_diff` or `bucket_script` result.
+  Use optional chaining, for example `bucket.change?.value`.
+- `bucket_selector` and `bucket_sort` modify the parent buckets without
+  adding a result property.
 
-For a field name defined separately, use `satisfies` to get suggestions while preserving its literal type.
+Use `satisfies` to get field suggestions without losing the literal type.
 
 ```ts
 import type { AggregationField } from "@vahor/typed-es";
@@ -174,7 +178,10 @@ type Indexes = { orders: { total: number; status: "new" | "paid" } };
 const field = "status" satisfies AggregationField<"orders", Indexes>;
 ```
 
-If a field is missing or incompatible, inspect the inferred aggregation type in your editor. Its `error` and `hint` describe the problem. These diagnostics exist only in TypeScript. The library sends the original request unchanged.
+For supported field checks, hover over the aggregation result in your editor.
+Its `error` and `hint` explain invalid fields and incompatible types.
+These diagnostics exist only in TypeScript. `typedEs` returns the original
+request unchanged.
 
 ## Quick example
 
