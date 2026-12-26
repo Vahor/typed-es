@@ -54,7 +54,7 @@ describe("Reverse Nested Aggregations", () => {
 					doc_count_error_upper_bound: number;
 					sum_other_doc_count: number;
 					buckets: Array<{
-						key: string | number;
+						key: string;
 						doc_count: number;
 					}>;
 				};
@@ -123,13 +123,13 @@ describe("Reverse Nested Aggregations", () => {
 				doc_count: number;
 				top_usernames: {
 					buckets: Array<{
-						key: string | number;
+						key: string;
 						doc_count: number;
 						comment_to_issue: {
 							doc_count: number;
 							top_tags: {
 								buckets: Array<{
-									key: string | number;
+									key: string;
 									doc_count: number;
 								}>;
 							};

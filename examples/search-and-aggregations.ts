@@ -39,7 +39,7 @@ result.hits.hits[0]?._source;
 //                  ^? { id: string; name: string; created_at: string }
 
 result.aggregations.categories.buckets;
-//                  ^? Array<{ key: string | number; doc_count: number }>
+//                  ^? Array<{ key: string; doc_count: number }>
 
 result.aggregations.price_stats.avg;
 //                  ^? number | null

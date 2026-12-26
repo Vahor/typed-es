@@ -1,8 +1,5 @@
 import { describe, expectTypeOf, test } from "bun:test";
-import type {
-	InvalidFieldInAggregation,
-	InvalidFieldTypeInAggregation,
-} from "../../../src/index";
+import type { InvalidFieldInAggregation } from "../../../src/index";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Significant Terms Aggregations", () => {
@@ -53,7 +50,7 @@ describe("Significant Terms Aggregations", () => {
 		}>();
 	});
 
-	test("fails when using a field that is not a string", () => {
+	test("supports integer fields", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -64,15 +61,9 @@ describe("Significant Terms Aggregations", () => {
 				};
 			}
 		>;
-		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
-			significant_terms_agg: InvalidFieldTypeInAggregation<
-				"score",
-				"demo",
-				Aggregations["input"]["significant_terms_agg"],
-				number,
-				string
-			>;
-		}>();
+		expectTypeOf<
+			Aggregations["aggregations"]["significant_terms_agg"]["buckets"][number]["key"]
+		>().toEqualTypeOf<number>();
 	});
 
 	test("with avg sub aggregation", () => {
