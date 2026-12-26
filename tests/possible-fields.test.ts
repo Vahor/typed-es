@@ -3,6 +3,29 @@ import type { PossibleFields } from "../src/index";
 import type { CustomIndexes } from "./shared";
 
 describe("Field Extraction", () => {
+	test("open dictionaries retain the parent prefix", () => {
+		type Fields = PossibleFields<
+			"logs",
+			{ logs: { labels: Record<string, string>; id?: string } },
+			true,
+			true
+		>;
+		type Expected = "id" | `id.${string}` | `labels.${string}`;
+		expectTypeOf<Exclude<Fields, Expected>>().toEqualTypeOf<never>();
+		expectTypeOf<Exclude<Expected, Fields>>().toEqualTypeOf<never>();
+	});
+
+	test("include fields from either document shape", () => {
+		type Indexes = {
+			events: {
+				payload: { tags: readonly ("news" | "sport")[] } | { views: number };
+			};
+		};
+		expectTypeOf<PossibleFields<"events", Indexes, true>>().toEqualTypeOf<
+			"payload.tags" | "payload.views"
+		>();
+	});
+
 	describe("defaults (includes non-leaf)", () => {
 		test("handle nested fields", () => {
 			type Value = PossibleFields<"orders", CustomIndexes>;

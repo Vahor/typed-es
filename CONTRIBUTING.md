@@ -43,7 +43,22 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
 
 ### Measuring type instantiations
 
-Run `bun run tsc -p benchmarks --singleThreaded --extendedDiagnostics` with the locked TypeScript 7 compiler. Compare the `Instantiations` lines using the same fixture, lockfile and compiler on both revisions. For TypeScript 6 omit `--singleThreaded`. The fixture accesses nested buckets and adjacency keys so TypeScript evaluates the inferred response. Use `bun run tsc --singleThreaded --extendedDiagnostics` separately to measure the full suite, including test assertions.
+Compare `Instantiations` on both revisions with the same TypeScript version,
+lockfile and example. The example uses the local source and needs no running
+Elasticsearch server for type checking.
+
+```bash
+bun run tsc -p examples --singleThreaded --extendedDiagnostics
+```
+
+Run the root project to measure the library and its tests together.
+New assertions can increase this count even if the example improves.
+
+```bash
+bun run tsc --singleThreaded --extendedDiagnostics
+```
+
+Omit `--singleThreaded` with TypeScript 6.
 
 ## Types of Contributions
 
