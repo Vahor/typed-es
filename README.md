@@ -189,7 +189,7 @@ const firstHit = result.hits.hits[0];
 //    ^? { _source: { id: number; name: string }, fields: { created_at: string[] } }
 
 const buckets = result.aggregations.name_counts.buckets;
-//    ^? Array<{ key: string | number; doc_count: number }>
+//    ^? Array<{ key: string; doc_count: number }>
 ```
 
 See [`examples/search-and-aggregations.ts`](./examples/search-and-aggregations.ts) and the [`tests`](./tests) directory for more inference examples.
@@ -239,7 +239,7 @@ const aggregationBuckets = result.aggregations!.name_counts.buckets; // Array<{ 
 const result = await client.search(query);
 const total = result.hits.total; // number
 const firstHit = result.hits.hits[0]._source; // { id: number; created_at: string }
-const aggregationBuckets = result.aggregations.name_counts.buckets; // Array<{ key: string | number; doc_count: number }>
+const aggregationBuckets = result.aggregations.name_counts.buckets; // Array<{ key: string; doc_count: number }>
 ```
 
 </details>
@@ -352,8 +352,8 @@ const aggs = outputWithAggs.aggregations;
 const someAgg = aggs.some_agg;
 const someAggTerms = someAgg.buckets;
 for (const bucket of someAggTerms) {
-	// Here bucket is typed as { key: string | number; doc_count: number }
-	const key = bucket.key; // typed as string | number
+	// Here bucket is typed as { key: string; doc_count: number }
+	const key = bucket.key; // typed as string
 	const doc_count = bucket.doc_count; // typed as number
 }
 ```

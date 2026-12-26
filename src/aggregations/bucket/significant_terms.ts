@@ -9,6 +9,7 @@ import type {
 	BucketBase,
 	KeyedBucketBase,
 } from "../helpers";
+import type { TermKey } from "./term-key";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-significantterms-aggregation
@@ -23,12 +24,12 @@ export type SignificantTerms<
 			E,
 			Index,
 			Agg,
-			string,
+			string | number,
 			Prettify<
 				BucketBase & {
 					bg_count: number;
 					buckets: PrettyArray<
-						KeyedBucketBase<string> & {
+						KeyedBucketBase<TermKey<E, Index, Agg["significant_terms"]>> & {
 							score: number;
 							bg_count: number;
 						} & AppendSubAggs<BaseQuery, E, Index, Agg>

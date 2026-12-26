@@ -48,7 +48,7 @@ describe("Nested Aggregations", () => {
 					doc_count_error_upper_bound: number;
 					sum_other_doc_count: number;
 					buckets: Array<{
-						key: string | number;
+						key: string;
 						doc_count: number;
 					}>;
 				};
@@ -89,7 +89,7 @@ describe("Nested Aggregations", () => {
 					doc_count_error_upper_bound: number;
 					sum_other_doc_count: number;
 					buckets: Array<{
-						key: string | number;
+						key: string;
 						doc_count: number;
 					}>;
 				};
@@ -97,7 +97,7 @@ describe("Nested Aggregations", () => {
 					doc_count_error_upper_bound: number;
 					sum_other_doc_count: number;
 					buckets: Array<{
-						key: string | number;
+						key: string;
 						doc_count: number;
 					}>;
 				};

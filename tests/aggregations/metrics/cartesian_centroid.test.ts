@@ -48,7 +48,7 @@ describe("CartesianCentroid Aggregations", () => {
 				sum_other_doc_count: number;
 				doc_count_error_upper_bound: number;
 				buckets: {
-					key: string | number;
+					key: string;
 					doc_count: number;
 					centroid: {
 						location: {
