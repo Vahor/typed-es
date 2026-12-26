@@ -8,18 +8,11 @@ import type {
 } from ".";
 
 /**
- * Creates a type-safe Elasticsearch search query with automatic type inference for results.
+ * Return the query unchanged and infer the response from its literal fields.
+ * Check aggregation diagnostics on the inferred result of `client.search`.
  *
- * This is a pass-through function that provides type safety and autocomplete for your
- * Elasticsearch queries. It validates the `index` name and literal `_source` selections. The inferred response
- * includes field types and diagnostics for incompatible aggregations.
- *
- * @template Indexes - Your Elasticsearch index type definitions (automatically inferred)
- * @template Query - The search query (automatically inferred)
- *
- * @param _client - Your TypedClient instance (used for type inference only)
- * @param query - The Elasticsearch search query
- * @returns The query widened with all standard `estypes.SearchRequest` fields (except `OverwrittenSearchRequestFields`), so fields like `timeout`, `size`, and `from` can be assigned after creation
+ * @returns A query that still accepts standard options such as `timeout`,
+ * `size` and `from` after creation.
  *
  * @example
  * ```typescript
@@ -34,7 +27,6 @@ import type {
  *
  * const client = new Client({...}) as unknown as TypedClient<MyIndexes>;
  *
- * // Basic query with _source
  * const query = typedEs(client, {
  *   index: "products",
  *   _source: ["id", "name"]
@@ -46,10 +38,9 @@ import type {
  *
  * @example
  * ```typescript
- * // Query with wildcards in _source
  * const query = typedEs(client, {
  *   index: "products",
- *   _source: ["id", "*_at"]  // Matches created_at
+ *   _source: ["id", "*_at"]
  * });
  *
  * const result = await client.search(query);
@@ -58,7 +49,6 @@ import type {
  *
  * @example
  * ```typescript
- * // Query with aggregations
  * const query = typedEs(client, {
  *   index: "products",
  *   _source: ["name"],
@@ -70,7 +60,7 @@ import type {
  * });
  *
  * const result = await client.search(query);
- * // result.aggregations.price_stats contains typed stats output
+ * const count = result.aggregations.price_stats.count; // number
  * ```
  *
  * @see {@link TypedClient} for client setup

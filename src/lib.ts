@@ -85,7 +85,7 @@ export type PossibleFields<
 						: never)
 		: never;
 
-/** Fields suggested for aggregations. Dynamic names remain valid in requests. */
+/** Suggest leaf fields and variants without restricting dynamic requests. */
 export type AggregationField<
 	Index,
 	Indexes extends ElasticsearchIndexes,
@@ -114,7 +114,7 @@ type FieldTypeName<T> = T extends string
 					? `${FieldTypeName<Element>}[]`
 					: ToString<T>;
 
-/** Inspect `error` on the inferred result for an unknown field or parent object. */
+/** Inspect the inferred aggregation result for unknown or non-leaf fields. */
 export type InvalidFieldInAggregation<
 	Field extends string,
 	Index extends string,
@@ -126,22 +126,6 @@ export type InvalidFieldInAggregation<
 	hint: "Use AggregationField<Index, Indexes> to list leaf fields and variants";
 };
 
-/**
- * Error type returned when a field has the wrong type for an aggregation.
- *
- * @example
- * ```typescript
- * // Inspect the inferred aggregation result to see the field and expected type.
- * const query = typedEs(client, {
- *   index: "products",
- *   aggs: {
- *     avg_name: {
- *       avg: { field: "name" }  // Error: can't average strings
- *     }
- *   }
- * });
- * ```
- */
 export type InvalidFieldTypeInAggregation<
 	Field extends string,
 	Index extends string,
@@ -157,25 +141,6 @@ export type InvalidFieldTypeInAggregation<
 	hint: "Check the field type in your index definition and ensure it matches the aggregation requirements";
 };
 
-/**
- * Error type returned when an aggregation property has the wrong type.
- *
- * @example
- * ```typescript
- * // The result exposes the invalid precision and its allowed range.
- * const query = typedEs(client, {
- *   index: "products",
- *   aggs: {
- *     top_products: {
- *       geohash_grid: {
- *         field: "location",
- *         precision: 15
- *       }
- *     }
- *   }
- * });
- * ```
- */
 export type InvalidPropertyTypeInAggregation<
 	PropertyName extends string,
 	Aggregation,
