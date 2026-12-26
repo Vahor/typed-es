@@ -25,7 +25,9 @@ describe("Serial Differencing Pipeline Aggregation", () => {
 					key: number;
 					doc_count: number;
 					the_sum: { value: number; value_as_string?: string };
-					thirtieth_difference: { value: number; value_as_string?: string };
+					thirtieth_difference:
+						| undefined
+						| { value: number; value_as_string?: string };
 				}>;
 			};
 		}>();

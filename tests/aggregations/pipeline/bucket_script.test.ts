@@ -39,7 +39,9 @@ describe("Bucket Script Pipeline Aggregation", () => {
 						doc_count: number;
 						sales: { value: number; value_as_string?: string };
 					};
-					"t-shirt-percentage": { value: number; value_as_string?: string };
+					"t-shirt-percentage":
+						| undefined
+						| { value: number; value_as_string?: string };
 				}>;
 			};
 		}>();
