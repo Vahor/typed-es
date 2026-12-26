@@ -11,8 +11,8 @@ import type {
  * Creates a type-safe Elasticsearch search query with automatic type inference for results.
  *
  * This is a pass-through function that provides type safety and autocomplete for your
- * Elasticsearch queries. It validates the `index` name, `_source`, `fields`, and aggregations
- * against your defined index types, and enables automatic type inference for search results.
+ * Elasticsearch queries. It validates the `index` name and literal `_source` selections. The inferred response
+ * includes field types and diagnostics for incompatible aggregations.
  *
  * @template Indexes - Your Elasticsearch index type definitions (automatically inferred)
  * @template Query - The search query (automatically inferred)

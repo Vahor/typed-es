@@ -85,6 +85,12 @@ export type PossibleFields<
 						: never)
 		: never;
 
+/** Fields suggested for aggregations. Dynamic names remain valid in requests. */
+export type AggregationField<
+	Index,
+	Indexes extends ElasticsearchIndexes,
+> = PossibleFields<Index, Indexes, true, true>;
+
 export type CanBeUsedInAggregation<
 	Field extends string,
 	Index extends string,
@@ -92,39 +98,32 @@ export type CanBeUsedInAggregation<
 > =
 	IsStringLiteral<Field> extends false
 		? true
-		: Field extends PossibleFields<Index, E, true, true>
+		: Field extends AggregationField<Index, E>
 			? true
 			: false;
 
-/**
- * Error type returned when a field cannot be used in an aggregation.
- *
- * This typically occurs when:
- * - The field doesn't exist in the index
- * - The field is a parent object, not a leaf field
- *
- * @example
- * ```typescript
- * // Error: Field 'invalid_field' cannot be used in aggregation on 'products'
- * // Suggestion: Use one of: "id" | "name" | "price" | ...
- * const query = typedEs(client, {
- *   index: "products",
- *   aggs: {
- *     my_agg: {
- *       terms: { field: "invalid_field" }  // Error here
- *     }
- *   }
- * });
- * ```
- */
+type FieldTypeName<T> = T extends string
+	? "string"
+	: T extends number
+		? "number"
+		: T extends boolean
+			? "boolean"
+			: T extends Date
+				? "Date"
+				: T extends readonly (infer Element)[]
+					? `${FieldTypeName<Element>}[]`
+					: ToString<T>;
+
+/** Inspect `error` on the inferred result for an unknown field or parent object. */
 export type InvalidFieldInAggregation<
 	Field extends string,
 	Index extends string,
 	Aggregation,
 > = {
-	error: `Field '${Field}' cannot be used in aggregation on '${Index}'. Check that the field exists and is a leaf field (not a parent object).`;
+	error: `Unknown or non-leaf field '${Field}' in '${Index}'.`;
+	field: Field;
 	aggregation: Aggregation;
-	hint: "Use PossibleFields<Index, Indexes, true> to see valid fields for aggregations";
+	hint: "Use AggregationField<Index, Indexes> to list leaf fields and variants";
 };
 
 /**
@@ -132,7 +131,7 @@ export type InvalidFieldInAggregation<
  *
  * @example
  * ```typescript
- * // Error: Field 'name' on index 'products' has type 'string' but aggregation requires 'number'
+ * // Inspect the inferred aggregation result to see the field and expected type.
  * const query = typedEs(client, {
  *   index: "products",
  *   aggs: {
@@ -150,7 +149,7 @@ export type InvalidFieldTypeInAggregation<
 	got,
 	expected,
 > = {
-	error: `Field '${Field}' on index '${Index}' has type '${ToString<got>}' but aggregation requires '${ToString<expected>}'`;
+	error: `Field '${Field}' on index '${Index}' has type '${FieldTypeName<got>}' but aggregation requires '${FieldTypeName<expected>}'`;
 	field: Field;
 	aggregation: Aggregation;
 	got: got;
@@ -163,14 +162,14 @@ export type InvalidFieldTypeInAggregation<
  *
  * @example
  * ```typescript
- * // Error: Property 'size' expects 'number' but got 'string'
+ * // The result exposes the invalid precision and its allowed range.
  * const query = typedEs(client, {
  *   index: "products",
  *   aggs: {
  *     top_products: {
- *       terms: {
- *         field: "category",
- *         size: "10"  // Error: should be number, not string
+ *       geohash_grid: {
+ *         field: "location",
+ *         precision: 15
  *       }
  *     }
  *   }
@@ -183,7 +182,7 @@ export type InvalidPropertyTypeInAggregation<
 	got,
 	expected,
 > = {
-	error: `Property '${PropertyName}' has incorrect type`;
+	error: `Property '${PropertyName}' expects ${ToString<expected>}, got ${ToString<got>}`;
 	aggregation: Aggregation;
 	property: PropertyName;
 	got: got;

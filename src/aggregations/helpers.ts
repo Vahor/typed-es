@@ -47,6 +47,16 @@ type ExtractAggregationField<Aggregation> = {
 		: never;
 }[keyof Aggregation];
 
+type InvalidFields<
+	Field extends string,
+	Index extends string,
+	E extends ElasticsearchIndexes,
+> = Field extends unknown
+	? CanBeUsedInAggregation<Field, Index, E> extends true
+		? never
+		: Field
+	: never;
+
 export type AggregationFieldResult<
 	E extends ElasticsearchIndexes,
 	Index extends string,
@@ -56,7 +66,11 @@ export type AggregationFieldResult<
 > =
 	CanBeUsedInAggregation<Field, Index, E> extends true
 		? Result
-		: InvalidFieldInAggregation<Field, Index, Aggregation>;
+		: InvalidFieldInAggregation<
+				InvalidFields<Field, Index, E>,
+				Index,
+				Aggregation
+			>;
 
 type AggregationFieldTypeCheckResult<
 	E extends ElasticsearchIndexes,
