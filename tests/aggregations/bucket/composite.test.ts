@@ -178,7 +178,7 @@ describe("Composite Aggregations", () => {
 			{
 				page: {
 					composite: {
-						sources: [
+						sources: readonly [
 							{ state: { terms: { field: "status"; missing_bucket: true } } },
 							{
 								month: {

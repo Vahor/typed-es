@@ -1,1 +1,1 @@
-export type BucketsPath = string | string[] | Record<string, string>;
+export type BucketsPath = string | readonly string[] | Record<string, string>;

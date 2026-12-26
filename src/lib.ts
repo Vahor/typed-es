@@ -649,7 +649,8 @@ export type OverwrittenSearchRequestFields =
 	| "track_total_hits"
 	| "rest_total_hits_as_int"
 	| "sort"
-	| "query";
+	| "query"
+	| "post_filter";
 
 type SearchSourceRequest<Field extends string> =
 	| RArray<Field>
@@ -700,24 +701,37 @@ type SearchSortOptions<Field extends string> = estypes.SortOptionsKeys &
 
 type SearchSortRequest<Field extends string> = Field | SearchSortOptions<Field>;
 
-export type SearchRequest = Pick<
-	estypes.SearchRequest,
-	Exclude<OverwrittenSearchRequestFields, IssueWithReadonlyArray>
-> & {
-	index?: estypes.SearchRequest["index"] | RArray<string>;
-	_source?: estypes.SearchRequest["_source"] | SearchSourceRequest<string>;
-	fields?: estypes.SearchRequest["fields"] | SearchFieldsRequest<string>;
-	docvalue_fields?:
-		| estypes.SearchRequest["docvalue_fields"]
-		| SearchFieldsRequest<string>;
-	collapse?: SearchCollapseRequest<string>;
+// Accept reusable `as const` requests, including nested filters and aggregation arrays.
+type ReadonlyRequest<T> = T extends object
+	? { readonly [K in keyof T]: ReadonlyRequest<T[K]> }
+	: T;
+type SearchFiltersAndAggregations = {
+	post_filter?: ReadonlyRequest<estypes.SearchRequest["post_filter"]>;
+	aggs?: ReadonlyRequest<estypes.SearchRequest["aggs"]>;
+	aggregations?: ReadonlyRequest<estypes.SearchRequest["aggregations"]>;
 };
 
+export type SearchRequest = SearchFiltersAndAggregations &
+	Pick<
+		estypes.SearchRequest,
+		Exclude<
+			OverwrittenSearchRequestFields,
+			ReadonlyRequestFields | keyof SearchFiltersAndAggregations
+		>
+	> & {
+		index?: estypes.SearchRequest["index"] | RArray<string>;
+		_source?: estypes.SearchRequest["_source"] | SearchSourceRequest<string>;
+		fields?: estypes.SearchRequest["fields"] | SearchFieldsRequest<string>;
+		docvalue_fields?:
+			| estypes.SearchRequest["docvalue_fields"]
+			| SearchFieldsRequest<string>;
+		collapse?: SearchCollapseRequest<string>;
+	};
+
 /**
- * HACK: const Query modifier cause some search options to be readonly. which cause issues with estypes versions as it has mutable arrays in types.
- * The correct fix would be to override these types but as we don't really have to, we simply skip them.
+ * These options have separate definitions to accommodate readonly arrays.
  */
-type IssueWithReadonlyArray =
+type ReadonlyRequestFields =
 	| "sort"
 	| "query"
 	| "index"
@@ -781,29 +795,35 @@ type TypedSearchRequestForIndex<
 		| RArray<SearchSortRequest<PossibleFields<Index, Indexes, true, false>>>;
 };
 
-export type TypedSearchRequest<Indexes extends ElasticsearchIndexes> = Omit<
-	estypes.SearchRequest,
-	| "index"
-	| "_source"
-	| "fields"
-	| "docvalue_fields"
-	| "collapse"
-	| IssueWithReadonlyArray
-> &
-	(
-		| {
-				[K in Extract<keyof Indexes, string>]: TypedSearchRequestForIndex<
+export type TypedSearchRequest<Indexes extends ElasticsearchIndexes> =
+	SearchFiltersAndAggregations & {
+		query?:
+			| ReadonlyRequest<estypes.SearchRequest["query"]>
+			| Record<string, unknown>;
+	} & Omit<
+			estypes.SearchRequest,
+			| keyof SearchFiltersAndAggregations
+			| "index"
+			| "_source"
+			| "fields"
+			| "docvalue_fields"
+			| "collapse"
+			| ReadonlyRequestFields
+		> &
+		(
+			| {
+					[K in Extract<keyof Indexes, string>]: TypedSearchRequestForIndex<
+						Indexes,
+						K
+					>;
+			  }[Extract<keyof Indexes, string>]
+			| TypedSearchRequestForIndex<Indexes, AllIndex>
+			| TypedSearchRequestForIndex<
 					Indexes,
-					K
-				>;
-		  }[Extract<keyof Indexes, string>]
-		| TypedSearchRequestForIndex<Indexes, AllIndex>
-		| TypedSearchRequestForIndex<
-				Indexes,
-				Extract<keyof Indexes, string>,
-				RArray<Extract<keyof Indexes, string>>
-		  >
-	);
+					Extract<keyof Indexes, string>,
+					RArray<Extract<keyof Indexes, string>>
+			  >
+		);
 
 export type ExtractAggs<V> = V extends
 	| { aggs: infer A }
