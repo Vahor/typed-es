@@ -176,12 +176,12 @@ import type { AggregationField } from "@vahor/typed-es";
 
 type Indexes = { orders: { total: number; status: "new" | "paid" } };
 const field = "status" satisfies AggregationField<"orders", Indexes>;
+const aggs = { by_status: { terms: { field } } } as const;
 ```
 
-For supported field checks, hover over the aggregation result in your editor.
-Its `error` and `hint` explain invalid fields and incompatible types.
-These diagnostics exist only in TypeScript. `typedEs` returns the original
-request unchanged.
+Hover over the aggregation result in your editor. If a field check fails,
+`error` and `hint` explain why. These diagnostics exist only in TypeScript.
+`typedEs` returns the request unchanged.
 
 ## Quick example
 
