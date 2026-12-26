@@ -12,6 +12,15 @@ import {
 } from "../../shared";
 
 describe("Leaf Function Aggregations", () => {
+	test("infer an average from a script without a field", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{ computed: { avg: { script: { source: "return 1" } } } }
+		>["aggregations"];
+
+		expectTypeOf<Aggregations["computed"]["value"]>().toEqualTypeOf<number>();
+	});
+
 	test("metric nullability follows explicit null in the field definition", () => {
 		type Output = TypedSearchResponse<
 			{
