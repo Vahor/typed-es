@@ -10,7 +10,8 @@ export type MedianAbsoluteDeviation<
 	Agg,
 > = Agg extends {
 	median_absolute_deviation: {
-		field: infer Field extends string;
+		field?: infer Field extends string;
+		script?: unknown;
 	};
 }
 	? AggregationFieldTypeResult<
@@ -19,7 +20,7 @@ export type MedianAbsoluteDeviation<
 			Agg,
 			number,
 			{
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			},
 			Field

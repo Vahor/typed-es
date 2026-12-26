@@ -23,7 +23,7 @@ export type TTest<
 			FieldB,
 			number,
 			{
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			}
 		>

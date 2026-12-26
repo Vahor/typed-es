@@ -29,7 +29,7 @@ export type WeightedAvg<
 			WeightField,
 			number,
 			{
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			}
 		>

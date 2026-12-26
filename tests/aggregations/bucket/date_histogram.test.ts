@@ -54,7 +54,7 @@ describe("Date Histogram Aggregations", () => {
 						}>;
 					};
 					yearly_avg: {
-						value: number;
+						value: number | null;
 						value_as_string?: string;
 					};
 				}>;
