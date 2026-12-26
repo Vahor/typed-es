@@ -2,7 +2,7 @@ import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type { PrettyArray } from "../../types/helpers";
 import type { KeyedBucketBase } from "../helpers";
 
-// Elasticsearch orders each pair lexicographically. For unknown characters allow either order.
+// NOTE: Allow either order for characters outside printable ASCII.
 type PrintableAscii =
 	" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
 type Before<
