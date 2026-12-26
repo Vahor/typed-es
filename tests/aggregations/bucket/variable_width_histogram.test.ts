@@ -18,7 +18,7 @@ describe("VariableWidthHistogram Aggregations", () => {
 		>().toEqualTypeOf<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10>();
 	});
 
-	test("default", () => {
+	test("respect an explicit bucket limit", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -140,7 +140,7 @@ describe("VariableWidthHistogram Aggregations", () => {
 	});
 
 	test("large or runtime bucket counts remain usable", () => {
-		type A = TestAggregationOutput<
+		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
 				many: { variable_width_histogram: { field: "price"; buckets: 1000 } };
@@ -149,9 +149,11 @@ describe("VariableWidthHistogram Aggregations", () => {
 				};
 			}
 		>["aggregations"];
-		expectTypeOf<A["many"]["buckets"][number]["key"]>().toEqualTypeOf<number>();
 		expectTypeOf<
-			A["dynamic"]["buckets"][number]["min"]
+			Aggregations["many"]["buckets"][number]["key"]
+		>().toEqualTypeOf<number>();
+		expectTypeOf<
+			Aggregations["dynamic"]["buckets"][number]["min"]
 		>().toEqualTypeOf<number>();
 	});
 });
