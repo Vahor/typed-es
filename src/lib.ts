@@ -12,7 +12,6 @@ import type {
 	Optional,
 	RArray,
 	ToString,
-	UnionToIntersection,
 } from "./types/helpers";
 import type {
 	DotNotationLeaf,
@@ -283,11 +282,9 @@ export type ExtractAggsKey<Query extends SearchRequest> =
 type KeysOfUnion<T> = T extends unknown ? keyof T : never;
 
 type ObjectKeysWithSpecificKeys<T, TargetKeys extends string> = {
-	[k in keyof T]: T[k] extends Record<string, unknown>
-		? Extract<KeysOfUnion<T[k]>, TargetKeys> extends never
-			? never
-			: k
-		: never;
+	[k in keyof T]-?: Extract<KeysOfUnion<T[k]>, TargetKeys> extends never
+		? never
+		: k;
 }[keyof T];
 
 export type NextAggsParentKey<
@@ -407,10 +404,19 @@ export type AggregationOutput<
 	E extends ElasticsearchIndexes,
 	CurrentAggregationKey extends keyof ExtractAggs<Query>,
 	Index extends string = RequestedIndex<Query>,
-	Agg = UnionToIntersection<ExtractAggs<Query>[CurrentAggregationKey]>,
+	Agg = ExtractAggs<Query>[CurrentAggregationKey],
 	Outputs = AggregationOutputMap<BaseQuery, Query, E, Index, Agg>,
-	Key extends keyof Outputs = Extract<keyof Agg, keyof Outputs>,
-> = IsNever<CurrentAggregationKey> extends true ? never : Outputs[Key];
+	Key extends keyof Outputs = Extract<KeysOfUnion<Agg>, keyof Outputs>,
+> =
+	IsNever<CurrentAggregationKey> extends true
+		? never
+		: WithAggregationMetadata<Agg, Outputs[Key]>;
+
+type WithAggregationMetadata<Agg, Result> = Agg extends undefined
+	? undefined
+	: Agg extends { meta: infer Meta }
+		? Result & { meta: Meta }
+		: Result;
 
 export type AggregationOutputs<
 	BaseQuery extends SearchRequest,
@@ -421,7 +427,7 @@ export type AggregationOutputs<
 	IsNever<ExtractAggs<Query>> extends true
 		? never
 		: {
-				[K in Extract<keyof ExtractAggs<Query>, string>]: AggregationOutput<
+				[K in NextAggsParentKey<Query> & string]: AggregationOutput<
 					BaseQuery,
 					Query,
 					E,
@@ -435,18 +441,9 @@ export type AppendSubAggs<
 	E extends ElasticsearchIndexes,
 	Index extends string,
 	Agg extends Record<string, unknown>,
-> =
-	IsNever<NextAggsParentKey<Agg>> extends true
-		? {}
-		: {
-				[k in NextAggsParentKey<Agg>]: AggregationOutput<
-					BaseQuery,
-					Agg,
-					E,
-					k,
-					Index
-				>;
-			};
+> = Agg extends { aggs: unknown } | { aggregations: unknown }
+	? AggregationOutputs<BaseQuery, Agg, E, Index>
+	: {};
 
 /**
  * The base type for defining your Elasticsearch index mappings.
