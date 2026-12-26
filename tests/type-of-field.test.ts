@@ -3,6 +3,17 @@ import type { TypeOfField } from "../src/index";
 import type { CustomIndexes } from "./shared";
 
 describe("TypeOfField", () => {
+	test("look up a field present in only one document shape", () => {
+		type Indexes = {
+			events: {
+				payload: { tags: readonly ("news" | "sport")[] } | { views: number };
+			};
+		};
+		expectTypeOf<
+			TypeOfField<"payload.views", Indexes, "events">
+		>().toEqualTypeOf<number>();
+	});
+
 	test("handle simple fields", () => {
 		type Value = TypeOfField<"id", CustomIndexes, "orders">;
 		type Expected = CustomIndexes["orders"]["id"];
