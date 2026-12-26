@@ -2,7 +2,6 @@ import type { ToDecimal } from "../types/helpers";
 
 type DefaultPercents = [1, 5, 25, 50, 75, 95, 99];
 
-// Object properties use decimal strings. Array entries contain JSON numbers.
 export type PercentileValues<
 	P,
 	Keyed,
