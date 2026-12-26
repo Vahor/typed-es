@@ -6,7 +6,7 @@ describe("Filters Aggregations", () => {
 	test("reuse readonly filters in query, post_filter and filters", () => {
 		const filters = [
 			{ terms: { status: ["pending", "completed"] } },
-			{ term: { status: "cancelled" } },
+			{ range: { total: { gte: 100 } } },
 		] as const;
 
 		const query = typedEs(client, {
