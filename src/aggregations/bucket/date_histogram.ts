@@ -12,7 +12,8 @@ export type DateHistogram<
 	Agg,
 > = Agg extends {
 	date_histogram: {
-		field: infer Field extends string;
+		field?: infer Field extends string;
+		script?: unknown;
 		keyed?: infer Keyed;
 	};
 }
@@ -20,7 +21,7 @@ export type DateHistogram<
 			E,
 			Index,
 			Agg,
-			string,
+			string | Date,
 			Keyed extends true
 				? {
 						buckets: Record<

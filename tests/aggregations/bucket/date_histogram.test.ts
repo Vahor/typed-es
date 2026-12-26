@@ -109,7 +109,7 @@ describe("Date Histogram Aggregations", () => {
 				"demo",
 				Aggregations["input"]["sales_over_time"],
 				number,
-				string
+				string | Date
 			>;
 		}>();
 	});
