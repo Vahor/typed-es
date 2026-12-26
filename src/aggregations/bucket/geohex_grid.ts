@@ -1,9 +1,9 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type { PrettyArray, RangeInclusive } from "../../types/helpers";
 import type {
-	AggregationFieldResult,
 	AggregationPropertyTypeResult,
 	KeyedBucketBase,
+	SpatialFieldResult,
 } from "../helpers";
 
 type DefaultPrecision = 6;
@@ -24,7 +24,7 @@ export type GeoHexGrid<
 		precision?: infer Precision;
 	};
 }
-	? AggregationFieldResult<
+	? SpatialFieldResult<
 			E,
 			Index,
 			Agg,

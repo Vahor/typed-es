@@ -16,7 +16,7 @@ describe("CartesianBounds Aggregation", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			viewport: {
-				bounds: {
+				bounds?: {
 					top_left: {
 						x: number;
 						y: number;

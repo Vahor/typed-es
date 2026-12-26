@@ -1,6 +1,6 @@
 import type { ElasticsearchIndexes } from "../..";
 import type { EsPoint, EsShape } from "../../types/fields";
-import type { AggregationFieldTypeResult } from "../helpers";
+import type { SpatialFieldResult } from "../helpers";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-cartesian-centroid-aggregation
@@ -14,18 +14,18 @@ export type CartesianCentroid<
 		field: infer Field extends string;
 	};
 }
-	? AggregationFieldTypeResult<
+	? SpatialFieldResult<
 			E,
 			Index,
 			Agg,
-			EsPoint | EsShape,
 			{
-				location: {
+				location?: {
 					x: number;
 					y: number;
 				};
 				count: number;
 			},
-			Field
+			Field,
+			EsPoint | EsShape
 		>
 	: never;

@@ -17,7 +17,7 @@ describe("GeoBounds Aggregation", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			viewport: {
-				bounds: {
+				bounds?: {
 					top_left: {
 						lat: number;
 						lon: number;

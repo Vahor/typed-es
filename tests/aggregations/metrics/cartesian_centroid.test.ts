@@ -20,7 +20,7 @@ describe("CartesianCentroid Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			centroid: {
-				location: {
+				location?: {
 					x: number;
 					y: number;
 				};
@@ -51,7 +51,7 @@ describe("CartesianCentroid Aggregations", () => {
 					key: string | number;
 					doc_count: number;
 					centroid: {
-						location: {
+						location?: {
 							x: number;
 							y: number;
 						};

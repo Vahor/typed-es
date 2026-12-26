@@ -151,3 +151,30 @@ export type AggregationTwoFieldTypeResult<
 	>,
 	FirstField
 >;
+
+// A spatial mapping can be a single field even when its JSON representation is an object.
+type SpatialValue =
+	| { lat: number; lon: number }
+	| { x: number; y: number }
+	| { type: string; coordinates: readonly unknown[] };
+export type SpatialFieldResult<
+	E extends ElasticsearchIndexes,
+	Index extends string,
+	Aggregation,
+	Result,
+	Field extends string,
+	Expected = never,
+	Value = TypeOfField<Field, E, Index>,
+> =
+	NonNullable<ArrayItem<Value>> extends SpatialValue
+		? Result
+		: [Expected] extends [never]
+			? AggregationFieldResult<E, Index, Aggregation, Result, Field>
+			: AggregationFieldTypeResult<
+					E,
+					Index,
+					Aggregation,
+					Expected,
+					Result,
+					Field
+				>;

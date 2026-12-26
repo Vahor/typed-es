@@ -1,5 +1,5 @@
 import type { ElasticsearchIndexes } from "../..";
-import type { AggregationFieldResult } from "../helpers";
+import type { SpatialFieldResult } from "../helpers";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-cartesian-bounds-aggregation
@@ -13,12 +13,12 @@ export type CartesianBounds<
 		field: infer Field extends string;
 	};
 }
-	? AggregationFieldResult<
+	? SpatialFieldResult<
 			E,
 			Index,
 			Agg,
 			{
-				bounds: {
+				bounds?: {
 					top_left: {
 						x: number;
 						y: number;

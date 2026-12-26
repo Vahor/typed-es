@@ -1,5 +1,5 @@
 import type { ElasticsearchIndexes } from "../..";
-import type { AggregationFieldResult } from "../helpers";
+import type { SpatialFieldResult } from "../helpers";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-geobounds-aggregation
@@ -14,12 +14,12 @@ export type GeoBounds<
 		wrap_longitude?: boolean;
 	};
 }
-	? AggregationFieldResult<
+	? SpatialFieldResult<
 			E,
 			Index,
 			Agg,
 			{
-				bounds: {
+				bounds?: {
 					top_left: {
 						lat: number;
 						lon: number;

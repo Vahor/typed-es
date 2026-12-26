@@ -16,7 +16,7 @@ describe("Geo Centroid Aggregation", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			centroid: {
-				location: {
+				location?: {
 					lat: number;
 					lon: number;
 				};
@@ -47,7 +47,7 @@ describe("Geo Centroid Aggregation", () => {
 					key: string | number;
 					doc_count: number;
 					centroid: {
-						location: {
+						location?: {
 							lat: number;
 							lon: number;
 						};
