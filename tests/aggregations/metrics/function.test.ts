@@ -302,7 +302,7 @@ describe("Leaf Function Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			str_min: {
-				value: number | string;
+				value: number;
 				value_as_string?: string;
 			};
 			num_min: {
@@ -310,11 +310,11 @@ describe("Leaf Function Aggregations", () => {
 				value_as_string?: string;
 			};
 			date_min: {
-				value: number | string;
+				value: number;
 				value_as_string?: string;
 			};
 			str_max: {
-				value: number | string;
+				value: number;
 				value_as_string?: string;
 			};
 			num_max: {
@@ -322,7 +322,7 @@ describe("Leaf Function Aggregations", () => {
 				value_as_string?: string;
 			};
 			date_max: {
-				value: number | string;
+				value: number;
 				value_as_string?: string;
 			};
 			str_avg: InvalidFieldTypeInAggregation<
