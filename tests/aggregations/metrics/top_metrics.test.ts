@@ -3,6 +3,21 @@ import type { MetricAggregations } from "../../../src";
 import type { CustomIndexes, TestAggregationOutput } from "../../shared";
 
 describe("top_metrics Aggregations", () => {
+	test("allow a dynamic metric field", () => {
+		type Aggregations = TestAggregationOutput<
+			"orders",
+			{
+				summary: {
+					top_metrics: { metrics: { field: string }; sort: { total: "desc" } };
+				};
+			}
+		>["aggregations"];
+
+		expectTypeOf<
+			Aggregations["summary"]["top"][number]["metrics"][string]
+		>().toEqualTypeOf<unknown>();
+	});
+
 	test("accepts a union of object and array metric forms", () => {
 		type Output = MetricAggregations.TopMetrics<
 			CustomIndexes,

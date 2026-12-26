@@ -2,6 +2,17 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Top Hits Aggregations", () => {
+	test("omit disabled sources and preserve selected fields", () => {
+		type Aggregations = TestAggregationOutput<
+			"orders",
+			{ docs: { top_hits: { _source: false; fields: ["total"] } } }
+		>["aggregations"];
+
+		type Hit = Aggregations["docs"]["hits"]["hits"][number];
+		expectTypeOf<Hit["_source"]>().toEqualTypeOf<undefined>();
+		expectTypeOf<Hit["fields"]>().toEqualTypeOf<{ total: number[] }>();
+	});
+
 	test("top_hits query construction", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",

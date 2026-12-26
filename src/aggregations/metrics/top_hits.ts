@@ -36,7 +36,7 @@ export type TopHits<
 		}
 	: never;
 
-// Distribute over concrete indices before expanding field paths for a multi-index request.
+// NOTE: Each index can map the same field to a different type.
 type HitFields<
 	T extends Record<string, unknown>,
 	E extends ElasticsearchIndexes,
