@@ -2,4 +2,4 @@
 "@vahor/typed-es": major
 ---
 
-Allow null results from weighted averages, t-tests, median absolute deviation and average or extrema over empty buckets. Keep standalone numeric metric conventions unchanged.
+Check for `null` in `weighted_avg`, `t_test`, `median_absolute_deviation` and bucket averages or extrema.
