@@ -21,7 +21,7 @@ describe("Multi Terms Aggregations", () => {
 				doc_count_error_upper_bound: number;
 				sum_other_doc_count: number;
 				buckets: Array<{
-					key: (number | "pending" | "completed" | "cancelled")[];
+					key: ["pending" | "completed" | "cancelled", number];
 					key_as_string: `${string}|${string}`;
 					doc_count: number;
 				}>;
@@ -74,7 +74,7 @@ describe("Multi Terms Aggregations", () => {
 				doc_count_error_upper_bound: number;
 				sum_other_doc_count: number;
 				buckets: Array<{
-					key: (number | "pending" | "completed" | "cancelled")[];
+					key: ["pending" | "completed" | "cancelled", number];
 					key_as_string: `${string}|${string}`;
 					doc_count: number;
 					total_quantity: {

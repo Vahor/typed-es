@@ -2,10 +2,10 @@ import type {
 	AppendSubAggs,
 	ElasticsearchIndexes,
 	SearchRequest,
-	TypeOfField,
 } from "../../";
 import type { PrettyArray, SeparatedString } from "../../types/helpers";
 import type { AggregationFieldResult, KeyedBucketBase } from "../helpers";
+import type { TermError, TermKey } from "./term-key";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-multi-terms-aggregation
@@ -16,9 +16,12 @@ export type MultiTerms<
 	Index extends string,
 	Agg,
 > = Agg extends {
-	multi_terms: { terms: infer Terms extends Array<object> };
+	multi_terms: { terms: infer Terms extends readonly object[] };
 }
-	? Terms extends { field: infer Field extends string }[]
+	? Terms extends readonly {
+			field?: infer Field extends string;
+			script?: unknown;
+		}[]
 		? AggregationFieldResult<
 				E,
 				Index,
@@ -27,9 +30,12 @@ export type MultiTerms<
 					doc_count_error_upper_bound: number;
 					sum_other_doc_count: number;
 					buckets: PrettyArray<
-						KeyedBucketBase<Array<TypeOfField<Field, E, Index>>> & {
-							key_as_string: SeparatedString<"|", Terms["length"]>;
-						} & AppendSubAggs<BaseQuery, E, Index, Agg>
+						KeyedBucketBase<{
+							-readonly [K in keyof Terms]: TermKey<E, Index, Terms[K]>;
+						}> &
+							TermError<Agg["multi_terms"]> & {
+								key_as_string: SeparatedString<"|", Terms["length"]>;
+							} & AppendSubAggs<BaseQuery, E, Index, Agg>
 					>;
 				},
 				Field
