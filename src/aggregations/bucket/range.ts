@@ -9,14 +9,14 @@ import type {
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 
 type RangeSpec = {
-	from?: number | undefined;
-	to?: number | undefined;
+	from?: number | null;
+	to?: number | null;
 };
 
 type FormatToKey<N> =
 	IsNever<ToDecimal<N>> extends false
 		? ToDecimal<N>
-		: undefined extends N
+		: null extends N
 			? "*"
 			: ToString<N>;
 
@@ -27,19 +27,30 @@ type RangeOutput<
 	Agg extends Record<string, unknown>,
 	Ranges extends readonly RangeSpec[],
 > = {
-	[index in keyof Ranges]: Ranges[index] extends {
+	-readonly [index in keyof Ranges]: Ranges[index] extends {
 		from?: infer F;
 		to?: infer T;
 		key?: infer K;
 	}
 		? Prettify<
 				KeyedBucketBase<
-					K extends string ? K : `${FormatToKey<F>}-${FormatToKey<T>}`
+					K extends string
+						? K
+						: Agg extends { range: { format: string } }
+							? string
+							: `${FormatToKey<F>}-${FormatToKey<T>}`
 				> & {
 					[K in "from" as F extends number ? K : never]: F;
 				} & {
 					[K in "to" as T extends number ? K : never]: T;
-				} & AppendSubAggs<BaseQuery, E, Index, Agg>
+				} & (Agg extends { range: { format: string } }
+						? {
+								[P in "from_as_string" as F extends number ? P : never]: string;
+							} & {
+								[P in "to_as_string" as T extends number ? P : never]: string;
+							}
+						: {}) &
+					AppendSubAggs<BaseQuery, E, Index, Agg>
 			>
 		: never;
 };
@@ -54,7 +65,8 @@ export type Range<
 	Agg,
 > = Agg extends {
 	range: {
-		field: infer Field extends string;
+		field?: infer Field extends string;
+		script?: unknown;
 		keyed?: infer Keyed;
 		ranges: infer Ranges;
 	};
