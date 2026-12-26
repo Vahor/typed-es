@@ -127,4 +127,20 @@ describe("VariableWidthHistogram Aggregations", () => {
 			>;
 		}>();
 	});
+
+	test("large or runtime bucket counts remain usable", () => {
+		type A = TestAggregationOutput<
+			"demo",
+			{
+				many: { variable_width_histogram: { field: "price"; buckets: 1000 } };
+				dynamic: {
+					variable_width_histogram: { field: "price"; buckets: number };
+				};
+			}
+		>["aggregations"];
+		expectTypeOf<A["many"]["buckets"][number]["key"]>().toEqualTypeOf<number>();
+		expectTypeOf<
+			A["dynamic"]["buckets"][number]["min"]
+		>().toEqualTypeOf<number>();
+	});
 });
