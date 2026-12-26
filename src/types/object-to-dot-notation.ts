@@ -11,7 +11,7 @@ export type Primitive =
 
 export type DotNotationLeaf = Primitive | Date | Function;
 
-// An open dictionary already accepts every suffix. Avoid expanding generic schemas recursively.
+// NOTE: An open dictionary already accepts every remaining path.
 export type JoinKeys<
 	T,
 	OnlyLeaf = false,

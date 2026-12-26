@@ -2,4 +2,4 @@
 "@vahor/typed-es": major
 ---
 
-Infer each source independently, including missing buckets and formatted dates. Check for an absent `after_key` before using it as a pagination cursor.
+Check for a missing `after_key` before requesting the next `composite` page.

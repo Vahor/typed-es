@@ -215,11 +215,12 @@ const aggregationBuckets = result.aggregations!.name_counts.buckets; // any, ts 
 
 #### With manual type definitions
 
-This works, but it duplicates the query shape. If you add a field to `_source`, rename `name_counts`, or change the aggregation type, you must remember to update these types too.
+Manual types duplicate the query shape. Keep them in sync with `_source`
+and the aggregation names and types.
 
 ```ts
 const result = await client.search<
-	{ id: number; created_at: string },
+	{ id: number; name: string },
 	{
 		name_counts: {
 			buckets: Array<{ key: string; doc_count: number }>;
@@ -228,18 +229,21 @@ const result = await client.search<
 >(query);
 
 const total = result.hits.total; // number | estypes.SearchTotalHits | undefined
-const firstHit = result.hits.hits[0]; // { _source: { id: number; created_at: string; } | undefined, fields: Record<string, unknown> }
-const aggregationBuckets = result.aggregations!.name_counts.buckets; // Array<{ key: string; doc_count: number; }>
+const firstHit = result.hits.hits[0]?._source;
+//    ^? { id: number; name: string } | undefined
+const buckets = result.aggregations?.name_counts.buckets;
+//    ^? Array<{ key: string; doc_count: number }> | undefined
 ```
 
 #### With @vahor/typed-es
 
 ```ts
-// Automatic type inference - no manual definitions needed
 const result = await client.search(query);
 const total = result.hits.total; // number
-const firstHit = result.hits.hits[0]._source; // { id: number; created_at: string }
-const aggregationBuckets = result.aggregations.name_counts.buckets; // Array<{ key: string; doc_count: number }>
+const firstHit = result.hits.hits[0]?._source;
+//    ^? { id: number; name: string } | undefined
+const buckets = result.aggregations.name_counts.buckets;
+//    ^? Array<{ key: string; doc_count: number }>
 ```
 
 </details>
@@ -352,7 +356,6 @@ const aggs = outputWithAggs.aggregations;
 const someAgg = aggs.some_agg;
 const someAggTerms = someAgg.buckets;
 for (const bucket of someAggTerms) {
-	// Here bucket is typed as { key: string; doc_count: number }
 	const key = bucket.key; // typed as string
 	const doc_count = bucket.doc_count; // typed as number
 }
