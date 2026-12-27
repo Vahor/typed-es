@@ -200,18 +200,10 @@ const buckets = result.aggregations.name_counts.buckets;
 //    ^? Array<{ key: string; doc_count: number }>
 ```
 
-To get field suggestions, define `field` before the query and use
-`terms: { field }` in `name_counts`.
-
-```ts
-import type { AggregationField } from "@vahor/typed-es";
-
-const field = "name" satisfies AggregationField<"my-index", MyIndexes>;
-```
-
-If you write `field: "nmae"` directly in the query, hover over
-`result.aggregations.name_counts` to see the error and a hint before
-running the search.
+Hover over `result.aggregations.name_counts` to see the inferred result or
+a hint if the field is unknown. For autocomplete, import `AggregationField`
+from `@vahor/typed-es` as a type and write
+`field: "name" satisfies AggregationField<"my-index", MyIndexes>`.
 
 See [`examples/search-and-aggregations.ts`](./examples/search-and-aggregations.ts) and the [`tests`](./tests) directory for more inference examples.
 
