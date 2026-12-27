@@ -29,7 +29,7 @@ describe("GeoLine Aggregation", () => {
 		}>();
 	});
 
-	test("with terms aggregation", () => {
+	test("includes a line in each string-keyed city bucket", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{

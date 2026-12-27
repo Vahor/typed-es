@@ -4,7 +4,7 @@ import type { TypedSearchResponse } from "../../../src/override/search-response"
 import type { CustomIndexes, TestAggregationOutput } from "../../shared";
 
 describe("Terms Aggregations", () => {
-	test("preserve missing values, errors and dynamic keys", () => {
+	describe("bucket keys and document counts", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -21,21 +21,33 @@ describe("Terms Aggregations", () => {
 		>["aggregations"];
 
 		type State = Aggregations["states"]["buckets"][number];
-		expectTypeOf<State["key"]>().toEqualTypeOf<
-			CustomIndexes["orders"]["status"] | "unknown"
-		>();
-		expectTypeOf<
-			State["doc_count_error_upper_bound"]
-		>().toEqualTypeOf<number>();
-		expectTypeOf<
-			Aggregations["dynamic"]["buckets"][number]["key"]
-		>().toEqualTypeOf<string | number>();
-		expectTypeOf<
-			Aggregations["scripted"]["buckets"][number]["key"]
-		>().toEqualTypeOf<string | number>();
+
+		test("includes the missing value in the status key union", () => {
+			expectTypeOf<State["key"]>().toEqualTypeOf<
+				CustomIndexes["orders"]["status"] | "unknown"
+			>();
+		});
+
+		test("includes the per-bucket error bound when requested", () => {
+			expectTypeOf<
+				State["doc_count_error_upper_bound"]
+			>().toEqualTypeOf<number>();
+		});
+
+		test("allows string or number keys for a dynamic field name", () => {
+			expectTypeOf<
+				Aggregations["dynamic"]["buckets"][number]["key"]
+			>().toEqualTypeOf<string | number>();
+		});
+
+		test("allows string or number keys for a script", () => {
+			expectTypeOf<
+				Aggregations["scripted"]["buckets"][number]["key"]
+			>().toEqualTypeOf<string | number>();
+		});
 	});
 
-	test("without other aggs", () => {
+	test("infers scalar keys for numeric, array and enum fields", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -106,7 +118,7 @@ describe("Terms Aggregations", () => {
 		}>();
 	});
 
-	test("preserve key types across alternative document shapes", () => {
+	describe("fields on different variants of a document", () => {
 		type Aggregations = TypedSearchResponse<
 			{
 				index: "events";
@@ -122,9 +134,14 @@ describe("Terms Aggregations", () => {
 			}
 		>["aggregations"];
 
-		expectTypeOf<
-			Aggregations["by_tag"]["buckets"][number]["key"]
-		>().toEqualTypeOf<"news" | "sport">();
-		expectTypeOf<Aggregations["views"]["value"]>().toEqualTypeOf<number>();
+		test("infers literal bucket keys from the tags array", () => {
+			expectTypeOf<
+				Aggregations["by_tag"]["buckets"][number]["key"]
+			>().toEqualTypeOf<"news" | "sport">();
+		});
+
+		test("infers a numeric sum from the views field", () => {
+			expectTypeOf<Aggregations["views"]["value"]>().toEqualTypeOf<number>();
+		});
 	});
 });

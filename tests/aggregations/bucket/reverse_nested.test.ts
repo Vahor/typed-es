@@ -21,7 +21,7 @@ describe("Reverse Nested Aggregations", () => {
 		}>();
 	});
 
-	test("reverse_nested with multiple sub-aggregations", () => {
+	test("preserves string country keys and literal status keys", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -87,7 +87,7 @@ describe("Reverse Nested Aggregations", () => {
 		}>();
 	});
 
-	test("reverse_nested inside nested aggregation (documentation example)", () => {
+	test("infers string keys for comment authors and parent issue tags", () => {
 		type Aggregations = TestAggregationOutput<
 			"issues",
 			{

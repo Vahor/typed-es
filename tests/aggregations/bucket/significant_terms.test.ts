@@ -50,7 +50,7 @@ describe("Significant Terms Aggregations", () => {
 		}>();
 	});
 
-	test("supports integer fields", () => {
+	test("infers numeric bucket keys for an integer field", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{

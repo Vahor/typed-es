@@ -3,7 +3,7 @@ import type { InvalidFieldInAggregation } from "../../../src/index";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Rare Terms Aggregations", () => {
-	test("without other aggs", () => {
+	test("infers scalar keys for numeric, array and enum fields", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{

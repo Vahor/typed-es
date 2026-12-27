@@ -2,7 +2,7 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Top Hits Aggregations", () => {
-	test("top_hits query construction", () => {
+	test("keeps the selected street and sort values per product", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{

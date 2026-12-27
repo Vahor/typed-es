@@ -29,7 +29,7 @@ describe("CartesianCentroid Aggregations", () => {
 		}>();
 	});
 
-	test("inside a terms aggregation", () => {
+	test("includes a centroid and point count in each city bucket", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{

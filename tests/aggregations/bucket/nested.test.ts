@@ -21,7 +21,7 @@ describe("Nested Aggregations", () => {
 		}>();
 	});
 
-	test("nested with sub-aggregations", () => {
+	test("infers string keys for nested city buckets", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -56,7 +56,7 @@ describe("Nested Aggregations", () => {
 		}>();
 	});
 
-	test("nested with multiple sub-aggregations", () => {
+	test("infers string keys for both country and city buckets", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{

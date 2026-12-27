@@ -56,7 +56,7 @@ describe("Composite Aggregations", () => {
 		}>();
 	});
 
-	test("with multiple aggregations", () => {
+	test("preserves min, max and terms results in each composite bucket", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{

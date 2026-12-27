@@ -25,7 +25,7 @@ describe("Geo Centroid Aggregation", () => {
 		}>();
 	});
 
-	test("in a nested query", () => {
+	test("includes a centroid and point count in each city bucket", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
