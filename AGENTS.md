@@ -30,11 +30,24 @@ EOF
 - **Imports**: Biome organizes imports. Use type imports (`import type`)
 - **Types**: Strict TypeScript, use `const` assertions, prefer type-only imports
 - **Naming**: camelCase for variables/functions, PascalCase for types/interfaces
-- **Comments**: Avoid comments unless necessary for complex type logic
+- **Comments**: Explain non-obvious constraints with a short `// NOTE`.
+  Skip comments that repeat the type or test name.
+- **Documentation**: Wrap prose near 80 columns. Keep commands and URLs intact.
 - **Error handling**: Use TypeScript's type system for compile-time safety
 - **File structure**: Code in src/, tests in tests/ directory
 - **Backticks**: Add backticks around any field name, aggregation name, or index name in comments.
 - **Add issue name in branch name**: Never commit to main branch. Instead, create a branch with the issue number and name (can add agent name).
+
+### Type helpers
+
+Keep aggregation files focused on the request and response shapes. Check
+for an existing helper before adding one.
+
+- Put general type utilities in `src/types/helpers.ts` and shared aggregation
+  utilities in `src/aggregations/helpers.ts`.
+- Give complex logic such as bucket key generation its own file next to the
+  aggregation. Import internal helpers directly and keep them out of the
+  public exports.
 
 ## Project Specifics
 
@@ -42,9 +55,14 @@ EOF
 - Complex TypeScript utility types for Elasticsearch query typing
 - Pre-commit hooks with Husky run `bun run biome check --staged --no-errors-on-unmatched`
 - Export types and utilities for Elasticsearch type safety
-- Add changesets when making a pull request. Use "patch" for bug fixes, "minor" for new features, "major" for breaking changes.
+- Write each changeset as a short, user-facing changelog entry. Use `patch`
+  for fixes and `minor` for features. Confirm breaking changes with the
+  maintainer before proposing a `major` release.
 - When adding an aggregation, update the README.md table.
-- Each aggregation has a test file in tests/aggregations/[type]. The filename for the test file should be the same as the aggregation name but with .test.ts extension. The aggregation filename should contain the aggregation full name in snake_case. If you don't find it by listing the files, it does not exist yet.
+- Use the full Elasticsearch aggregation name in `snake_case`. Mirror the
+  implementation path in tests, e.g. `src/aggregations/bucket/terms.ts`
+  and `tests/aggregations/bucket/terms.test.ts`. Extend the existing suite
+  for each aggregation when a change affects several of them.
 - To add a new aggregation, you'll have to update lib.ts AggregationOutput type and probably NextAggsParentKey. Do not modify the other aggregation implementations unless requested.
 - When implementing tests, add a base case that uses the documentation example.
 - You don't need to update the CHANGELOG.md file.
