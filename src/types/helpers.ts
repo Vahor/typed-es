@@ -133,13 +133,29 @@ export type CidrIpv4<T extends number = number> = `${Ipv4}/${T}`;
 export type Ipv6 = string;
 export type CidrIpv6<T extends number = number> = `${Ipv6}/${T}`;
 
-type SortedBuckets<Buckets extends readonly unknown[], Child> = Child extends {
-	bucket_sort: { size: infer Size extends number };
-}
-	? Size extends number
-		? AtMostN<Buckets[number], Size>
-		: never
-	: AtMostN<Buckets[number], Buckets["length"]>;
+type BucketSortSize<Children> = {
+	[K in keyof Children]-?: Children[K] extends {
+		bucket_sort: { size: infer Size extends number };
+	}
+		? Size
+		: never;
+}[keyof Children];
+
+// NOTE: `AtMostN` stops at the first literal limit it reaches.
+type SortedBuckets<Buckets extends readonly unknown[], Size extends number> = [
+	Size,
+] extends [never]
+	? AtMostN<Buckets[number], Buckets["length"]>
+	: Size extends number
+		? AtMostN<
+				Buckets[number],
+				number extends Size
+					? Buckets["length"]
+					: number extends Buckets["length"]
+						? Size
+						: Size | Buckets["length"]
+			>
+		: never;
 
 // NOTE: Both pipelines can remove buckets, and `bucket_sort` can reorder them.
 export type PipelineBuckets<
@@ -153,7 +169,7 @@ export type PipelineBuckets<
 > = [Pipeline] extends [never]
 	? Buckets
 	: Buckets extends readonly unknown[]
-		? SortedBuckets<Buckets, Pipeline>
+		? SortedBuckets<Buckets, BucketSortSize<Children>>
 		: Partial<Buckets>;
 
 export type KeyedArrayToObject<O> = O extends readonly { key: string }[]
