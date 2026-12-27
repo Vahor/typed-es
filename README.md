@@ -150,7 +150,8 @@ npm install -D @vahor/typed-es
   Elasticsearch can still return `null` for empty inputs even when the field
   type excludes it. `sum`, `value_count` and `cardinality` stay numeric.
 - **Statistics** — In `stats` and `extended_stats`, `min`, `max` and `avg` can
-  be `null` for empty buckets.
+  be `null` for empty buckets. The same applies to `sum_of_squares` in
+  `extended_stats` and `extended_stats_bucket`.
 - **Source exclusions**: `_source.excludes` removes matching fields, including nested fields selected through parents or wildcards.
 - **Multi-search**: `msearch` responses preserve the type of each request pair.
 - **Async search**: `asyncSearch.get<typeof query>()` can recover the original response type.

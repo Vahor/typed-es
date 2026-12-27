@@ -10,7 +10,7 @@ export type Statistics = {
 	sum_as_string?: string;
 };
 export interface ExtendedStatistics extends Statistics {
-	sum_of_squares: number;
+	sum_of_squares: number | null;
 	sum_of_squares_as_string?: string;
 	variance: number | null;
 	variance_as_string?: string;
