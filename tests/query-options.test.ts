@@ -114,14 +114,14 @@ describe("Query Options", () => {
 			expectTypeOf<Source>().toEqualTypeOf<CustomIndexes["demo"]>();
 		});
 
-		test("empty array", () => {
+		test("an empty array returns the full source", () => {
 			const query = typedEs(client, {
 				index: "demo",
 				_source: [],
 			});
 			type Output = TypedSearchResponse<typeof query, CustomIndexes>;
 			type Source = Output["hits"]["hits"][0]["_source"];
-			expectTypeOf<Source>().toEqualTypeOf<{}>();
+			expectTypeOf<Source>().toEqualTypeOf<CustomIndexes["demo"]>();
 		});
 	});
 

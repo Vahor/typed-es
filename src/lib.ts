@@ -29,6 +29,7 @@ import type {
 	ExcludeQuerySource,
 	ExtractQueryFields,
 	ExtractQuerySource,
+	PartialSource,
 } from "./types/requested-fields";
 import type {
 	InverseWildcardSearch,
@@ -608,6 +609,21 @@ type ElasticsearchFieldsResult<
 					: never
 			>;
 
+type SourceResult<
+	Query,
+	E extends ElasticsearchIndexes,
+	Index extends string,
+	Fields,
+	Paths,
+	Document = Index extends AllIndex ? E[keyof E] : E[Index],
+> = string extends Fields
+	? PartialSource<Document>
+	: DeepPickFieldsForIndex<
+			{ [K in keyof E]: ExcludeQuerySource<Query, E[K]> },
+			Index,
+			Extract<Paths, string>
+		>;
+
 export type ElasticsearchOutputFields<
 	QueryWithSource extends Partial<SearchRequest>,
 	E extends ElasticsearchIndexes,
@@ -636,15 +652,31 @@ export type ElasticsearchOutputFields<
 		RequestedFields
 	>,
 	OutputFields = MatchedFields | VariantFields,
+	Source = QueryWithSource["_source"],
 > = Type extends "_source"
 	? "_source" extends keyof QueryWithSource
-		? QueryWithSource["_source"] extends false
-			? {}
-			: DeepPickFieldsForIndex<
-					{ [K in keyof E]: ExcludeQuerySource<QueryWithSource, E[K]> },
-					Index,
-					Extract<OutputFields, string>
-				>
+		? Source extends false
+			? undefined
+			: Source extends true | undefined | readonly []
+				? Index extends AllIndex
+					? E[keyof E]
+					: E[Index]
+				: Source extends string
+					? SourceResult<
+							QueryWithSource,
+							E,
+							Index,
+							Source,
+							| WildcardSearch<PossibleFieldPaths, Source>
+							| Extract<Source, PossibleFieldPaths>
+						>
+					: SourceResult<
+							QueryWithSource,
+							E,
+							Index,
+							RequestedFields,
+							MatchedFields | Extract<RequestedFields, PossibleFieldPaths>
+						>
 		: Index extends AllIndex
 			? E[keyof E]
 			: E[Index]

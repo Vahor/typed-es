@@ -7,6 +7,34 @@ import {
 import { type CustomIndexes, client } from "./shared";
 
 describe("RequestedFields", () => {
+	test("a scalar choice returns one field at a time", () => {
+		const field = "price" as "price" | "version";
+		const query = typedEs(client, { index: "demo", _source: field });
+		type Response = Awaited<ReturnType<typeof client.search<typeof query>>>;
+		expectTypeOf<Response["hits"]["hits"][number]["_source"]>().toEqualTypeOf<
+			{ price: number } | { version: string }
+		>();
+	});
+	test("a boolean flag can disable the entire source", () => {
+		const query = typedEs(client, { index: "demo", _source: true as boolean });
+		type Response = Awaited<ReturnType<typeof client.search<typeof query>>>;
+		expectTypeOf<Response["hits"]["hits"][number]["_source"]>().toEqualTypeOf<
+			CustomIndexes["demo"] | undefined
+		>();
+	});
+	test("a dynamic path can select just one nested property", () => {
+		const query = typedEs(client, {
+			index: "orders",
+			_source: "shipping_address.street" as string,
+		});
+		type Response = Awaited<ReturnType<typeof client.search<typeof query>>>;
+		type Source = Response["hits"]["hits"][number]["_source"];
+		expectTypeOf<Source["total"]>().toEqualTypeOf<number | undefined>();
+		expectTypeOf<
+			NonNullable<Source["shipping_address"]>["street"]
+		>().toEqualTypeOf<string | undefined>();
+	});
+
 	test("scalar source filters respect nested exclusions", () => {
 		const query = typedEs(client, {
 			index: "orders",

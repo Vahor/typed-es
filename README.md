@@ -139,7 +139,9 @@ npm install -D @vahor/typed-es
 
 ## What gets typed
 
-- **Search hits**: `_source` is inferred from the requested `_source` fields.
+- **Search hits** — A scalar `_source` selects one field at a time. An empty
+  list returns the full source. A runtime boolean can disable it entirely.
+  Multi-fields such as `name.keyword` are available through `fields`.
 - **Elasticsearch aggregations**: aggregation output types are inferred from the `aggs`/`aggregations` object.
 - **Requested fields**: `fields` and `docvalue_fields` appear on the response with the right field names.
 - **Script fields**: `script_fields` appear on the response under `fields` with `unknown` values.
