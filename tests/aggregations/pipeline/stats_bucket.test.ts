@@ -2,7 +2,7 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Stats Bucket Pipeline Aggregation", () => {
-	test("computes stats across buckets", () => {
+	test("allows null min, max and avg across monthly sales buckets", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{

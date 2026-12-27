@@ -49,7 +49,7 @@ describe("msearch aggregation response types", () => {
 		>().toEqualTypeOf<CustomIndexes["issues"] | CustomIndexes["reviews"]>();
 	});
 
-	test("preserves different aggregations per search", () => {
+	test("keeps nullable stats and status buckets in separate responses", () => {
 		const query = {
 			index: "demo",
 			searches: [

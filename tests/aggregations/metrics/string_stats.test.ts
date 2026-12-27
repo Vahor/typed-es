@@ -6,7 +6,7 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("String Stats Aggregation", () => {
-	test("simple", () => {
+	test("allows null lengths and entropy while keeping count numeric", () => {
 		type Aggregations = TestAggregationOutput<
 			"reviews",
 			{
@@ -26,7 +26,7 @@ describe("String Stats Aggregation", () => {
 		}>();
 	});
 
-	test("with show_distribution", () => {
+	test("includes a nullable distribution when show_distribution is true", () => {
 		type Aggregations = TestAggregationOutput<
 			"reviews",
 			{

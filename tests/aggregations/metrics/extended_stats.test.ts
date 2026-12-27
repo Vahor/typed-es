@@ -6,7 +6,7 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Extended Stats Aggregations", () => {
-	test("with extended_stats on number field", () => {
+	test("allows null variance and deviation bounds for empty input", () => {
 		type Aggregations = TestAggregationOutput<
 			"test_types",
 			{
