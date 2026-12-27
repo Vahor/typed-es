@@ -9,8 +9,10 @@ export type BucketScript<Agg> = Agg extends {
 		script: unknown;
 	};
 }
-	? {
-			value: number;
-			value_as_string?: string;
-		}
+	?
+			| {
+					value: number;
+					value_as_string?: string;
+			  }
+			| undefined
 	: never;

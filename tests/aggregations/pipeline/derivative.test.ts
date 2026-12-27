@@ -23,11 +23,13 @@ describe("Derivative Pipeline Aggregation", () => {
 					key: number;
 					doc_count: number;
 					sales: { value: number; value_as_string?: string };
-					sales_deriv: {
-						value: number;
-						normalized_value?: number;
-						value_as_string?: string;
-					};
+					sales_deriv:
+						| undefined
+						| {
+								value: number;
+								normalized_value?: number;
+								value_as_string?: string;
+						  };
 				}>;
 			};
 		}>();
@@ -54,11 +56,13 @@ describe("Derivative Pipeline Aggregation", () => {
 					key: number;
 					doc_count: number;
 					sales: { value: number; value_as_string?: string };
-					sales_deriv: {
-						value: number;
-						normalized_value: number;
-						value_as_string?: string;
-					};
+					sales_deriv:
+						| undefined
+						| {
+								value: number;
+								normalized_value: number;
+								value_as_string?: string;
+						  };
 				}>;
 			};
 		}>();

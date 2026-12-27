@@ -10,7 +10,8 @@ export type Boxplot<
 	Agg,
 > = Agg extends {
 	boxplot: {
-		field: infer Field extends string;
+		field?: infer Field extends string;
+		script?: unknown;
 	};
 }
 	? AggregationFieldTypeResult<

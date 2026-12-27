@@ -6,8 +6,10 @@ import type { BucketsPath } from "../../types/helpers";
 export type SerialDiff<Agg> = Agg extends {
 	serial_diff: { buckets_path: BucketsPath };
 }
-	? {
-			value: number;
-			value_as_string?: string;
-		}
+	?
+			| {
+					value: number;
+					value_as_string?: string;
+			  }
+			| undefined
 	: never;

@@ -6,12 +6,14 @@ import type { Prettify } from "../../types/helpers";
 export type Derivative<Agg> = Agg extends {
 	derivative: infer Derivative extends { buckets_path: string };
 }
-	? Prettify<
-			{
-				value: number;
-				value_as_string?: string;
-			} & (Derivative extends { unit: string }
-				? { normalized_value: number }
-				: { normalized_value?: number })
-		>
+	?
+			| Prettify<
+					{
+						value: number;
+						value_as_string?: string;
+					} & (Derivative extends { unit: string }
+						? { normalized_value: number }
+						: { normalized_value?: number })
+			  >
+			| undefined
 	: never;
