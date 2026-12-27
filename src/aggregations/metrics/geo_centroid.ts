@@ -1,5 +1,5 @@
 import type { ElasticsearchIndexes } from "../..";
-import type { AggregationFieldResult } from "../helpers";
+import type { SpatialFieldResult } from "../../types/spatial-field";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-geocentroid-aggregation
@@ -13,12 +13,12 @@ export type GeoCentroid<
 		field: infer Field extends string;
 	};
 }
-	? AggregationFieldResult<
+	? SpatialFieldResult<
 			E,
 			Index,
 			Agg,
 			{
-				location: {
+				location?: {
 					lat: number;
 					lon: number;
 				};

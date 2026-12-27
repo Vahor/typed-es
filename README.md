@@ -262,9 +262,11 @@ type CustomIndexes = {
 ```
 
 <details>
-    <summary>For complex types like "point", "shape" even "date" we currently assume that the type is <code>string</code>.</summary>
+<summary>How should I type coordinates and dates?</summary>
 
-ex:
+Match the document shape stored in `_source`. For example, consider this
+mapping for a Cartesian point and a date.
+
 ```json
 {
 	"mappings": {
@@ -280,12 +282,12 @@ ex:
 }
 ```
 
-would give:
+This example stores coordinates as objects and dates as ISO strings.
 
 ```ts
 type CustomIndexes = {
 	"first-index": {
-		location: string;
+		location: { x: number; y: number };
 		date: string;
 	};
 };

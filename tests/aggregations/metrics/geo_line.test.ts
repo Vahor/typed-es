@@ -1,8 +1,31 @@
 import { describe, expectTypeOf, test } from "bun:test";
 import type { InvalidFieldInAggregation } from "../../../src/index";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("GeoLine Aggregation", () => {
+	test("returns numeric sort values when include_sort is true", () => {
+		type Aggregations = TypedSearchResponse<
+			{
+				index: "places";
+				aggs: {
+					path: {
+						geo_line: {
+							point: { field: "point" };
+							sort: { field: "date" };
+							include_sort: true;
+						};
+					};
+				};
+			},
+			{ places: { point: { lat: number; lon: number }; date: Date } }
+		>["aggregations"];
+
+		expectTypeOf<
+			Aggregations["path"]["properties"]["sort_values"]
+		>().toEqualTypeOf<number[]>();
+	});
+
 	test("simple", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",

@@ -1,5 +1,5 @@
 import type { ElasticsearchIndexes } from "../..";
-import type { AggregationFieldResult } from "../helpers";
+import type { SpatialFieldResult } from "../../types/spatial-field";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-geo-line
@@ -13,16 +13,10 @@ export type GeoLine<
 		point: {
 			field: infer Field extends string;
 		};
-		// Required only if not in a nested time_series aggregation. So optional for simplicity
-		// sort?: {
-		// 	field: infer Field extends string;
-		// };
-		// include_sort?: boolean;
-		// size?: number;
-		// sort_order?: OrLowercase<"ASC" | "DESC">;
+		include_sort?: infer IncludeSort;
 	};
 }
-	? AggregationFieldResult<
+	? SpatialFieldResult<
 			E,
 			Index,
 			Agg,
@@ -32,9 +26,9 @@ export type GeoLine<
 					type: "LineString";
 					coordinates: Array<[lon: number, lat: number]>;
 				};
-				properties: {
-					complete: boolean;
-				};
+				properties: IncludeSort extends true
+					? { complete: boolean; sort_values: number[] }
+					: { complete: boolean };
 			},
 			Field
 		>

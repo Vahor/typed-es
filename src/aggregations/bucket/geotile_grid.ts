@@ -1,7 +1,7 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type { PrettyArray, RangeInclusive } from "../../types/helpers";
+import type { SpatialFieldResult } from "../../types/spatial-field";
 import type {
-	AggregationFieldResult,
 	AggregationPropertyTypeResult,
 	KeyedBucketBase,
 } from "../helpers";
@@ -24,7 +24,7 @@ export type GeoTileGrid<
 		precision?: infer Precision;
 	};
 }
-	? AggregationFieldResult<
+	? SpatialFieldResult<
 			E,
 			Index,
 			Agg,

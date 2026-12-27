@@ -3,7 +3,7 @@ import type { InvalidFieldInAggregation } from "../../../src/index";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("GeoBounds Aggregation", () => {
-	test("simple", () => {
+	test("infers optional bounds with lat/lon corners", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -17,7 +17,7 @@ describe("GeoBounds Aggregation", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			viewport: {
-				bounds: {
+				bounds?: {
 					top_left: {
 						lat: number;
 						lon: number;
