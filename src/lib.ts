@@ -6,6 +6,7 @@ import type {
 	AnyString,
 	ArrayItem,
 	DeepPickPaths,
+	FieldTypeName,
 	IsNever,
 	IsOptional,
 	IsStringLiteral,
@@ -101,18 +102,6 @@ export type CanBeUsedInAggregation<
 		: Field extends AggregationField<Index, E>
 			? true
 			: false;
-
-type FieldTypeName<T> = T extends string
-	? "string"
-	: T extends number
-		? "number"
-		: T extends boolean
-			? "boolean"
-			: T extends Date
-				? "Date"
-				: T extends readonly (infer Element)[]
-					? `${FieldTypeName<Element>}[]`
-					: ToString<T>;
 
 /** Inspect the inferred aggregation result for unknown or non-leaf fields. */
 export type InvalidFieldInAggregation<
