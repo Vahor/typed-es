@@ -1,5 +1,9 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
-import type { KeyedArrayToObject, Prettify } from "../../types/helpers";
+import type {
+	KeyedArrayToObject,
+	PipelineBuckets,
+	Prettify,
+} from "../../types/helpers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 
 type RangeSpec = {
@@ -62,16 +66,16 @@ export type DateRange<
 			Agg,
 			string | Date,
 			Ranges extends readonly RangeSpec[]
-				? Keyed extends true
-					? {
-							buckets: KeyedArrayToObject<
-								RangeOutput<BaseQuery, E, Index, Agg, Ranges>
-							>;
-						}
-					: {
-							// array default (keyed: false)
-							buckets: RangeOutput<BaseQuery, E, Index, Agg, Ranges>;
-						}
+				? {
+						buckets: PipelineBuckets<
+							Agg,
+							Keyed extends true
+								? KeyedArrayToObject<
+										RangeOutput<BaseQuery, E, Index, Agg, Ranges>
+									>
+								: RangeOutput<BaseQuery, E, Index, Agg, Ranges>
+						>;
+					}
 				: never,
 			Field
 		>

@@ -6,6 +6,28 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("IpRange Aggregations", () => {
+	test("allows `bucket_sort` to truncate and reorder the range buckets", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				groups: {
+					ip_range: {
+						field: "ip";
+						ranges: [
+							{ to: "10.0.0.5"; key: "early" },
+							{ from: "10.0.0.5"; key: "late" },
+						];
+					};
+					aggs: {
+						most: { bucket_sort: { sort: [{ _count: "desc" }]; size: 1 } };
+					};
+				};
+			}
+		>["aggregations"]["groups"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<0 | 1>();
+		expectTypeOf<Buckets[number]["key"]>().toEqualTypeOf<"early" | "late">();
+	});
+
 	test("with from-to", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",

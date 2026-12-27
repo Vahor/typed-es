@@ -2,6 +2,7 @@ import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type {
 	IsNever,
 	KeyedArrayToObject,
+	PipelineBuckets,
 	Prettify,
 	ToDecimal,
 	ToString,
@@ -73,17 +74,16 @@ export type Range<
 			Agg,
 			number,
 			Ranges extends readonly NumericRange[]
-				? Keyed extends true
-					? {
-							buckets: KeyedArrayToObject<
-								RangeOutput<BaseQuery, E, Index, Agg, Ranges>
-							>;
-						}
-					: {
-							buckets: SortNumbers<
-								RangeOutput<BaseQuery, E, Index, Agg, Ranges>
-							>;
-						}
+				? {
+						buckets: PipelineBuckets<
+							Agg,
+							Keyed extends true
+								? KeyedArrayToObject<
+										RangeOutput<BaseQuery, E, Index, Agg, Ranges>
+									>
+								: SortNumbers<RangeOutput<BaseQuery, E, Index, Agg, Ranges>>
+						>;
+					}
 				: never,
 			Field
 		>
