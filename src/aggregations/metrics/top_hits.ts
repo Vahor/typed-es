@@ -3,6 +3,7 @@ import type {
 	ElasticsearchOutputFields,
 	InnerHitsQueryTotal,
 	SearchRequest,
+	TypeOfField,
 } from "../..";
 import type { PrettyArray } from "../../types/helpers";
 
@@ -20,11 +21,65 @@ type TopHitFields<
 					: never;
 			};
 
+type SortValue<Value> = [Value] extends [never]
+	? unknown
+	: Value extends readonly (infer Item)[]
+		? SortValue<Item>
+		: Value extends Date
+			? number
+			: Value extends boolean
+				? Value extends true
+					? 1
+					: 0
+				: Value extends null | undefined
+					? null
+					: string extends Value
+						? string | number
+						: Value;
+
+type SortItem<
+	E extends ElasticsearchIndexes,
+	Index extends string,
+	Item,
+	Field extends string = Item extends string ? Item : keyof Item & string,
+> = Field extends "_score" | "_doc" | "_geo_distance"
+	? number
+	: Item extends Record<Field, { format: string }>
+		? string
+		: SortValue<TypeOfField<Field, E, Index>>;
+
 type ScoreSort = "_score" | { _score: unknown };
-type TopHitSort<T> = T extends { sort: infer Sort }
-	? Sort extends ScoreSort | readonly [] | readonly [ScoreSort]
-		? unknown[] | undefined
-		: unknown[]
+type DescendingScore = "_score" | { _score: "desc" | { order: "desc" } };
+type AscendingScore = { _score: "asc" | { order: "asc" } };
+
+type SortFields<Item> = Item extends string
+	? Item
+	: {
+			[K in keyof Item]: Exclude<keyof Item, K> extends never ? K : string;
+		}[keyof Item];
+
+type SortValues<
+	E extends ElasticsearchIndexes,
+	Index extends string,
+	Sort extends readonly unknown[],
+> = Sort extends readonly [] | readonly [DescendingScore]
+	? undefined
+	: Sort extends readonly [ScoreSort]
+		? Sort extends readonly [AscendingScore]
+			? [number]
+			: [number] | undefined
+		: number extends Sort["length"]
+			? unknown[] | undefined
+			: string extends SortFields<Sort[number]>
+				? unknown[] | undefined
+				: { -readonly [K in keyof Sort]: SortItem<E, Index, Sort[K]> };
+
+type TopHitSort<
+	E extends ElasticsearchIndexes,
+	Index extends string,
+	T,
+> = T extends { sort: infer Sort }
+	? SortValues<E, Index, Sort extends readonly unknown[] ? Sort : [Sort]>
 	: undefined;
 
 /**
@@ -49,7 +104,7 @@ export type TopHits<
 						_source: T extends { _source: false }
 							? undefined
 							: ElasticsearchOutputFields<T, E, Index, "_source">;
-						sort: TopHitSort<T>;
+						sort: TopHitSort<E, Index, T>;
 						_score: number | null;
 					} & TopHitFields<T, E, Index>
 				>;

@@ -2,6 +2,54 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Top Hits Aggregations", () => {
+	test("allows a single sort object to expand into several sort values", () => {
+		type Entry = TestAggregationOutput<
+			"orders",
+			{
+				results: { top_hits: { sort: { total: "asc"; user_id: "desc" } } };
+			}
+		>["aggregations"]["results"]["hits"]["hits"][number];
+		expectTypeOf<Entry["sort"]>().toEqualTypeOf<unknown[] | undefined>();
+	});
+
+	test("keeps sort values in request order for fields and scores", () => {
+		type Hits = TestAggregationOutput<
+			"orders",
+			{
+				results: {
+					top_hits: { sort: readonly [{ total: "asc" }, "status", "_score"] };
+				};
+			}
+		>["aggregations"]["results"]["hits"]["hits"];
+		expectTypeOf<Hits[number]["sort"]>().toEqualTypeOf<
+			[number, "completed" | "pending" | "cancelled", number]
+		>();
+	});
+
+	test("distinguishes raw date sorts from formatted date sorts", () => {
+		type A = TestAggregationOutput<
+			"test_types",
+			{
+				raw: { top_hits: { sort: "timestamp" } };
+				formatted: {
+					top_hits: {
+						sort: { timestamp: { format: "yyyy-MM-dd"; order: "desc" } };
+					};
+				};
+				asc: { top_hits: { sort: { _score: { order: "asc" } } } };
+			}
+		>["aggregations"];
+		expectTypeOf<A["raw"]["hits"]["hits"][number]["sort"]>().toEqualTypeOf<
+			[number]
+		>();
+		expectTypeOf<
+			A["formatted"]["hits"]["hits"][number]["sort"]
+		>().toEqualTypeOf<[string]>();
+		expectTypeOf<A["asc"]["hits"]["hits"][number]["sort"]>().toEqualTypeOf<
+			[number]
+		>();
+	});
+
 	test("allows a missing fields object and keeps the requested multi-field name", () => {
 		type Docs = TestAggregationOutput<
 			"orders",
@@ -11,14 +59,14 @@ describe("Top Hits Aggregations", () => {
 			{ "status.raw"?: unknown[]; total?: number[] } | undefined
 		>();
 	});
-	test("score-only sorting can omit sort values", () => {
+	test("omits sort values for default descending score order", () => {
 		type Docs = TestAggregationOutput<
 			"orders",
 			{ docs: { top_hits: { sort: ["_score"] } } }
 		>["aggregations"]["docs"];
-		expectTypeOf<Docs["hits"]["hits"][number]["sort"]>().toEqualTypeOf<
-			unknown[] | undefined
-		>();
+		expectTypeOf<
+			Docs["hits"]["hits"][number]["sort"]
+		>().toEqualTypeOf<undefined>();
 	});
 
 	test("keeps the selected street and sort values per product", () => {
@@ -70,7 +118,7 @@ describe("Top Hits Aggregations", () => {
 										street: string;
 									};
 								};
-								sort: Array<unknown>;
+								sort: [string | number];
 								_score: number | null;
 							}>;
 						};
