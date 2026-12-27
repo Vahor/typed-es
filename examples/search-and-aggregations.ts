@@ -53,7 +53,7 @@ const source = result.hits.hits[0]?._source;
 console.log(total, source);
 
 const categories = result.aggregations.categories.buckets;
-//    ^? Array<{ key: string; doc_count: number }>
+//    ^? Array<{ key: string | number; key_as_string?: string; doc_count: number }>
 
 for (const bucket of categories) {
 	console.log(bucket.key, bucket.doc_count);
