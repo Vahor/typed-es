@@ -6,7 +6,6 @@ import type {
 	InvalidPropertyTypeInAggregation,
 	TypeOfField,
 } from "../lib";
-import type { InvalidFields } from "../types/field-diagnostics";
 import type { ArrayItem, IsSomeSortOf } from "../types/helpers";
 
 export type BucketBase = {
@@ -47,6 +46,16 @@ type ExtractAggregationField<Aggregation> = {
 		? Field
 		: never;
 }[keyof Aggregation];
+
+type InvalidFields<
+	Field extends string,
+	Index extends string,
+	E extends ElasticsearchIndexes,
+> = Field extends unknown
+	? CanBeUsedInAggregation<Field, Index, E> extends true
+		? never
+		: Field
+	: never;
 
 export type AggregationFieldResult<
 	E extends ElasticsearchIndexes,

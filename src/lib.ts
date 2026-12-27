@@ -2,7 +2,6 @@ import type { estypes } from "@elastic/elasticsearch";
 import type * as Bucket from "./aggregations/bucket";
 import type * as Metric from "./aggregations/metrics";
 import type * as Pipeline from "./aggregations/pipeline";
-import type { FieldTypeName } from "./types/field-diagnostics";
 import type {
 	AnyString,
 	ArrayItem,
@@ -114,6 +113,18 @@ export type InvalidFieldInAggregation<
 	aggregation: Aggregation;
 	hint: "Use AggregationField<Index, Indexes> to list leaf fields and variants";
 };
+
+type FieldTypeName<T> = T extends string
+	? "string"
+	: T extends number
+		? "number"
+		: T extends boolean
+			? "boolean"
+			: T extends Date
+				? "Date"
+				: T extends readonly (infer Element)[]
+					? `${FieldTypeName<Element>}[]`
+					: ToString<T>;
 
 export type InvalidFieldTypeInAggregation<
 	Field extends string,
