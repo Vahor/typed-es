@@ -1,24 +1,12 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
-import type {
-	IsNever,
-	KeyedArrayToObject,
-	Prettify,
-	ToDecimal,
-	ToString,
-} from "../../types/helpers";
+import type { KeyedArrayToObject, Prettify } from "../../types/helpers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
+import type { RangeKey } from "./range-key";
 
 type RangeSpec = {
 	from?: number | null;
 	to?: number | null;
 };
-
-type FormatToKey<N> =
-	IsNever<ToDecimal<N>> extends false
-		? ToDecimal<N>
-		: null extends N
-			? "*"
-			: ToString<N>;
 
 type RangeOutput<
 	BaseQuery extends SearchRequest,
@@ -33,13 +21,7 @@ type RangeOutput<
 		key?: infer K;
 	}
 		? Prettify<
-				KeyedBucketBase<
-					K extends string
-						? K
-						: Agg extends { range: { format: string } }
-							? string
-							: `${FormatToKey<F>}-${FormatToKey<T>}`
-				> & {
+				KeyedBucketBase<RangeKey<Agg, K, F, T>> & {
 					[K in "from" as F extends number ? K : never]: F;
 				} & {
 					[K in "to" as T extends number ? K : never]: T;
