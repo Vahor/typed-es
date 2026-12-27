@@ -19,7 +19,32 @@ describe("Auto Date Histogram Aggregations", () => {
 		expectTypeOf<Bucket["key_as_string"]>().toEqualTypeOf<`${number}`>();
 	});
 
-	test("basic auto_date_histogram", () => {
+	type Intervals =
+		| `${1 | 5 | 10 | 30}${"s" | "m"}`
+		| `${1 | 3 | 12}h`
+		| `${1 | 7}d`
+		| `${1 | 3}M`
+		| `${1 | 5 | 10 | 20 | 50 | 100}y`;
+
+	test("returns only month and year intervals for a monthly minimum", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				sales: {
+					auto_date_histogram: {
+						field: "date";
+						buckets: 5;
+						minimum_interval: "month";
+					};
+				};
+			}
+		>["aggregations"]["sales"];
+		expectTypeOf<Result["interval"]>().toEqualTypeOf<
+			"1M" | "3M" | `${1 | 5 | 10 | 20 | 50 | 100}y`
+		>();
+	});
+
+	test("returns an interval supported by Elasticsearch", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -39,7 +64,7 @@ describe("Auto Date Histogram Aggregations", () => {
 					key: number;
 					doc_count: number;
 				}>;
-				interval: string;
+				interval: Intervals;
 			};
 		}>();
 	});
@@ -95,7 +120,7 @@ describe("Auto Date Histogram Aggregations", () => {
 						value_as_string?: string;
 					};
 				}>;
-				interval: string;
+				interval: Intervals;
 			};
 		}>();
 	});
