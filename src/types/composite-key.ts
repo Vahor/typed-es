@@ -1,4 +1,4 @@
-import type { ElasticsearchIndexes } from "../../lib";
+import type { ElasticsearchIndexes } from "../lib";
 import type { TermKey } from "./term-key";
 
 export type CompositeSources = readonly Record<string, unknown>[];
