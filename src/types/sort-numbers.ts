@@ -24,41 +24,73 @@ type Before<A extends string, B extends string> = A extends `-${infer X}`
 		? false
 		: SmallerMagnitude<A, B>;
 
-type Insert<N extends number, Sorted extends number[]> = Sorted extends [
-	infer Head extends number,
-	...infer Tail extends number[],
+export type NumericRange = {
+	from?: number | null;
+	to?: number | null;
+};
+
+type Lower<T> = T extends number
+	? T
+	: T extends { from: infer N extends number | null }
+		? N
+		: null;
+
+type Upper<T> = T extends { to: infer N extends number | null } ? N : null;
+
+// NOTE: An open upper bound sorts after every finite upper bound.
+type UpperInOrder<A, B> =
+	Upper<B> extends null
+		? true
+		: Upper<A> extends null
+			? false
+			: Before<`${Upper<A>}`, `${Upper<B>}`>;
+
+type InOrder<A, B, FromA = Lower<A>, FromB = Lower<B>> = FromA extends FromB
+	? UpperInOrder<A, B>
+	: FromA extends number
+		? FromB extends number
+			? Before<`${FromA}`, `${FromB}`>
+			: false
+		: true;
+
+type Insert<N, Sorted extends unknown[]> = Sorted extends [
+	infer Head,
+	...infer Tail,
 ]
-	? Before<`${N}`, `${Head}`> extends true
+	? InOrder<N, Head> extends true
 		? [N, ...Sorted]
 		: [Head, ...Insert<N, Tail>]
 	: [N];
 
-type Sort<Values extends readonly number[]> = Values extends readonly [
-	infer Head extends number,
-	...infer Tail extends number[],
+type Sort<Values extends readonly unknown[]> = Values extends readonly [
+	infer Head,
+	...infer Tail,
 ]
 	? Insert<Head, Sort<Tail>>
 	: [];
 
-type IsFixedDecimal<N extends number, Whole = N> = N extends unknown
-	? [Whole] extends [N]
-		? `${N}` extends `${string}e${string}`
-			? false
-			: true
-		: false
-	: never;
+type IsFixedDecimal<N extends number | null, Whole = N> = number extends N
+	? false
+	: N extends unknown
+		? [Whole] extends [N]
+			? `${N}` extends `${string}e${string}`
+				? false
+				: true
+			: false
+		: never;
 
-type PossibleKeys<Values extends readonly number[]> = {
+type PossibleValues<Values extends readonly unknown[]> = {
 	[K in keyof Values]: Values[number];
 };
 
+type Sortable<T> = IsFixedDecimal<Lower<T>> | IsFixedDecimal<Upper<T>>;
+
 // NOTE: Limit insertion sort to 16 elements.
-export type SortNumbers<Values extends readonly number[]> = number extends
-	| Values["length"]
-	| Values[number]
-	? PossibleKeys<Values>
-	: Values extends { 16: number }
-		? PossibleKeys<Values>
-		: false extends { [K in keyof Values]: IsFixedDecimal<Values[K]> }[number]
-			? PossibleKeys<Values>
-			: Sort<Values>;
+export type SortNumbers<Values extends readonly (number | NumericRange)[]> =
+	number extends Values["length"]
+		? PossibleValues<Values>
+		: Values extends { 16: unknown }
+			? PossibleValues<Values>
+			: false extends { [K in keyof Values]: Sortable<Values[K]> }[number]
+				? PossibleValues<Values>
+				: Sort<Values>;

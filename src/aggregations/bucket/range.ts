@@ -6,12 +6,8 @@ import type {
 	ToDecimal,
 	ToString,
 } from "../../types/helpers";
+import type { NumericRange, SortNumbers } from "../../types/sort-numbers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
-
-type RangeSpec = {
-	from?: number | null;
-	to?: number | null;
-};
 
 type RangeEndpoint<N> =
 	IsNever<ToDecimal<N>> extends false
@@ -31,7 +27,7 @@ type RangeOutput<
 	E extends ElasticsearchIndexes,
 	Index extends string,
 	Agg extends Record<string, unknown>,
-	Ranges extends readonly RangeSpec[],
+	Ranges extends readonly NumericRange[],
 > = {
 	-readonly [index in keyof Ranges]: Ranges[index] extends {
 		from?: infer F;
@@ -76,7 +72,7 @@ export type Range<
 			Index,
 			Agg,
 			number,
-			Ranges extends readonly RangeSpec[]
+			Ranges extends readonly NumericRange[]
 				? Keyed extends true
 					? {
 							buckets: KeyedArrayToObject<
@@ -84,8 +80,9 @@ export type Range<
 							>;
 						}
 					: {
-							// array default (keyed: false)
-							buckets: RangeOutput<BaseQuery, E, Index, Agg, Ranges>;
+							buckets: SortNumbers<
+								RangeOutput<BaseQuery, E, Index, Agg, Ranges>
+							>;
 						}
 				: never,
 			Field

@@ -158,6 +158,10 @@ npm install -D @vahor/typed-es
   example, `[99, 25, 90.5]` gives `[25, 90.5, 99]`. Larger or dynamic lists
   keep the possible keys at each position. `percentiles_bucket` keeps request
   order.
+- **Range order** — With up to 16 fixed decimal ranges, `range` buckets are
+  ordered by `from`, then `to`. An open lower bound comes first. Among equal
+  lower bounds, an open upper bound comes last. For dynamic bounds or longer
+  lists, each position keeps the possible bucket types.
 - **Source exclusions**: `_source.excludes` removes matching fields, including nested fields selected through parents or wildcards.
 - **Multi-search**: `msearch` responses preserve the type of each request pair.
 - **Async search**: `asyncSearch.get<typeof query>()` can recover the original response type.

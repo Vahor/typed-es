@@ -8,6 +8,14 @@ describe("SortNumbers", () => {
 		>();
 	});
 
+	test("preserves input order for equal range bounds", () => {
+		type First = { from: 1; to: 3; key: "z" };
+		type Second = { from: 1; to: 3; key: "a" };
+		expectTypeOf<SortNumbers<[First, Second]>>().toEqualTypeOf<
+			[First, Second]
+		>();
+	});
+
 	test("keeps all possible keys when a position is unknown", () => {
 		expectTypeOf<SortNumbers<[1 | 3, 2]>>().toEqualTypeOf<
 			[1 | 2 | 3, 1 | 2 | 3]

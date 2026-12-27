@@ -6,6 +6,54 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Range Aggregations", () => {
+	test("sorts open-ended buckets by their bounds", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				prices: {
+					range: {
+						field: "price";
+						ranges: [{ from: 2; key: "large" }, { to: 2; key: "small" }];
+					};
+				};
+			}
+		>["aggregations"]["prices"]["buckets"];
+		expectTypeOf<Buckets[0]>().toEqualTypeOf<{
+			key: "small";
+			to: 2;
+			doc_count: number;
+		}>();
+		expectTypeOf<Buckets[1]>().toEqualTypeOf<{
+			key: "large";
+			from: 2;
+			doc_count: number;
+		}>();
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<2>();
+	});
+
+	test("sorts equal lower bounds by upper bound, with open ends last", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				prices: {
+					range: {
+						field: "price";
+						ranges: readonly [
+							{ from: -2.5; key: "open" },
+							{ from: -2.5; to: 10; key: "wide" },
+							{ to: 0; key: "first" },
+							{ from: -2.5; to: 2; key: "narrow" },
+						];
+					};
+				};
+			}
+		>["aggregations"]["prices"]["buckets"];
+		expectTypeOf<Buckets[0]["key"]>().toEqualTypeOf<"first">();
+		expectTypeOf<Buckets[1]["key"]>().toEqualTypeOf<"narrow">();
+		expectTypeOf<Buckets[2]["key"]>().toEqualTypeOf<"wide">();
+		expectTypeOf<Buckets[3]["key"]>().toEqualTypeOf<"open">();
+	});
+
 	describe("formatted ranges with open endpoints", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
@@ -36,7 +84,7 @@ describe("Range Aggregations", () => {
 		});
 	});
 
-	test("with from-to", () => {
+	test("infers a bucket union when bounds widen to number", () => {
 		const startRange = 100 as number;
 		const midRange = 200 as number;
 		type Aggregations = TestAggregationOutput<
@@ -55,37 +103,35 @@ describe("Range Aggregations", () => {
 				};
 			}
 		>;
-		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
-			price_ranges: {
-				buckets: [
-					{
-						key: `*-${number}`;
-						to: number;
-						doc_count: number;
-					},
-					{
-						key: `${number}-${number}`;
-						from: number;
-						to: number;
-						doc_count: number;
-					},
-					{
-						key: `${number}-500.0`;
-						from: number;
-						to: 500.0;
-						doc_count: number;
-					},
-					{
-						key: "500.0-*";
-						from: 500.0;
-						doc_count: number;
-					},
-				];
-			};
-		}>();
+		expectTypeOf<
+			Aggregations["aggregations"]["price_ranges"]["buckets"][0]
+		>().toEqualTypeOf<
+			| {
+					key: `*-${number}`;
+					to: number;
+					doc_count: number;
+			  }
+			| {
+					key: `${number}-${number}`;
+					from: number;
+					to: number;
+					doc_count: number;
+			  }
+			| {
+					key: `${number}-500.0`;
+					from: number;
+					to: 500.0;
+					doc_count: number;
+			  }
+			| {
+					key: "500.0-*";
+					from: 500.0;
+					doc_count: number;
+			  }
+		>();
 	});
 
-	test("with explicit from-to", () => {
+	test("infers an ordered bucket tuple for literal bounds", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
