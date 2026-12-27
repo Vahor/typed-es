@@ -28,8 +28,16 @@ type Aggregations = Result["aggregations"];
 
 // Hover over each type name to inspect the result without sending the query.
 export type UnknownField = Aggregations["by_brand"]["error"];
+//          ^? "Unknown or non-leaf field 'brand' in 'products'."
+
 export type FieldHint = Aggregations["by_brand"]["hint"];
+//          ^? "Use AggregationField<Index, Indexes> to list leaf fields and variants"
+
 export type WrongFieldType = Aggregations["avg_name"]["error"];
+//          ^? "Field 'name' on index 'products' has type 'string' but aggregation requires 'number'"
+
 export type InvalidPrecision = Aggregations["grid"]["error"];
+//          ^? "Property 'precision' expects an integer from 0 to 29, got 35"
 
 export type AveragePrice = Aggregations["avg_price"]["value"];
+//          ^? number
