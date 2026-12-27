@@ -404,17 +404,13 @@ type WithAggregationMetadata<Result, Meta> = Result extends undefined
 	? undefined
 	: Result & { meta: Meta };
 
-type AggregationResult<
-	BaseQuery extends SearchRequest,
-	Query extends Record<string, unknown>,
-	E extends ElasticsearchIndexes,
-	Index extends string,
-	Agg,
-	Outputs = AggregationOutputMap<BaseQuery, Query, E, Index, Agg>,
-	Result = Outputs[Extract<keyof Agg, keyof Outputs>],
-> = Agg extends { meta: infer Meta }
-	? WithAggregationMetadata<Result, Meta>
-	: Result;
+type AggregationResults<Agg, Outputs> = {
+	[K in keyof Outputs]: Agg extends undefined
+		? undefined
+		: Agg extends { meta: infer Meta }
+			? WithAggregationMetadata<Outputs[K], Meta>
+			: Outputs[K];
+};
 
 export type AggregationOutput<
 	BaseQuery extends SearchRequest,
@@ -423,12 +419,17 @@ export type AggregationOutput<
 	CurrentAggregationKey extends keyof ExtractAggs<Query>,
 	Index extends string = RequestedIndex<Query>,
 	Agg = ExtractAggs<Query>[CurrentAggregationKey],
-> =
-	IsNever<CurrentAggregationKey> extends true
-		? never
-		: Agg extends undefined
-			? undefined
-			: AggregationResult<BaseQuery, Query, E, Index, Agg>;
+	// NOTE: Only distribute the output map when a branch adds metadata or is absent.
+	Outputs = IsNever<Extract<Agg, { meta: unknown } | undefined>> extends true
+		? AggregationOutputMap<BaseQuery, Query, E, Index, Agg>
+		: Agg extends unknown
+			? AggregationResults<
+					Agg,
+					AggregationOutputMap<BaseQuery, Query, E, Index, Agg>
+				>
+			: never,
+	Key extends keyof Outputs = Extract<KeysOfUnion<Agg>, keyof Outputs>,
+> = IsNever<CurrentAggregationKey> extends true ? never : Outputs[Key];
 
 export type AggregationOutputs<
 	BaseQuery extends SearchRequest,
