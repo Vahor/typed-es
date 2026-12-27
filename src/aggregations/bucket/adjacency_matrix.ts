@@ -1,7 +1,7 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
+import type { AdjacencyMatrixKey } from "../../types/adjacency-matrix-key";
 import type { PrettyArray } from "../../types/helpers";
 import type { KeyedBucketBase } from "../helpers";
-import type { AdjacencyMatrixKey } from "./adjacency-matrix-key";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-adjacency-matrix-aggregation
