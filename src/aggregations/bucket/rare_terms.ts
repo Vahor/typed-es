@@ -1,7 +1,7 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type { PrettyArray } from "../../types/helpers";
+import type { TermKey } from "../../types/term-key";
 import type { AggregationFieldResult, KeyedBucketBase } from "../helpers";
-import type { TermKey } from "./term-key";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-rare-terms-aggregation
