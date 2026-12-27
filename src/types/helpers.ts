@@ -133,9 +133,19 @@ export type And<A, B> = A extends true
 
 export type Not<A> = A extends true ? false : true;
 
-export type AtMostN<T, N extends number, R extends unknown[] = []> =
-	| R
-	| (R["length"] extends N ? never : AtMostN<T, N, [T, ...R]>);
+// NOTE: Large tuples can exceed the compiler’s recursion limit.
+export type AtMostN<
+	T,
+	N extends number,
+	R extends T[] = [],
+	Result = never,
+> = number extends N
+	? T[]
+	: R["length"] extends N
+		? Result | R
+		: R["length"] extends 64
+			? T[]
+			: AtMostN<T, N, [T, ...R], Result | R>;
 
 export type SeparatedString<
 	Sep extends string,
