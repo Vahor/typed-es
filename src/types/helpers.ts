@@ -151,9 +151,9 @@ export type SeparatedString<
 	Sep extends string,
 	Amount extends number,
 	Cur extends any[] = [0],
-> = Cur["length"] extends 0
-	? never
-	: Cur["length"] extends Amount
+> = Amount extends 0
+	? string
+	: Cur["length"] extends Amount | 32
 		? string
 		: `${string}${Sep}${SeparatedString<Sep, Amount, [...Cur, any]>}`;
 
