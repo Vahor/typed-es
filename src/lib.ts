@@ -85,7 +85,18 @@ export type PossibleFields<
 						: never)
 		: never;
 
-/** Suggest leaf fields and variants without restricting dynamic requests. */
+/**
+ * Suggest leaf fields and variants for an aggregation. Use `satisfies`
+ * to check a field name while keeping its literal type.
+ *
+ * @example Select a field from a nested object
+ * ```typescript
+ * import type { AggregationField } from "@vahor/typed-es";
+ *
+ * type Indexes = { products: { info: { name: string } } };
+ * const field = "info.name" satisfies AggregationField<"products", Indexes>;
+ * ```
+ */
 export type AggregationField<
 	Index,
 	Indexes extends ElasticsearchIndexes,
@@ -102,7 +113,28 @@ export type CanBeUsedInAggregation<
 			? true
 			: false;
 
-/** Inspect the inferred aggregation result for unknown or non-leaf fields. */
+/**
+ * The inferred aggregation result when a field is missing from the index
+ * or points to a parent object. Use {@link AggregationField} to find a leaf
+ * field. Inspect `error` in the editor without sending the request.
+ *
+ * @example Check an unknown field
+ * ```typescript
+ * import { type TypedClient, typedEs } from "@vahor/typed-es";
+ *
+ * type Indexes = { products: { name: string } };
+ * declare const client: TypedClient<Indexes>;
+ * const query = typedEs(client, {
+ *   index: "products",
+ *   aggs: { by_brand: { terms: { field: "brand" } } },
+ * });
+ *
+ * type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
+ * type Problem = Result["aggregations"]["by_brand"];
+ * type Message = Problem["error"];
+ * // "Unknown or non-leaf field 'brand' in 'products'."
+ * ```
+ */
 export type InvalidFieldInAggregation<
 	Field extends string,
 	Index extends string,
@@ -126,6 +158,28 @@ type FieldTypeName<T> = T extends string
 					? `${FieldTypeName<Element>}[]`
 					: ToString<T>;
 
+/**
+ * The inferred aggregation result when the field exists but its type is
+ * incompatible with the aggregation. Compare `got` with `expected` to choose
+ * a compatible field.
+ *
+ * @example Check the input to `avg`
+ * ```typescript
+ * import { type TypedClient, typedEs } from "@vahor/typed-es";
+ *
+ * type Indexes = { products: { name: string; price: number } };
+ * declare const client: TypedClient<Indexes>;
+ * const query = typedEs(client, {
+ *   index: "products",
+ *   aggs: { avg_name: { avg: { field: "name" } } },
+ * });
+ *
+ * type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
+ * type Problem = Result["aggregations"]["avg_name"];
+ * type Actual = Problem["got"]; // string
+ * type RequiredType = Problem["expected"]; // number
+ * ```
+ */
 export type InvalidFieldTypeInAggregation<
 	Field extends string,
 	Index extends string,
@@ -141,6 +195,28 @@ export type InvalidFieldTypeInAggregation<
 	hint: "Check the field type in your index definition and ensure it matches the aggregation requirements";
 };
 
+/**
+ * The inferred aggregation result when an option falls outside the
+ * supported values. Inspect `property` and `expected` to correct the request.
+ *
+ * @example Check the precision of a `geohash_grid`
+ * ```typescript
+ * import { type TypedClient, typedEs } from "@vahor/typed-es";
+ *
+ * type Indexes = { products: { location: string } };
+ * declare const client: TypedClient<Indexes>;
+ * const query = typedEs(client, {
+ *   index: "products",
+ *   aggs: { grid: { geohash_grid: { field: "location", precision: 15 } } },
+ * });
+ *
+ * type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
+ * type Problem = Result["aggregations"]["grid"];
+ * type Option = Problem["property"]; // "precision"
+ * type Actual = Problem["got"]; // 15
+ * type Allowed = Problem["expected"]; // integers from 1 to 12
+ * ```
+ */
 export type InvalidPropertyTypeInAggregation<
 	PropertyName extends string,
 	Aggregation,

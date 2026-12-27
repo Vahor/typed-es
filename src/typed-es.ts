@@ -8,55 +8,60 @@ import type {
 } from ".";
 
 /**
- * Return the query unchanged and infer the response from its literal fields.
+ * Build a search request with autocomplete for `index`, `_source` and
+ * `fields`. The client uses the literal query to infer hits and aggregations.
  * Check aggregation diagnostics on the inferred result of `client.search`.
  *
- * @returns A query that still accepts standard options such as `timeout`,
- * `size` and `from` after creation.
+ * @template Indexes - Index definitions inferred from the client.
+ * @template Query - The literal search request inferred from `query`.
+ * @param _client - The typed client used for inference only.
+ * @param query - The Elasticsearch search request.
+ * @returns The same request, with standard `SearchRequest` options such as
+ * `timeout`, `size` and `from` available for assignment after creation.
  *
- * @example
+ * @example Select fields and set a page size
  * ```typescript
- * type MyIndexes = {
- *   "products": {
- *     id: number;
- *     name: string;
- *     price: number;
- *     created_at: string;
- *   }
- * };
+ * import { type TypedClient, typedEs } from "@vahor/typed-es";
  *
- * const client = new Client({...}) as unknown as TypedClient<MyIndexes>;
- *
+ * type Indexes = { products: { id: number; name: string; price: number } };
+ * declare const client: TypedClient<Indexes>;
  * const query = typedEs(client, {
  *   index: "products",
- *   _source: ["id", "name"]
+ *   _source: ["id", "name"],
+ * });
+ * query.size = 10;
+ *
+ * const result = await client.search(query);
+ * const source = result.hits.hits[0]?._source;
+ * //    ^? { id: number; name: string } | undefined
+ * ```
+ *
+ * @example Match `created_at` with a wildcard
+ * ```typescript
+ * import { type TypedClient, typedEs } from "@vahor/typed-es";
+ *
+ * type Indexes = { products: { id: number; name: string; created_at: string } };
+ * declare const client: TypedClient<Indexes>;
+ * const query = typedEs(client, {
+ *   index: "products",
+ *   _source: ["id", "*_at"],
  * });
  *
  * const result = await client.search(query);
- * // result.hits.hits[0]._source is typed as { id: number; name: string }
+ * const source = result.hits.hits[0]?._source;
+ * //    ^? { id: number; created_at: string } | undefined
  * ```
  *
- * @example
+ * @example Aggregate a field omitted from `_source`
  * ```typescript
- * const query = typedEs(client, {
- *   index: "products",
- *   _source: ["id", "*_at"]
- * });
+ * import { type TypedClient, typedEs } from "@vahor/typed-es";
  *
- * const result = await client.search(query);
- * // result.hits.hits[0]._source is typed as { id: number; created_at: string }
- * ```
- *
- * @example
- * ```typescript
+ * type Indexes = { products: { name: string; price: number } };
+ * declare const client: TypedClient<Indexes>;
  * const query = typedEs(client, {
  *   index: "products",
  *   _source: ["name"],
- *   aggs: {
- *     price_stats: {
- *       stats: { field: "price" }
- *     }
- *   }
+ *   aggs: { price_stats: { stats: { field: "price" } } },
  * });
  *
  * const result = await client.search(query);

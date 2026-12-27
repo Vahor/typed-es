@@ -27,15 +27,14 @@ type WithTransport<
 	: Promise<Data>;
 
 /**
- * A type-safe wrapper around the Elasticsearch Client that provides automatic type inference
- * for search results based on your query structure.
+ * Wrap the Elasticsearch client to infer search results from the query.
  *
  * @template E - Your Elasticsearch index type definitions
  *
  * @example
  * ```typescript
  * import { Client } from "@elastic/elasticsearch";
- * import { TypedClient } from "@vahor/typed-es";
+ * import { type TypedClient, typedEs } from "@vahor/typed-es";
  *
  * type MyIndexes = {
  *   "users": {
@@ -49,20 +48,18 @@ type WithTransport<
  *   node: "http://localhost:9200"
  * }) as unknown as TypedClient<MyIndexes>;
  *
- * // Now use with typedEs for full type safety
  * const query = typedEs(client, {
  *   index: "users",
  *   _source: ["id", "name"]
  * });
  *
  * const result = await client.search(query);
- * // result.hits.hits[0]._source is automatically typed as { id: string, name: string }
+ * const source = result.hits.hits[0]?._source;
+ * //    ^? { id: number; name: string } | undefined
  * ```
  *
- * Note:
- * The cast `as unknown as TypedClient<MyIndexes>` is necessary because we're augmenting
- * the native Elasticsearch Client with stricter type definitions. This is safe and provides
- * better type checking for your queries and results.
+ * The cast gives the Elasticsearch client the index definitions used for
+ * inference. It performs no runtime validation of the index mappings.
  */
 export type TypedClient<E extends ElasticsearchIndexes> = Omit<
 	Client,
