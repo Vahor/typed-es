@@ -3,12 +3,11 @@ import type { InvalidFieldInAggregation } from "../../../src/index";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Multi Terms Aggregations", () => {
-	// Test with product_ids (array type)
-	test("basic use", () => {
+	test("infers the status and user ID tuple in request order", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
-				genres_and_products: {
+				status_and_user: {
 					multi_terms: {
 						terms: [{ field: "status" }, { field: "user_id" }];
 					};
@@ -17,7 +16,7 @@ describe("Multi Terms Aggregations", () => {
 		>;
 
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
-			genres_and_products: {
+			status_and_user: {
 				doc_count_error_upper_bound: number;
 				sum_other_doc_count: number;
 				buckets: Array<{
@@ -50,11 +49,11 @@ describe("Multi Terms Aggregations", () => {
 		}>();
 	});
 
-	test("with a sub-aggregation", () => {
+	test("keeps the ordered key tuple alongside the sum in each bucket", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
-				genres_and_products: {
+				status_and_user: {
 					multi_terms: {
 						terms: [{ field: "status" }, { field: "user_id" }];
 					};
@@ -70,7 +69,7 @@ describe("Multi Terms Aggregations", () => {
 		>;
 
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
-			genres_and_products: {
+			status_and_user: {
 				doc_count_error_upper_bound: number;
 				sum_other_doc_count: number;
 				buckets: Array<{
