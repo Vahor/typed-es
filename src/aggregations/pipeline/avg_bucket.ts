@@ -5,7 +5,7 @@ export type AvgBucket<Agg> = Agg extends {
 	avg_bucket: { buckets_path: string };
 }
 	? {
-			value: number;
+			value: number | null;
 			value_as_string?: string;
 		}
 	: never;

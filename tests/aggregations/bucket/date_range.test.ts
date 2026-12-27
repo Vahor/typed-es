@@ -148,7 +148,7 @@ describe("DateRange Aggregations", () => {
 				"demo",
 				Aggregations["input"]["range"],
 				number,
-				string
+				string | Date
 			>;
 		}>();
 	});

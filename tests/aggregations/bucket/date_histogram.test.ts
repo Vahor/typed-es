@@ -6,6 +6,21 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Date Histogram Aggregations", () => {
+	test("infer numeric keys for Date fields", () => {
+		type Aggregations = TestAggregationOutput<
+			"test_types",
+			{
+				days: {
+					date_histogram: { field: "timestamp"; calendar_interval: "day" };
+				};
+			}
+		>["aggregations"];
+
+		expectTypeOf<
+			Aggregations["days"]["buckets"][number]["key"]
+		>().toEqualTypeOf<number>();
+	});
+
 	test("with nested date_histogram", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
@@ -54,7 +69,7 @@ describe("Date Histogram Aggregations", () => {
 						}>;
 					};
 					yearly_avg: {
-						value: number;
+						value: number | null;
 						value_as_string?: string;
 					};
 				}>;
@@ -109,7 +124,7 @@ describe("Date Histogram Aggregations", () => {
 				"demo",
 				Aggregations["input"]["sales_over_time"],
 				number,
-				string
+				string | Date
 			>;
 		}>();
 	});

@@ -250,4 +250,12 @@ describe("Random Sampler Aggregations", () => {
 			};
 		}>();
 	});
+
+	test("accepts small probabilities written in scientific notation", () => {
+		type Sample = TestAggregationOutput<
+			"demo",
+			{ sample: { random_sampler: { probability: 1e-8 } } }
+		>["aggregations"]["sample"];
+		expectTypeOf<Sample>().toEqualTypeOf<{ doc_count: number }>();
+	});
 });

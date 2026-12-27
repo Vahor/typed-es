@@ -26,7 +26,7 @@ describe("Max Bucket Pipeline Aggregation", () => {
 				}>;
 			};
 			max_monthly_sales: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 				keys: string[];
 			};

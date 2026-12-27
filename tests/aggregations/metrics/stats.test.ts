@@ -6,6 +6,15 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Stats Aggregation", () => {
+	test("accept numeric arrays", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{ scores: { stats: { field: "score_array" } } }
+		>["aggregations"];
+
+		expectTypeOf<Aggregations["scores"]["count"]>().toEqualTypeOf<number>();
+	});
+
 	test("with stats on numeric field", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",

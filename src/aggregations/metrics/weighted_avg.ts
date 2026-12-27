@@ -12,11 +12,11 @@ export type WeightedAvg<
 	weighted_avg: {
 		value: {
 			field?: infer ValueField extends string;
-			script?: string;
+			script?: unknown;
 		};
 		weight: {
 			field?: infer WeightField extends string;
-			script?: string;
+			script?: unknown;
 		};
 	};
 }
@@ -29,7 +29,7 @@ export type WeightedAvg<
 			WeightField,
 			number,
 			{
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			}
 		>
