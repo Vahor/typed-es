@@ -44,11 +44,13 @@ const query = typedEs(client, {
 
 const result = await client.search(query);
 
-result.hits.total;
-//     ^? number
+const total = result.hits.total;
+//    ^? number
 
-result.hits.hits[0]?._source;
-//                  ^? { id: string; name: string; created_at: string }
+const source = result.hits.hits[0]?._source;
+//    ^? { id: string; name: string; created_at: string } | undefined
+
+console.log(total, source);
 
 result.aggregations.categories.buckets;
 //                  ^? Array<{ key: string | number; doc_count: number }>
