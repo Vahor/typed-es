@@ -28,7 +28,7 @@ describe("PercentileRanks Aggregation", () => {
 		}>();
 	});
 
-	test("returns numeric keys and nullable ranks when keyed is false", () => {
+	test("sorts unkeyed ranks and preserves nullable values", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -45,12 +45,12 @@ describe("PercentileRanks Aggregation", () => {
 			load_time_ranks: {
 				values: [
 					{
-						key: 500 | 600;
+						key: 500;
 						value: number | null;
 						value_as_string?: string;
 					},
 					{
-						key: 500 | 600;
+						key: 600;
 						value: number | null;
 						value_as_string?: string;
 					},

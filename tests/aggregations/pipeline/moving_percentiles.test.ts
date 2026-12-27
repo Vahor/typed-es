@@ -40,7 +40,7 @@ describe("Moving Percentiles Pipeline Aggregation", () => {
 		}>();
 	});
 
-	test("inherits numeric keys when the source sets keyed to false", () => {
+	test("inherits sorted keys from unkeyed percentiles", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -50,7 +50,7 @@ describe("Moving Percentiles Pipeline Aggregation", () => {
 						the_percentile: {
 							percentiles: {
 								field: "price";
-								percents: [1.0, 99.0];
+								percents: [99, 1];
 								keyed: false;
 							};
 						};
@@ -73,23 +73,15 @@ describe("Moving Percentiles Pipeline Aggregation", () => {
 					doc_count: number;
 					the_percentile: {
 						values: [
-							{ key: 1 | 99; value: number | null; value_as_string?: string },
-							{ key: 1 | 99; value: number | null; value_as_string?: string },
+							{ key: 1; value: number | null; value_as_string?: string },
+							{ key: 99; value: number | null; value_as_string?: string },
 						];
 					};
 					the_movperc:
 						| {
 								values: [
-									{
-										key: 1 | 99;
-										value: number | null;
-										value_as_string?: string;
-									},
-									{
-										key: 1 | 99;
-										value: number | null;
-										value_as_string?: string;
-									},
+									{ key: 1; value: number | null; value_as_string?: string },
+									{ key: 99; value: number | null; value_as_string?: string },
 								];
 						  }
 						| undefined;
