@@ -207,6 +207,21 @@ describe("Should return the correct type", () => {
 			});
 
 			describe("handle nested fields", () => {
+				test("selecting `shipping_address` returns the entire address without exclusions", () => {
+					const query = typedEs(client, {
+						index: "orders",
+						_source: ["shipping_address"],
+					});
+					type Source = TypedSearchResponse<
+						typeof query,
+						CustomIndexes
+					>["hits"]["hits"][number]["_source"];
+
+					expectTypeOf<Source>().toEqualTypeOf<{
+						shipping_address: CustomIndexes["orders"]["shipping_address"];
+					}>();
+				});
+
 				test("with one field", () => {
 					const query = typedEs(client, {
 						index: "orders",
