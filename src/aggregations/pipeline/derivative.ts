@@ -9,11 +9,11 @@ export type Derivative<Agg> = Agg extends {
 	?
 			| Prettify<
 					{
-						value: number;
+						value: number | null;
 						value_as_string?: string;
 					} & (Derivative extends { unit: string }
-						? { normalized_value: number }
-						: { normalized_value?: number })
+						? { normalized_value: number | null }
+						: { normalized_value?: number | null })
 			  >
 			| undefined
 	: never;
