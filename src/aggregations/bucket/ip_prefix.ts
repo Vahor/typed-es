@@ -9,6 +9,27 @@ import type {
 } from "../../types/helpers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 
+type PartialOctet<Before extends string, After extends string> = [
+	`${Before}0${After}`,
+	`${Before}128${After}`,
+	`${Before}192${After}`,
+	`${Before}224${After}`,
+	`${Before}240${After}`,
+	`${Before}248${After}`,
+	`${Before}252${After}`,
+	`${Before}254${After}`,
+];
+type Netmasks = [
+	...PartialOctet<"", ".0.0.0">,
+	...PartialOctet<"255.", ".0.0">,
+	...PartialOctet<"255.255.", ".0">,
+	...PartialOctet<"255.255.255.", "">,
+	"255.255.255.255",
+];
+type Netmask<Length extends number> = number extends Length
+	? Ipv4
+	: Netmasks[Length];
+
 type IpPrefixOutput<
 	BaseQuery extends SearchRequest,
 	E extends ElasticsearchIndexes,
@@ -31,7 +52,7 @@ type IpPrefixOutput<
 		is_ipv6: IsIpv6 extends true ? true : false;
 		prefix_length: PrefixLength;
 	} & {
-		[K in "netmask" as IsIpv6 extends true ? never : K]: Ipv4;
+		[K in "netmask" as IsIpv6 extends true ? never : K]: Netmask<PrefixLength>;
 	} & AppendSubAggs<BaseQuery, E, Index, Agg>
 >;
 
