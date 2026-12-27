@@ -73,15 +73,23 @@ describe("Moving Percentiles Pipeline Aggregation", () => {
 					doc_count: number;
 					the_percentile: {
 						values: [
-							{ key: 1; value: number | null; value_as_string?: string },
-							{ key: 99; value: number | null; value_as_string?: string },
+							{ key: 1 | 99; value: number | null; value_as_string?: string },
+							{ key: 1 | 99; value: number | null; value_as_string?: string },
 						];
 					};
 					the_movperc:
 						| {
 								values: [
-									{ key: 1; value: number | null; value_as_string?: string },
-									{ key: 99; value: number | null; value_as_string?: string },
+									{
+										key: 1 | 99;
+										value: number | null;
+										value_as_string?: string;
+									},
+									{
+										key: 1 | 99;
+										value: number | null;
+										value_as_string?: string;
+									},
 								];
 						  }
 						| undefined;

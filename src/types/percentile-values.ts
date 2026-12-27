@@ -5,13 +5,18 @@ type DefaultPercents = [1, 5, 25, 50, 75, 95, 99];
 export type PercentileValues<
 	P,
 	Keyed,
+	PreserveOrder extends boolean = false,
 	Values extends readonly number[] = P extends readonly number[]
 		? P
 		: DefaultPercents,
 > = Keyed extends false
 	? {
 			-readonly [K in keyof Values]: {
-				key: Values[K];
+				key: PreserveOrder extends true
+					? Values[K]
+					: P extends readonly number[]
+						? Values[number]
+						: Values[K];
 				value: number | null;
 				value_as_string?: string;
 			};

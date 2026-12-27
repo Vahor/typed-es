@@ -6,6 +6,23 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Percentiles Aggregation", () => {
+	test("allows Elasticsearch to sort unkeyed percentiles", () => {
+		type Values = TestAggregationOutput<
+			"demo",
+			{
+				scores: {
+					percentiles: {
+						field: "price";
+						percents: [99, 25, 90.5];
+						keyed: false;
+					};
+				};
+			}
+		>["aggregations"]["scores"]["values"];
+		expectTypeOf<Values[0]["key"]>().toEqualTypeOf<25 | 90.5 | 99>();
+		expectTypeOf<Values["length"]>().toEqualTypeOf<3>();
+	});
+
 	test("accept nullable fields", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",

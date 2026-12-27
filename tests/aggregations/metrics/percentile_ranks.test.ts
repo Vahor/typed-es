@@ -35,7 +35,7 @@ describe("PercentileRanks Aggregation", () => {
 				load_time_ranks: {
 					percentile_ranks: {
 						field: "total";
-						values: [500, 600];
+						values: [600, 500];
 						keyed: false;
 					};
 				};
@@ -45,12 +45,12 @@ describe("PercentileRanks Aggregation", () => {
 			load_time_ranks: {
 				values: [
 					{
-						key: 500;
+						key: 500 | 600;
 						value: number | null;
 						value_as_string?: string;
 					},
 					{
-						key: 600;
+						key: 500 | 600;
 						value: number | null;
 						value_as_string?: string;
 					},
