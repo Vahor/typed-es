@@ -1,5 +1,5 @@
-import type { ElasticsearchIndexes, TypeOfField } from "../../lib";
-import type { ArrayItem, IsNever } from "../../types/helpers";
+import type { ElasticsearchIndexes, TypeOfField } from "../lib";
+import type { ArrayItem, IsNever } from "./helpers";
 
 type ScalarKey<T> = T extends string | number
 	? T
