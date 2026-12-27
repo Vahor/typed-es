@@ -12,6 +12,7 @@ export type Primitive =
 export type DotNotationLeaf = Primitive | Date | Function;
 
 // NOTE: An open dictionary already accepts every remaining path.
+// Infer `Child` before recursing so TypeScript can defer generic field lookups.
 export type JoinKeys<
 	T,
 	OnlyLeaf = false,
@@ -26,7 +27,9 @@ export type JoinKeys<
 					? `${Prefix}${K}`
 					:
 							| (OnlyLeaf extends true ? never : `${Prefix}${K}`)
-							| JoinKeys<ArrayItem<T[K]>, OnlyLeaf, `${Prefix}${K}.`>;
+							| (ArrayItem<T[K]> extends infer Child
+									? JoinKeys<Child, OnlyLeaf, `${Prefix}${K}.`>
+									: never);
 			}[keyof T & string]
 	: never;
 
