@@ -45,6 +45,9 @@ Keep one implementation file per aggregation in `src/aggregations/bucket`,
 
 - Keep helpers specific to one aggregation in its implementation file.
   For example, `ValidateProbability` belongs in `random_sampler.ts`.
+- Keep named types when they make a default or a rule easier to read, even
+  if used only once. In `adjacency_matrix.ts`, `DefaultSeparator` names the
+  `"&"` default and `GetSeparator` handles the fallback.
 - Check `src/types/` for an existing utility before extracting shared logic.
   Put small shared types in `src/types/helpers.ts` and more complex ones in
   their own files under `src/types/`.

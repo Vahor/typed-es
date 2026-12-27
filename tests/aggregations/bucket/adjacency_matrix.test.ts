@@ -20,14 +20,7 @@ describe("adjacency_matrix aggregation", () => {
 
 		expectTypeOf<Aggregations["aggregations"]["interactions"]>().toEqualTypeOf<{
 			buckets: Array<{
-				key:
-					| "grpA"
-					| "grpB"
-					| "grpC"
-					| "grpA&grpB"
-					| "grpA&grpC"
-					| "grpB&grpC"
-					| "grpA&grpB&grpC";
+				key: "grpA" | "grpB" | "grpC" | "grpA&grpB" | "grpA&grpC" | "grpB&grpC";
 				doc_count: number;
 			}>;
 		}>();
@@ -84,9 +77,34 @@ describe("adjacency_matrix aggregation", () => {
 
 		expectTypeOf<Aggregations["aggregations"]["matrix"]>().toEqualTypeOf<{
 			buckets: Array<{
-				key: "a" | "b" | "c" | "a|b" | "a|c" | "b|c" | "a|b|c";
+				key: "a" | "b" | "c" | "a|b" | "a|c" | "b|c";
 				doc_count: number;
 			}>;
 		}>();
+	});
+
+	test("only single names and sorted pairs are possible, including shared prefixes", () => {
+		type Keys = TestAggregationOutput<
+			"demo",
+			{
+				pairs: {
+					adjacency_matrix: {
+						filters: Record<"a" | "ab" | "a2" | "b", { match_all: {} }>;
+					};
+				};
+			}
+		>["aggregations"]["pairs"]["buckets"][number]["key"];
+		expectTypeOf<Keys>().toEqualTypeOf<
+			| "a"
+			| "ab"
+			| "a2"
+			| "b"
+			| "a&a2"
+			| "a&ab"
+			| "a&b"
+			| "a2&ab"
+			| "a2&b"
+			| "ab&b"
+		>();
 	});
 });
