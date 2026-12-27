@@ -84,7 +84,7 @@ describe("Range Aggregations", () => {
 		});
 	});
 
-	test("keeps all possible buckets when bounds are dynamic", () => {
+	test("infers a bucket union when bounds widen to number", () => {
 		const startRange = 100 as number;
 		const midRange = 200 as number;
 		type Aggregations = TestAggregationOutput<
@@ -131,7 +131,7 @@ describe("Range Aggregations", () => {
 		>();
 	});
 
-	test("keeps positions for ranges already in ascending order", () => {
+	test("infers an ordered bucket tuple for literal bounds", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
