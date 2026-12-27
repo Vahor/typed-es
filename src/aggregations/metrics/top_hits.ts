@@ -5,7 +5,7 @@ import type {
 	SearchRequest,
 } from "../..";
 import type { PrettyArray } from "../../types/helpers";
-import type { TopHitFields } from "../helpers";
+import type { TopHitFields } from "../../types/output-fields";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-top-hits-aggregation

@@ -1,7 +1,6 @@
 import type {
 	CanBeUsedInAggregation,
 	ElasticsearchIndexes,
-	ElasticsearchOutputFields,
 	InvalidFieldInAggregation,
 	InvalidFieldTypeInAggregation,
 	InvalidPropertyTypeInAggregation,
@@ -22,20 +21,6 @@ export type UnknownKeyedBucketBase<Key = string | number> =
 	KeyedBucketBase<Key> & {
 		[property: string]: unknown;
 	};
-
-// NOTE: Each index can map the same field to a different type.
-export type TopHitFields<
-	T extends Record<string, unknown>,
-	E extends ElasticsearchIndexes,
-	Index extends string,
-> =
-	Extract<"fields" | "docvalue_fields", keyof T> extends never
-		? {}
-		: {
-				fields: Index extends string
-					? ElasticsearchOutputFields<T, E, Index, "fields">
-					: never;
-			};
 
 export type AggregationPropertyTypeResult<
 	PropertyName extends string,

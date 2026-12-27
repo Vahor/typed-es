@@ -1,3 +1,4 @@
+import type { ElasticsearchIndexes, ElasticsearchOutputFields } from "../lib";
 import type {
 	ArrayItem,
 	ArrayObjectItem,
@@ -74,3 +75,17 @@ export type MergeFieldsOutputEntries<Output> = {
 		ValueOfUnion<Output, K>
 	>;
 };
+
+// NOTE: Each index can map the same field to a different type.
+export type TopHitFields<
+	T extends Record<string, unknown>,
+	E extends ElasticsearchIndexes,
+	Index extends string,
+> =
+	Extract<"fields" | "docvalue_fields", keyof T> extends never
+		? {}
+		: {
+				fields: Index extends string
+					? ElasticsearchOutputFields<T, E, Index, "fields">
+					: never;
+			};
