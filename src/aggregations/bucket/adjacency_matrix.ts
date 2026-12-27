@@ -2,9 +2,12 @@ import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type { PrettyArray, SortedPairs } from "../../types/helpers";
 import type { KeyedBucketBase } from "../helpers";
 
+type DefaultSeparator = "&";
+type GetSeparator<S> = S extends string ? S : DefaultSeparator;
+
 type AdjacencyMatrixKey<Keys extends string, Separator> =
 	| Keys
-	| SortedPairs<Keys, Separator extends string ? Separator : "&">;
+	| SortedPairs<Keys, GetSeparator<Separator>>;
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-adjacency-matrix-aggregation
