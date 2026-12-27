@@ -41,9 +41,31 @@ describe("Bucket Script Pipeline Aggregation", () => {
 					};
 					"t-shirt-percentage":
 						| undefined
-						| { value: number; value_as_string?: string };
+						| { value: number | null; value_as_string?: string };
 				}>;
 			};
 		}>();
+	});
+
+	test("a non-finite ratio returns a null value, distinct from a skipped bucket", () => {
+		type Ratio = TestAggregationOutput<
+			"demo",
+			{
+				monthly: {
+					date_histogram: { field: "date"; calendar_interval: "month" };
+					aggs: {
+						sales: { sum: { field: "price" } };
+						ratio: {
+							bucket_script: {
+								buckets_path: { total: "sales"; count: "_count" };
+								gap_policy: "insert_zeros";
+								script: "params.total / params.count";
+							};
+						};
+					};
+				};
+			}
+		>["aggregations"]["monthly"]["buckets"][number]["ratio"];
+		expectTypeOf<NonNullable<Ratio>["value"]>().toEqualTypeOf<number | null>();
 	});
 });
