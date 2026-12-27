@@ -3,9 +3,82 @@ import type {
 	InvalidFieldInAggregation,
 	InvalidFieldTypeInAggregation,
 } from "../../../src/index";
+import type { Ipv4 } from "../../../src/types/helpers";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("IpRange Aggregations", () => {
+	test("distinguishes all IPv4 addresses from an open IPv6 range", () => {
+		type Networks = TestAggregationOutput<
+			"demo",
+			{
+				networks: {
+					ip_range: {
+						field: "ip";
+						keyed: true;
+						ranges: [
+							{ mask: "0.0.0.0/0" },
+							{ mask: "::/0" },
+							{ mask: "::/64" },
+						];
+					};
+				};
+			}
+		>["aggregations"]["networks"]["buckets"];
+		expectTypeOf<Networks["0.0.0.0/0"]>().toEqualTypeOf<{
+			from: "0.0.0.0";
+			to: "::1:0:0:0";
+			doc_count: number;
+		}>();
+		expectTypeOf<Networks["::/0"]>().toEqualTypeOf<{ doc_count: number }>();
+		expectTypeOf<Networks["::/64"]>().toEqualTypeOf<{
+			to: string;
+			doc_count: number;
+		}>();
+	});
+
+	test("clears host octets and preserves a single IPv4 address", () => {
+		type Networks = TestAggregationOutput<
+			"demo",
+			{
+				networks: {
+					ip_range: {
+						field: "ip";
+						keyed: true;
+						ranges: [
+							{ mask: "10.1.1.3/24"; key: "subnet" },
+							{ mask: "10.1.1.3/32"; key: "host" },
+						];
+					};
+				};
+			}
+		>["aggregations"]["networks"]["buckets"];
+		expectTypeOf<Networks["subnet"]["from"]>().toEqualTypeOf<"10.1.1.0">();
+		expectTypeOf<Networks["host"]["from"]>().toEqualTypeOf<"10.1.1.3">();
+	});
+
+	test("orders IPv4 addresses numerically and breaks ties by upper address", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				networks: {
+					ip_range: {
+						field: "ip";
+						ranges: readonly [
+							{ from: "10.0.0.10"; key: "late" },
+							{ from: "10.0.0.2"; to: "10.0.0.20"; key: "wide" },
+							{ to: "10.0.0.2"; key: "first" },
+							{ from: "10.0.0.2"; to: "10.0.0.3"; key: "narrow" },
+						];
+					};
+				};
+			}
+		>["aggregations"]["networks"]["buckets"];
+		expectTypeOf<Buckets[0]["key"]>().toEqualTypeOf<"first">();
+		expectTypeOf<Buckets[1]["key"]>().toEqualTypeOf<"narrow">();
+		expectTypeOf<Buckets[2]["key"]>().toEqualTypeOf<"wide">();
+		expectTypeOf<Buckets[3]["key"]>().toEqualTypeOf<"late">();
+	});
+
 	test("allows `bucket_sort` to truncate and reorder the range buckets", () => {
 		type Buckets = TestAggregationOutput<
 			"demo",
@@ -98,7 +171,7 @@ describe("IpRange Aggregations", () => {
 		}>();
 	});
 
-	test("with cidr masks", () => {
+	test("retains both mask keys when the network boundaries are unresolved", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -110,24 +183,13 @@ describe("IpRange Aggregations", () => {
 				};
 			}
 		>;
-		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
-			ip_ranges: {
-				buckets: [
-					{
-						key: "10.0.0.0/25";
-						from: string;
-						to: string;
-						doc_count: number;
-					},
-					{
-						key: "10.0.0.127/25";
-						from: string;
-						to: string;
-						doc_count: number;
-					},
-				];
-			};
-		}>();
+		type Buckets = Aggregations["aggregations"]["ip_ranges"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<2>();
+		expectTypeOf<Buckets[number]["key"]>().toEqualTypeOf<
+			"10.0.0.0/25" | "10.0.0.127/25"
+		>();
+		expectTypeOf<Buckets[number]["from"]>().toEqualTypeOf<Ipv4>();
+		expectTypeOf<Buckets[number]["to"]>().toEqualTypeOf<Ipv4 | "::1:0:0:0">();
 	});
 
 	test("with keyed", () => {

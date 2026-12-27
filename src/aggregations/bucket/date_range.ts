@@ -4,7 +4,7 @@ import type {
 	PipelineBuckets,
 	Prettify,
 } from "../../types/helpers";
-import type { SortNumbers } from "../../types/sort-numbers";
+import type { SortByBounds, SortNumbers } from "../../types/sort-numbers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 
 type RangeSpec = {
@@ -32,9 +32,31 @@ type Milliseconds<Format, N extends number> = Format extends "epoch_millis"
 				: number
 		: number;
 
+type CalendarFormat = "yyyy-MM-dd" | "strict_date";
+type DateOrder<S, Format = CalendarFormat> = Format extends CalendarFormat
+	? S extends `${infer Y}-${infer M}-${infer D}`
+		? Integer<`${Y}${M}${D}`>
+		: number
+	: number;
+
+type DateBounds<
+	Ranges extends readonly RangeSpec[],
+	Agg,
+	Format = Agg extends { date_range: { format: infer F } } ? F : CalendarFormat,
+> = {
+	[K in keyof Ranges]: {
+		from: Ranges[K] extends { from: infer F } ? DateOrder<F, Format> : null;
+		to: Ranges[K] extends { to: infer T } ? DateOrder<T, Format> : null;
+	};
+};
+
 type Formatted<Format, N> = Format extends EpochFormat
 	? `${Integer<N>}`
-	: string;
+	: Format extends CalendarFormat
+		? number extends DateOrder<N>
+			? string
+			: N & string
+		: string;
 type FormatToKey<Format, N> = undefined extends N ? "*" : Formatted<Format, N>;
 
 type RangeOutput<
@@ -104,7 +126,10 @@ export type DateRange<
 									>
 								: Agg extends { date_range: { format: EpochFormat } }
 									? SortNumbers<RangeOutput<BaseQuery, E, Index, Agg, Ranges>>
-									: RangeOutput<BaseQuery, E, Index, Agg, Ranges>
+									: SortByBounds<
+											RangeOutput<BaseQuery, E, Index, Agg, Ranges>,
+											DateBounds<Ranges, Agg>
+										>
 						>;
 					}
 				: never,

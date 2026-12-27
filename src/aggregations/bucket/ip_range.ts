@@ -6,10 +6,12 @@ import type {
 } from "../..";
 import type {
 	AtLeastOneOf,
+	Ipv4,
 	KeyedArrayToObject,
 	PipelineBuckets,
 	Prettify,
 } from "../../types/helpers";
+import type { SortByBounds } from "../../types/sort-numbers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 
 type IpRangeSpec =
@@ -27,6 +29,54 @@ type IpRangeSpec =
 	  };
 
 type FormatToKey<S> = S extends string ? S : undefined extends S ? "*" : never;
+
+type PadOctet<S extends string> = S extends `${infer _}${infer _}${infer Rest}`
+	? Rest extends ""
+		? `0${S}`
+		: S
+	: `00${S}`;
+
+// NOTE: The leading digit keeps zero-padded addresses valid numeric literals.
+type AddressOrder<S> = S extends `${infer A}.${infer B}.${infer C}.${infer D}`
+	? `1${PadOctet<A>}${PadOctet<B>}${PadOctet<C>}${PadOctet<D>}` extends `${infer N extends number}`
+		? N
+		: number
+	: number;
+
+type IpBounds<Ranges extends readonly IpRangeSpec[]> = {
+	[K in keyof Ranges]: Ranges[K] extends { mask: string }
+		? { from: number; to: number }
+		: {
+				from: Ranges[K] extends { from: infer F } ? AddressOrder<F> : null;
+				to: Ranges[K] extends { to: infer T } ? AddressOrder<T> : null;
+			};
+};
+
+type NetworkAddress<
+	Address extends Ipv4,
+	Prefix,
+> = Address extends `${infer A}.${infer B}.${infer C}.${string}`
+	? Prefix extends "8"
+		? `${A}.0.0.0`
+		: Prefix extends "16"
+			? `${A}.${B}.0.0`
+			: Prefix extends "24"
+				? `${A}.${B}.${C}.0`
+				: Prefix extends "32"
+					? Address
+					: Ipv4
+	: Ipv4;
+
+// NOTE: IPv4 is embedded in the IPv6 address space. The upper bound is exclusive.
+type MaskBounds<Mask> = Mask extends `${Ipv4}/0`
+	? { from: "0.0.0.0"; to: "::1:0:0:0" }
+	: Mask extends `${infer Address extends Ipv4}/${infer Prefix}`
+		? { from: NetworkAddress<Address, Prefix>; to: Ipv4 | "::1:0:0:0" }
+		: Mask extends `${string}:${string}/0`
+			? {}
+			: Mask extends `::/${number}`
+				? { to: string }
+				: { from?: string; to?: string };
 
 type IpRangeOutput<
 	BaseQuery extends SearchRequest,
@@ -48,19 +98,15 @@ type IpRangeOutput<
 						: M extends string
 							? M
 							: `${FormatToKey<F>}-${FormatToKey<T>}`
-				> & {
-					[K in "from" as F extends string
-						? K
-						: M extends string
-							? K
-							: never]: M extends string ? string : F;
-				} & {
-					[K in "to" as T extends string
-						? K
-						: M extends string
-							? K
-							: never]: M extends string ? string : T;
-				} & AppendSubAggs<BaseQuery, E, Index, Agg>
+				> &
+					(M extends string
+						? MaskBounds<M>
+						: {
+								[K in "from" as F extends string ? K : never]: F;
+							} & {
+								[K in "to" as T extends string ? K : never]: T;
+							}) &
+					AppendSubAggs<BaseQuery, E, Index, Agg>
 			>
 		: never;
 };
@@ -93,7 +139,10 @@ export type IpRange<
 								? KeyedArrayToObject<
 										IpRangeOutput<BaseQuery, E, Index, Agg, Ranges>
 									>
-								: IpRangeOutput<BaseQuery, E, Index, Agg, Ranges>
+								: SortByBounds<
+										IpRangeOutput<BaseQuery, E, Index, Agg, Ranges>,
+										IpBounds<Ranges>
+									>
 						>;
 					}
 				: InvalidPropertyTypeInAggregation<
