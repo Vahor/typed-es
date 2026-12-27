@@ -45,10 +45,10 @@ type ExtractAllPairs<Data> = Data extends readonly [
 				Rest extends readonly [unknown, unknown, ...unknown[]] ? Rest : []
 			>,
 		]
-	: Data extends Array<infer T>
+	: Data extends readonly (infer T)[]
 		? IsNever<T> extends true
 			? []
-			: [{ data: PairFromSearchItem<T> }]
+			: Array<{ data: PairFromSearchItem<T> }>
 		: [];
 
 export type TypedMsearchRequest<Indexes extends ElasticsearchIndexes> = Omit<

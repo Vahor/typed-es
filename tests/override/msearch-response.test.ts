@@ -217,7 +217,20 @@ describe.skip("Should return the correct type", () => {
 		}
 	});
 
-	test("support array of searches with non-tuple type", async () => {
+	test("keeps dynamic readonly searches open and infers each result", () => {
+		type Searches = readonly ({} | { _source: readonly ["status"] })[];
+		type Responses = TypedMSearchResponse<
+			{ index: "orders"; searches: Searches },
+			CustomIndexes
+		>["responses"];
+
+		expectTypeOf<Responses["length"]>().toEqualTypeOf<number>();
+		expectTypeOf<
+			SuccessfulMsearchResponse<Responses[number]>["hits"]["hits"][0]["_source"]
+		>().toEqualTypeOf<Pick<CustomIndexes["orders"], "status">>();
+	});
+
+	test("keeps the result count open for dynamically generated search pairs", async () => {
 		const fakeQuery = ["hello", "world"];
 		const response = await client.msearch({
 			index: "issues",
@@ -233,6 +246,7 @@ describe.skip("Should return the correct type", () => {
 					] as const,
 			),
 		});
+		expectTypeOf(response.responses.length).toEqualTypeOf<number>();
 		for (const result of response.responses) {
 			if (result.hits) {
 				const hits = result.hits;
