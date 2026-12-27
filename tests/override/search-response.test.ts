@@ -83,14 +83,13 @@ describe("Should return the correct type", () => {
 				}>();
 			});
 
-			describe("handle custom fields", () => {
-				describe("on direct values", () => {
-					// not an object
-					test("on an existing field but with .keyword at the end", () => {
+			describe("multi-fields in source filtering", () => {
+				describe("top-level fields", () => {
+					test("returns `entity_id.keyword` in `fields` and leaves `_source` empty", () => {
 						const query = typedEs(client, {
 							index: "demo",
 							_source: ["entity_id.keyword"],
-							fields: ["score.some_format"],
+							fields: ["entity_id.keyword", "score.some_format"],
 						});
 						type OutputSource = TypedSearchResponse<
 							typeof query,
@@ -100,15 +99,28 @@ describe("Should return the correct type", () => {
 							typeof query,
 							CustomIndexes
 						>["hits"]["hits"][0]["fields"];
-						type ExpectedSource = {};
 						type ExpectedFields = {
+							"entity_id.keyword": unknown[];
 							"score.some_format": unknown[];
 						};
-						expectTypeOf<OutputSource>().toEqualTypeOf<ExpectedSource>();
+						expectTypeOf<OutputSource>().toBeObject();
+						expectTypeOf<keyof OutputSource>().toEqualTypeOf<never>();
 						expectTypeOf<OutputFields>().toEqualTypeOf<ExpectedFields>();
 					});
 
-					test("on an unknown field", () => {
+					test("preserves the source field when its multi-field is also requested", () => {
+						const query = typedEs(client, {
+							index: "demo",
+							_source: ["entity_id", "entity_id.keyword"],
+						});
+						type OutputSource = TypedSearchResponse<
+							typeof query,
+							CustomIndexes
+						>["hits"]["hits"][number]["_source"];
+						expectTypeOf<OutputSource>().toEqualTypeOf<{ entity_id: string }>();
+					});
+
+					test("returns an empty source for a multi-field and an unknown field", () => {
 						const query = {
 							index: "demo",
 							_source: ["entity_id.keyword", "invalid"],
@@ -117,13 +129,30 @@ describe("Should return the correct type", () => {
 							typeof query,
 							CustomIndexes
 						>["hits"]["hits"][0]["_source"];
-						type Expected = {};
-						expectTypeOf<OutputSource>().toEqualTypeOf<Expected>();
+						expectTypeOf<OutputSource>().toBeObject();
+						expectTypeOf<keyof OutputSource>().toEqualTypeOf<never>();
 					});
 				});
 
-				describe("on objects", () => {
-					test("on a leaf field", () => {
+				describe("nested fields", () => {
+					test("keeps the selected sibling of a nested multi-field", () => {
+						const query = typedEs(client, {
+							index: "orders",
+							_source: [
+								"shipping_address.street",
+								"shipping_address.postal_code.keyword",
+							],
+						});
+						type OutputSource = TypedSearchResponse<
+							typeof query,
+							CustomIndexes
+						>["hits"]["hits"][number]["_source"];
+						expectTypeOf<OutputSource>().toEqualTypeOf<{
+							shipping_address: { street: string };
+						}>();
+					});
+
+					test("omits the parent when only a nested multi-field is requested", () => {
 						const query = typedEs(client, {
 							index: "orders",
 							_source: ["shipping_address.postal_code.keyword"],
@@ -132,11 +161,11 @@ describe("Should return the correct type", () => {
 							typeof query,
 							CustomIndexes
 						>["hits"]["hits"][0]["_source"];
-						type Expected = {};
-						expectTypeOf<OutputSource>().toEqualTypeOf<Expected>();
+						expectTypeOf<OutputSource>().toBeObject();
+						expectTypeOf<keyof OutputSource>().toEqualTypeOf<never>();
 					});
 
-					test("on the object itself", () => {
+					test("does not create an object for an unknown child path", () => {
 						const query = {
 							index: "orders",
 							_source: ["shipping_address.keyword"],
@@ -145,11 +174,11 @@ describe("Should return the correct type", () => {
 							typeof query,
 							CustomIndexes
 						>["hits"]["hits"][0]["_source"];
-						type Expected = {};
-						expectTypeOf<OutputSource>().toEqualTypeOf<Expected>();
+						expectTypeOf<OutputSource>().toBeObject();
+						expectTypeOf<keyof OutputSource>().toEqualTypeOf<never>();
 					});
 
-					test("on the object itself, but also querying for a leaf field", () => {
+					test("omits the parent when neither requested path exists in the source", () => {
 						const query = {
 							index: "orders",
 							_source: [
@@ -161,8 +190,8 @@ describe("Should return the correct type", () => {
 							typeof query,
 							CustomIndexes
 						>["hits"]["hits"][0]["_source"];
-						type Expected = {};
-						expectTypeOf<OutputSource>().toEqualTypeOf<Expected>();
+						expectTypeOf<OutputSource>().toBeObject();
+						expectTypeOf<keyof OutputSource>().toEqualTypeOf<never>();
 					});
 				});
 			});
