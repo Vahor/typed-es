@@ -26,7 +26,7 @@ describe("Min Bucket Pipeline Aggregation", () => {
 				}>;
 			};
 			min_monthly_sales: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 				keys: string[];
 			};

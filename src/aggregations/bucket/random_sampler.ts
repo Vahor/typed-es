@@ -4,7 +4,7 @@ import type {
 	InvalidPropertyTypeInAggregation,
 	SearchRequest,
 } from "../..";
-import type { IsNumericLiteral, Prettify } from "../../types/helpers";
+import type { Prettify } from "../../types/helpers";
 import type { BucketBase } from "../helpers";
 
 /**
@@ -13,33 +13,18 @@ import type { BucketBase } from "../helpers";
  */
 type ValidProbabilityRange = "0 < probability < 0.5 or probability === 1";
 
-/**
- * Validates the `probability` parameter for `random_sampler` aggregation.
- *
- * The probability must be:
- * - Greater than 0
- * - Less than 0.5, OR exactly 1
- *
- * @template P - The probability value to validate
- */
-type ValidateProbability<P> =
-	IsNumericLiteral<P> extends true
-		? P extends 1
-			? true
-			: P extends number
-				? `${P}` extends `0.${string}`
-					? `${P}` extends `0.${infer D}${string}`
-						? D extends "5" | "6" | "7" | "8" | "9"
-							? false
-							: true
-						: true
-					: `${P}` extends `-${string}`
-						? false
-						: `${P}` extends "0"
-							? false
-							: false
+type ValidateProbability<P> = P extends number
+	? number extends P
+		? true
+		: `${P}` extends `-${string}`
+			? false
+			: `${P}` extends
+						| "1"
+						| `0.${0 | 1 | 2 | 3 | 4}${string}`
+						| `${number}e-${number}`
+				? true
 				: false
-		: true; // Allow non-literal numbers (variables) to pass through
+	: false;
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-random-sampler-aggregation
