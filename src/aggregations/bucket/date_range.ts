@@ -4,6 +4,7 @@ import type {
 	PipelineBuckets,
 	Prettify,
 } from "../../types/helpers";
+import type { SortNumbers } from "../../types/sort-numbers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 
 type RangeSpec = {
@@ -11,7 +12,30 @@ type RangeSpec = {
 	to?: string | number | undefined;
 };
 
-type FormatToKey<N> = undefined extends N ? "*" : string;
+type EpochFormat = "epoch_millis" | "epoch_second";
+
+type Integer<N> = N extends number | string
+	? `${N}` extends `${bigint}`
+		? `${N}` extends `${infer Value extends number}`
+			? Value
+			: number
+		: number
+	: number;
+
+type Milliseconds<Format, N extends number> = Format extends "epoch_millis"
+	? N
+	: Format extends "epoch_second"
+		? N extends 0
+			? 0
+			: `${N}000` extends `${infer Value extends number}`
+				? Value
+				: number
+		: number;
+
+type Formatted<Format, N> = Format extends EpochFormat
+	? `${Integer<N>}`
+	: string;
+type FormatToKey<Format, N> = undefined extends N ? "*" : Formatted<Format, N>;
 
 type RangeOutput<
 	BaseQuery extends SearchRequest,
@@ -19,6 +43,7 @@ type RangeOutput<
 	Index extends string,
 	Agg extends Record<string, unknown>,
 	Ranges extends readonly RangeSpec[],
+	Format = Agg extends { date_range: { format: infer F } } ? F : unknown,
 > = {
 	-readonly [index in keyof Ranges]: Ranges[index] extends {
 		from?: infer F;
@@ -28,16 +53,20 @@ type RangeOutput<
 		? Prettify<
 				KeyedBucketBase<
 					undefined extends CustomKey
-						? `${FormatToKey<F>}-${FormatToKey<T>}`
+						? `${FormatToKey<Format, F>}-${FormatToKey<Format, T>}`
 						: CustomKey
 				> & {
 					[K in "from" | "from_as_string" as F extends string | number
 						? K
-						: never]: K extends "from_as_string" ? string : number;
+						: never]: K extends "from_as_string"
+						? Formatted<Format, F>
+						: Milliseconds<Format, Integer<F>>;
 				} & {
 					[K in "to" | "to_as_string" as T extends string | number
 						? K
-						: never]: K extends "to_as_string" ? string : number;
+						: never]: K extends "to_as_string"
+						? Formatted<Format, T>
+						: Milliseconds<Format, Integer<T>>;
 				}
 			> &
 				AppendSubAggs<BaseQuery, E, Index, Agg>
@@ -73,7 +102,9 @@ export type DateRange<
 								? KeyedArrayToObject<
 										RangeOutput<BaseQuery, E, Index, Agg, Ranges>
 									>
-								: RangeOutput<BaseQuery, E, Index, Agg, Ranges>
+								: Agg extends { date_range: { format: EpochFormat } }
+									? SortNumbers<RangeOutput<BaseQuery, E, Index, Agg, Ranges>>
+									: RangeOutput<BaseQuery, E, Index, Agg, Ranges>
 						>;
 					}
 				: never,

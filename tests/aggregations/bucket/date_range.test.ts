@@ -6,6 +6,81 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("DateRange Aggregations", () => {
+	test("orders epoch milliseconds by bound and keeps generated keys", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				dates: {
+					date_range: {
+						field: "date";
+						format: "epoch_millis";
+						ranges: readonly [
+							{ from: 1000 },
+							{ to: "-5" },
+							{ from: -5; to: 1000; key: "middle" },
+						];
+					};
+				};
+			}
+		>["aggregations"]["dates"]["buckets"];
+		expectTypeOf<Buckets[0]>().toEqualTypeOf<{
+			to: -5;
+			to_as_string: "-5";
+			key: "*--5";
+			doc_count: number;
+		}>();
+		expectTypeOf<Buckets[1]>().toEqualTypeOf<{
+			from: -5;
+			from_as_string: "-5";
+			to: 1000;
+			to_as_string: "1000";
+			key: "middle";
+			doc_count: number;
+		}>();
+		expectTypeOf<Buckets[2]["key"]>().toEqualTypeOf<"1000-*">();
+	});
+
+	test("uses milliseconds for numeric bounds and seconds for formatted values", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				dates: {
+					date_range: {
+						field: "date";
+						format: "epoch_second";
+						keyed: true;
+						ranges: [{ from: "-12"; to: 0 }, { from: 10 }];
+					};
+				};
+			}
+		>["aggregations"]["dates"]["buckets"];
+		expectTypeOf<Buckets["-12-0"]>().toEqualTypeOf<{
+			from: -12000;
+			from_as_string: "-12";
+			to: 0;
+			to_as_string: "0";
+			doc_count: number;
+		}>();
+		expectTypeOf<Buckets["10-*"]["from"]>().toEqualTypeOf<10000>();
+	});
+
+	test("keeps dynamic and fractional epoch bounds numeric", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				dates: {
+					date_range: {
+						field: "date";
+						format: "epoch_millis";
+						ranges: [{ from: number; to: 0.5 }];
+					};
+				};
+			}
+		>["aggregations"]["dates"]["buckets"];
+		expectTypeOf<Buckets[0]["from"]>().toEqualTypeOf<number>();
+		expectTypeOf<Buckets[0]["to"]>().toEqualTypeOf<number>();
+	});
+
 	test("allows `bucket_sort` to truncate and reorder the range buckets", () => {
 		type Buckets = TestAggregationOutput<
 			"demo",
