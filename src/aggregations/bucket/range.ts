@@ -55,6 +55,11 @@ type RangeOutput<
 		: never;
 };
 
+// NOTE: Elasticsearch sorts ranges by their bounds.
+type SortedBuckets<Buckets extends unknown[]> = {
+	[K in keyof Buckets]: Buckets[number];
+};
+
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-range-aggregation
  */
@@ -84,8 +89,9 @@ export type Range<
 							>;
 						}
 					: {
-							// array default (keyed: false)
-							buckets: RangeOutput<BaseQuery, E, Index, Agg, Ranges>;
+							buckets: SortedBuckets<
+								RangeOutput<BaseQuery, E, Index, Agg, Ranges>
+							>;
 						}
 				: never,
 			Field
