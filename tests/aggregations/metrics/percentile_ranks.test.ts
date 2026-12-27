@@ -6,7 +6,7 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("PercentileRanks Aggregation", () => {
-	test("simple", () => {
+	test("maps decimal string keys to nullable ranks", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -21,14 +21,14 @@ describe("PercentileRanks Aggregation", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			load_time_ranks: {
 				values: {
-					"500.0": number;
-					"600.0": number;
+					"500.0": number | null;
+					"600.0": number | null;
 				};
 			};
 		}>();
 	});
 
-	test("with keyed=false", () => {
+	test("returns numeric keys and nullable ranks when keyed is false", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -45,13 +45,13 @@ describe("PercentileRanks Aggregation", () => {
 			load_time_ranks: {
 				values: [
 					{
-						key: "500.0";
-						value: number;
+						key: 500;
+						value: number | null;
 						value_as_string?: string;
 					},
 					{
-						key: "600.0";
-						value: number;
+						key: 600;
+						value: number | null;
 						value_as_string?: string;
 					},
 				];

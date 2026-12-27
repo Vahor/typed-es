@@ -2,7 +2,7 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Moving Percentiles Pipeline Aggregation", () => {
-	test("docs example: 1 and 99 percentiles", () => {
+	test("preserves the source percentile keys and nullable values", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -29,16 +29,18 @@ describe("Moving Percentiles Pipeline Aggregation", () => {
 					key_as_string: string;
 					key: number;
 					doc_count: number;
-					the_percentile: { values: { "1.0": number; "99.0": number } };
+					the_percentile: {
+						values: { "1.0": number | null; "99.0": number | null };
+					};
 					the_movperc:
-						| { values: { "1.0": number; "99.0": number } }
+						| { values: { "1.0": number | null; "99.0": number | null } }
 						| undefined;
 				}>;
 			};
 		}>();
 	});
 
-	test("inherits keyed=false from source percentiles", () => {
+	test("inherits numeric keys when the source sets keyed to false", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -71,15 +73,15 @@ describe("Moving Percentiles Pipeline Aggregation", () => {
 					doc_count: number;
 					the_percentile: {
 						values: [
-							{ key: "1.0"; value: number; value_as_string?: string },
-							{ key: "99.0"; value: number; value_as_string?: string },
+							{ key: 1; value: number | null; value_as_string?: string },
+							{ key: 99; value: number | null; value_as_string?: string },
 						];
 					};
 					the_movperc:
 						| {
 								values: [
-									{ key: "1.0"; value: number; value_as_string?: string },
-									{ key: "99.0"; value: number; value_as_string?: string },
+									{ key: 1; value: number | null; value_as_string?: string },
+									{ key: 99; value: number | null; value_as_string?: string },
 								];
 						  }
 						| undefined;

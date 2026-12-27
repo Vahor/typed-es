@@ -2,7 +2,7 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Percentiles Bucket Pipeline Aggregation", () => {
-	test("docs example: percentiles monthly sales", () => {
+	test("maps requested monthly sales percentiles to nullable values", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -29,15 +29,15 @@ describe("Percentiles Bucket Pipeline Aggregation", () => {
 			};
 			percentiles_monthly_sales: {
 				values: {
-					"25.0": number;
-					"50.0": number;
-					"75.0": number;
+					"25.0": number | null;
+					"50.0": number | null;
+					"75.0": number | null;
 				};
 			};
 		}>();
 	});
 
-	test("with default percents", () => {
+	test("uses the default percentile keys when percents are omitted", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -63,13 +63,13 @@ describe("Percentiles Bucket Pipeline Aggregation", () => {
 			};
 			percentiles_monthly_sales: {
 				values: {
-					"1.0": number;
-					"5.0": number;
-					"25.0": number;
-					"50.0": number;
-					"75.0": number;
-					"95.0": number;
-					"99.0": number;
+					"1.0": number | null;
+					"5.0": number | null;
+					"25.0": number | null;
+					"50.0": number | null;
+					"75.0": number | null;
+					"95.0": number | null;
+					"99.0": number | null;
 				};
 			};
 		}>();
