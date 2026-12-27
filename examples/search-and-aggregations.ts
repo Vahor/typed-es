@@ -52,8 +52,12 @@ const source = result.hits.hits[0]?._source;
 
 console.log(total, source);
 
-result.aggregations.categories.buckets;
-//                  ^? Array<{ key: string; doc_count: number }>
+const categories = result.aggregations.categories.buckets;
+//    ^? Array<{ key: string; doc_count: number }>
+
+for (const bucket of categories) {
+	console.log(bucket.key, bucket.doc_count);
+}
 
 for (const bucket of result.aggregations.tag_overlap.buckets) {
 	console.log(bucket.key, bucket.doc_count, bucket.price_stats.avg);
