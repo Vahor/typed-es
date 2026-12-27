@@ -62,12 +62,15 @@ Keep one implementation file per aggregation in `src/aggregations/bucket`,
 - Write each changeset as a short, user-facing changelog entry. Use `patch`
   for fixes and `minor` for features. Confirm breaking changes with the
   maintainer before proposing a `major` release.
-- When adding an aggregation, update the README.md table.
+- Keep the README focused on installation and one working example. Put
+  detailed usage in `docs/usage.md` and update `docs/aggregations.md` when
+  adding an aggregation.
 - Use the full Elasticsearch aggregation name in `snake_case`. Mirror the
   implementation path in tests, e.g. `src/aggregations/bucket/terms.ts`
   and `tests/aggregations/bucket/terms.test.ts`. Extend the existing suite
   for each aggregation when a change affects several of them.
-- To add a new aggregation, you'll have to update lib.ts AggregationOutput type and probably NextAggsParentKey. Do not modify the other aggregation implementations unless requested.
+- Register aggregations that return their own result in `AggregationOutputMap`
+  in `src/lib.ts`. Keep unrelated implementations unchanged.
 - When implementing tests, add a base case that uses the documentation example.
 - Name tests so the subject and expected behavior are clear in test output.
   Use `describe` to group related cases by type or aggregation. Give each
