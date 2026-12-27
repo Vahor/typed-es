@@ -6,6 +6,25 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("DateRange Aggregations", () => {
+	test("allows `bucket_sort` to truncate and reorder the range buckets", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				groups: {
+					date_range: {
+						field: "date";
+						ranges: [{ to: "now"; key: "early" }, { from: "now"; key: "late" }];
+					};
+					aggs: {
+						most: { bucket_sort: { sort: [{ _count: "desc" }]; size: 1 } };
+					};
+				};
+			}
+		>["aggregations"]["groups"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<0 | 1>();
+		expectTypeOf<Buckets[number]["key"]>().toEqualTypeOf<"early" | "late">();
+	});
+
 	test("with from-to", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",

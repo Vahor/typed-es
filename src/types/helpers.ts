@@ -1,3 +1,5 @@
+import type { ExtractAggs } from "../lib";
+
 export type Prettify<T> = {
 	[K in keyof T]: T[K];
 } & {};
@@ -135,6 +137,29 @@ export type Ipv4 = `${number}.${number}.${number}.${number}`;
 export type CidrIpv4<T extends number = number> = `${Ipv4}/${T}`;
 export type Ipv6 = string;
 export type CidrIpv6<T extends number = number> = `${Ipv6}/${T}`;
+
+type SortedBuckets<Buckets extends readonly unknown[], Child> = Child extends {
+	bucket_sort: { size: infer Size extends number };
+}
+	? Size extends number
+		? AtMostN<Buckets[number], Size>
+		: never
+	: AtMostN<Buckets[number], Buckets["length"]>;
+
+// NOTE: Both pipelines can remove buckets, and `bucket_sort` can reorder them.
+export type PipelineBuckets<
+	Agg,
+	Buckets,
+	Children = ExtractAggs<Agg>,
+	Pipeline = Extract<
+		Children[keyof Children],
+		{ bucket_sort: unknown } | { bucket_selector: unknown }
+	>,
+> = [Pipeline] extends [never]
+	? Buckets
+	: Buckets extends readonly unknown[]
+		? SortedBuckets<Buckets, Pipeline>
+		: Partial<Buckets>;
 
 export type KeyedArrayToObject<O> = O extends readonly { key: string }[]
 	? {

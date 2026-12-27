@@ -6,6 +6,51 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Range Aggregations", () => {
+	test("a bucket selector can remove a named range", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				prices: {
+					range: {
+						field: "price";
+						keyed: true;
+						ranges: [{ to: 10; key: "cheap" }];
+					};
+					aggregations: {
+						keep: {
+							bucket_selector: {
+								buckets_path: { count: "_count" };
+								script: "params.count > 0";
+							};
+						};
+					};
+				};
+			}
+		>["aggregations"]["prices"]["buckets"];
+		expectTypeOf<Buckets["cheap"]>().toEqualTypeOf<
+			{ to: 10; doc_count: number } | undefined
+		>();
+	});
+
+	test("allows `bucket_sort` to truncate and reorder the range buckets", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				groups: {
+					range: {
+						field: "price";
+						ranges: [{ to: 5; key: "early" }, { from: 5; key: "late" }];
+					};
+					aggs: {
+						most: { bucket_sort: { sort: [{ _count: "desc" }]; size: 1 } };
+					};
+				};
+			}
+		>["aggregations"]["groups"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<0 | 1>();
+		expectTypeOf<Buckets[number]["key"]>().toEqualTypeOf<"early" | "late">();
+	});
+
 	test("sorts open-ended buckets by their bounds", () => {
 		type Buckets = TestAggregationOutput<
 			"demo",

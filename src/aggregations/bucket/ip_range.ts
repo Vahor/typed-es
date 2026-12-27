@@ -7,6 +7,7 @@ import type {
 import type {
 	AtLeastOneOf,
 	KeyedArrayToObject,
+	PipelineBuckets,
 	Prettify,
 } from "../../types/helpers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
@@ -85,16 +86,16 @@ export type IpRange<
 			Agg,
 			string,
 			Ranges extends readonly IpRangeSpec[]
-				? Keyed extends true
-					? {
-							buckets: KeyedArrayToObject<
-								IpRangeOutput<BaseQuery, E, Index, Agg, Ranges>
-							>;
-						}
-					: {
-							// array default (keyed: false)
-							buckets: IpRangeOutput<BaseQuery, E, Index, Agg, Ranges>;
-						}
+				? {
+						buckets: PipelineBuckets<
+							Agg,
+							Keyed extends true
+								? KeyedArrayToObject<
+										IpRangeOutput<BaseQuery, E, Index, Agg, Ranges>
+									>
+								: IpRangeOutput<BaseQuery, E, Index, Agg, Ranges>
+						>;
+					}
 				: InvalidPropertyTypeInAggregation<
 						"ranges",
 						Agg,
