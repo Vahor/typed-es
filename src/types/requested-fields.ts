@@ -4,11 +4,14 @@ import type { DotNotationLeaf } from "./object-to-dot-notation";
 import type { WildcardSearch } from "./wildcard-search";
 
 type SourceFilterKey = "includes" | "include" | "excludes" | "exclude";
-type SourceFilter = Partial<Record<SourceFilterKey, readonly string[]>>;
+type SourceSelection = string | readonly string[];
+type SourceFilter = Partial<Record<SourceFilterKey, SourceSelection>>;
 
 type SourceFilterValue<T, Key extends SourceFilterKey> = Key extends string
-	? T extends { [K in Key]: readonly (infer Field extends string)[] }
-		? Field
+	? T extends { [K in Key]: infer Field extends SourceSelection }
+		? Field extends readonly string[]
+			? Field[number]
+			: Field
 		: never
 	: never;
 
@@ -23,16 +26,18 @@ export type ExtractQuerySource<
 	Index extends string = RequestedIndex<Query>,
 	AllFields = Index extends keyof Indexes ? keyof Indexes[Index] : never,
 	Source = Query["_source"],
-> = Source extends readonly (infer Fields extends string)[]
-	? Fields
-	: Source extends SourceFilter
-		? Exclude<
-				SourceIncludeFields<Source, AllFields>,
-				SourceFilterValue<Source, "excludes" | "exclude">
-			>
-		: Source extends false
-			? never
-			: AllFields;
+> = Source extends string
+	? Source
+	: Source extends readonly (infer Fields extends string)[]
+		? Fields
+		: Source extends SourceFilter
+			? Exclude<
+					SourceIncludeFields<Source, AllFields>,
+					SourceFilterValue<Source, "excludes" | "exclude">
+				>
+			: Source extends false
+				? never
+				: AllFields;
 
 // Exclude fields before picking them so an included parent cannot restore excluded children.
 type ExcludeSourceFields<
@@ -61,8 +66,8 @@ type ExcludeSourceFields<
 
 export type ExcludeQuerySource<Query, Source> = Query extends {
 	_source: infer Filter extends
-		| { excludes: readonly string[] }
-		| { exclude: readonly string[] };
+		| { excludes: SourceSelection }
+		| { exclude: SourceSelection };
 }
 	? ExcludeSourceFields<
 			Source,
