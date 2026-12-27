@@ -81,18 +81,6 @@ export type ToString<T> = T extends string | number | boolean | undefined | null
 					? "any"
 					: "unknown";
 
-export type FieldTypeName<T> = T extends string
-	? "string"
-	: T extends number
-		? "number"
-		: T extends boolean
-			? "boolean"
-			: T extends Date
-				? "Date"
-				: T extends readonly (infer Element)[]
-					? `${FieldTypeName<Element>}[]`
-					: ToString<T>;
-
 export type IsSomeSortOf<T, U, AllowNever = true> =
 	IsNever<T> extends true
 		? AllowNever

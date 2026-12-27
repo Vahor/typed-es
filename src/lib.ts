@@ -2,11 +2,11 @@ import type { estypes } from "@elastic/elasticsearch";
 import type * as Bucket from "./aggregations/bucket";
 import type * as Metric from "./aggregations/metrics";
 import type * as Pipeline from "./aggregations/pipeline";
+import type { FieldTypeName } from "./types/field-diagnostics";
 import type {
 	AnyString,
 	ArrayItem,
 	DeepPickPaths,
-	FieldTypeName,
 	IsNever,
 	IsOptional,
 	IsStringLiteral,
