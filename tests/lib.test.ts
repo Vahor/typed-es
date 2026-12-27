@@ -2,6 +2,39 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "./shared";
 
 describe("AggregationOutput", () => {
+	test("metadata preserves missing derivative results", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				change: {
+					derivative: { buckets_path: "total" };
+					meta: { unit: "EUR" };
+				};
+			}
+		>["aggregations"]["change"];
+		expectTypeOf<Extract<Result, undefined>>().toEqualTypeOf<undefined>();
+		expectTypeOf<NonNullable<Result>["meta"]>().toEqualTypeOf<{
+			unit: "EUR";
+		}>();
+	});
+
+	test("keeps each metadata tag paired with its aggregation", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				summary:
+					| { sum: { field: "price" }; meta: { kind: "revenue" } }
+					| { filter: { match_all: {} }; meta: { kind: "orders" } };
+			}
+		>["aggregations"]["summary"];
+		expectTypeOf<
+			Extract<Result, { meta: { kind: "orders" } }>
+		>().toMatchTypeOf<{ doc_count: number }>();
+		expectTypeOf<
+			Extract<Result, { meta: { kind: "revenue" } }>
+		>().toMatchTypeOf<{ value: number }>();
+	});
+
 	type Aggregations = TestAggregationOutput<
 		"demo",
 		{

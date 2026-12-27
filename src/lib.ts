@@ -400,11 +400,21 @@ type AggregationOutputMap<
 	sum_bucket: Pipeline.SumBucket<Agg>;
 };
 
-type WithAggregationMetadata<Agg, Result> = Agg extends undefined
+type WithAggregationMetadata<Result, Meta> = Result extends undefined
 	? undefined
-	: Agg extends { meta: infer Meta }
-		? Result & { meta: Meta }
-		: Result;
+	: Result & { meta: Meta };
+
+type AggregationResult<
+	BaseQuery extends SearchRequest,
+	Query extends Record<string, unknown>,
+	E extends ElasticsearchIndexes,
+	Index extends string,
+	Agg,
+	Outputs = AggregationOutputMap<BaseQuery, Query, E, Index, Agg>,
+	Result = Outputs[Extract<keyof Agg, keyof Outputs>],
+> = Agg extends { meta: infer Meta }
+	? WithAggregationMetadata<Result, Meta>
+	: Result;
 
 export type AggregationOutput<
 	BaseQuery extends SearchRequest,
@@ -413,12 +423,12 @@ export type AggregationOutput<
 	CurrentAggregationKey extends keyof ExtractAggs<Query>,
 	Index extends string = RequestedIndex<Query>,
 	Agg = ExtractAggs<Query>[CurrentAggregationKey],
-	Outputs = AggregationOutputMap<BaseQuery, Query, E, Index, Agg>,
-	Key extends keyof Outputs = Extract<KeysOfUnion<Agg>, keyof Outputs>,
 > =
 	IsNever<CurrentAggregationKey> extends true
 		? never
-		: WithAggregationMetadata<Agg, Outputs[Key]>;
+		: Agg extends undefined
+			? undefined
+			: AggregationResult<BaseQuery, Query, E, Index, Agg>;
 
 export type AggregationOutputs<
 	BaseQuery extends SearchRequest,
