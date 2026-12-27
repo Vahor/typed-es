@@ -106,4 +106,19 @@ describe("typedEs Function", () => {
 			});
 		});
 	});
+
+	test("preserves both branches of a conditional aggregation map", () => {
+		const request = typedEs(client, {
+			index: "demo",
+			aggs:
+				Math.random() > 0.5
+					? { total: { sum: { field: "price" } } }
+					: { all: { filter: { match_all: {} } } },
+		});
+		type Response = Awaited<ReturnType<typeof client.search<typeof request>>>;
+		expectTypeOf<Response["aggregations"]>().toEqualTypeOf<{
+			total: { value: number; value_as_string?: string } | undefined;
+			all: { doc_count: number } | undefined;
+		}>();
+	});
 });
