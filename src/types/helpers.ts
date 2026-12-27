@@ -18,6 +18,12 @@ export type ArrayObjectItem<T> =
 			: never
 		: never;
 
+export type WithAggregationMetadata<Agg, Result> = Agg extends undefined
+	? undefined
+	: Agg extends { meta: infer Meta }
+		? Result & { meta: Meta }
+		: Result;
+
 export type MergeProperties<
 	A,
 	B,

@@ -12,12 +12,6 @@ export type BucketBase = {
 	doc_count: number;
 };
 
-export type WithAggregationMetadata<Agg, Result> = Agg extends undefined
-	? undefined
-	: Agg extends { meta: infer Meta }
-		? Result & { meta: Meta }
-		: Result;
-
 export type KeyedBucketBase<Key = string | number> = {
 	key: Key;
 	doc_count: number;

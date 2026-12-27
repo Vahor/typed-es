@@ -1,6 +1,5 @@
 import type { estypes } from "@elastic/elasticsearch";
 import type * as Bucket from "./aggregations/bucket";
-import type { WithAggregationMetadata } from "./aggregations/helpers";
 import type * as Metric from "./aggregations/metrics";
 import type * as Pipeline from "./aggregations/pipeline";
 import type {
@@ -13,6 +12,7 @@ import type {
 	Optional,
 	RArray,
 	ToString,
+	WithAggregationMetadata,
 } from "./types/helpers";
 import type {
 	DotNotationLeaf,
