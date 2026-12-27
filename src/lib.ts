@@ -2,6 +2,7 @@ import type { estypes } from "@elastic/elasticsearch";
 import type * as Bucket from "./aggregations/bucket";
 import type * as Metric from "./aggregations/metrics";
 import type * as Pipeline from "./aggregations/pipeline";
+import type { BucketPathKey } from "./types/bucket-path-key";
 import type {
 	AnyString,
 	ArrayItem,
@@ -384,8 +385,14 @@ type AggregationOutputMap<
 	derivative: Pipeline.Derivative<Agg>;
 	extended_stats_bucket: Pipeline.ExtendedStatsBucket<Agg>;
 	inference: Pipeline.Inference<Agg>;
-	max_bucket: Pipeline.MaxBucket<Agg>;
-	min_bucket: Pipeline.MinBucket<Agg>;
+	max_bucket: Pipeline.MaxBucket<
+		Agg,
+		BucketPathKey<ExtractAggs<Query>, E, Index, Agg>
+	>;
+	min_bucket: Pipeline.MinBucket<
+		Agg,
+		BucketPathKey<ExtractAggs<Query>, E, Index, Agg>
+	>;
 	moving_fn: Pipeline.MovingFunction<Agg>;
 	moving_percentiles: Pipeline.MovingPercentiles<
 		ExtractAggs<Query>,
