@@ -1,9 +1,53 @@
 import { describe, expectTypeOf, test } from "bun:test";
 import type { InvalidFieldInAggregation } from "../../../src/index";
-import type { TestAggregationOutput } from "../../shared";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
+import type { CustomIndexes, TestAggregationOutput } from "../../shared";
 
 describe("Terms Aggregations", () => {
-	test("without other aggs", () => {
+	describe("bucket keys and document counts", () => {
+		type Aggregations = TestAggregationOutput<
+			"orders",
+			{
+				states: {
+					terms: {
+						field: "status";
+						missing: "unknown";
+						show_term_doc_count_error: true;
+					};
+				};
+				dynamic: { terms: { field: string } };
+				scripted: { terms: { script: "return 'tag'" } };
+			}
+		>["aggregations"];
+
+		type State = Aggregations["states"]["buckets"][number];
+
+		test("includes the missing value in the status key union", () => {
+			expectTypeOf<State["key"]>().toEqualTypeOf<
+				CustomIndexes["orders"]["status"] | "unknown"
+			>();
+		});
+
+		test("includes the per-bucket error bound when requested", () => {
+			expectTypeOf<
+				State["doc_count_error_upper_bound"]
+			>().toEqualTypeOf<number>();
+		});
+
+		test("allows string or number keys for a dynamic field name", () => {
+			expectTypeOf<
+				Aggregations["dynamic"]["buckets"][number]["key"]
+			>().toEqualTypeOf<string | number>();
+		});
+
+		test("allows string or number keys for a script", () => {
+			expectTypeOf<
+				Aggregations["scripted"]["buckets"][number]["key"]
+			>().toEqualTypeOf<string | number>();
+		});
+	});
+
+	test("infers scalar keys for numeric, array and enum fields", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -39,7 +83,7 @@ describe("Terms Aggregations", () => {
 				doc_count_error_upper_bound: number;
 				sum_other_doc_count: number;
 				buckets: Array<{
-					key: string | number;
+					key: string;
 					doc_count: number;
 				}>;
 			};
@@ -72,5 +116,32 @@ describe("Terms Aggregations", () => {
 				Aggregations["input"]["terms_agg"]
 			>;
 		}>();
+	});
+
+	describe("fields on different variants of a document", () => {
+		type Aggregations = TypedSearchResponse<
+			{
+				index: "events";
+				aggs: {
+					by_tag: { terms: { field: "payload.tags" } };
+					views: { sum: { field: "payload.views" } };
+				};
+			},
+			{
+				events: {
+					payload: { tags: readonly ("news" | "sport")[] } | { views: number };
+				};
+			}
+		>["aggregations"];
+
+		test("infers literal bucket keys from the tags array", () => {
+			expectTypeOf<
+				Aggregations["by_tag"]["buckets"][number]["key"]
+			>().toEqualTypeOf<"news" | "sport">();
+		});
+
+		test("infers a numeric sum from the views field", () => {
+			expectTypeOf<Aggregations["views"]["value"]>().toEqualTypeOf<number>();
+		});
 	});
 });

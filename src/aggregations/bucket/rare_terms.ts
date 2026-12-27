@@ -1,10 +1,6 @@
-import type {
-	AppendSubAggs,
-	ElasticsearchIndexes,
-	SearchRequest,
-	TypeOfField,
-} from "../..";
-import type { IsStringLiteral, PrettyArray } from "../../types/helpers";
+import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
+import type { PrettyArray } from "../../types/helpers";
+import type { TermKey } from "../../types/term-key";
 import type { AggregationFieldResult, KeyedBucketBase } from "../helpers";
 
 /**
@@ -15,20 +11,16 @@ export type RareTerms<
 	E extends ElasticsearchIndexes,
 	Index extends string,
 	Agg,
-> = Agg extends { rare_terms: { field: infer Field extends string } }
+> = Agg extends {
+	rare_terms: { field?: infer Field extends string; script?: unknown };
+}
 	? AggregationFieldResult<
 			E,
 			Index,
 			Agg,
 			{
 				buckets: PrettyArray<
-					KeyedBucketBase<
-						number extends TypeOfField<Field, E, Index>
-							? number
-							: IsStringLiteral<TypeOfField<Field, E, Index>> extends true
-								? TypeOfField<Field, E, Index>
-								: string | number
-					> &
+					KeyedBucketBase<TermKey<E, Index, Agg["rare_terms"]>> &
 						AppendSubAggs<BaseQuery, E, Index, Agg>
 				>;
 			},

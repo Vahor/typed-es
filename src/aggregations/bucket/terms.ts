@@ -1,10 +1,6 @@
-import type {
-	AppendSubAggs,
-	ElasticsearchIndexes,
-	SearchRequest,
-	TypeOfField,
-} from "../..";
-import type { IsStringLiteral, PrettyArray } from "../../types/helpers";
+import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
+import type { PrettyArray } from "../../types/helpers";
+import type { TermError, TermKey } from "../../types/term-key";
 import type { AggregationFieldResult, KeyedBucketBase } from "../helpers";
 
 /**
@@ -15,7 +11,9 @@ export type Terms<
 	E extends ElasticsearchIndexes,
 	Index extends string,
 	Agg,
-> = Agg extends { terms: { field: infer Field extends string } }
+> = Agg extends {
+	terms: { field?: infer Field extends string; script?: unknown };
+}
 	? AggregationFieldResult<
 			E,
 			Index,
@@ -24,13 +22,8 @@ export type Terms<
 				doc_count_error_upper_bound: number;
 				sum_other_doc_count: number;
 				buckets: PrettyArray<
-					KeyedBucketBase<
-						number extends TypeOfField<Field, E, Index>
-							? number
-							: IsStringLiteral<TypeOfField<Field, E, Index>> extends true
-								? TypeOfField<Field, E, Index>
-								: string | number
-					> &
+					KeyedBucketBase<TermKey<E, Index, Agg["terms"]>> &
+						TermError<Agg["terms"]> &
 						AppendSubAggs<BaseQuery, E, Index, Agg>
 				>;
 			},

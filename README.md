@@ -166,7 +166,7 @@ type MyIndexes = {
 };
 
 const client = new Client({
-	/* config */
+	node: "http://localhost:9200",
 }) as unknown as TypedClient<MyIndexes>;
 
 const query = typedEs(client, {
@@ -185,11 +185,14 @@ const result = await client.search(query);
 const total = result.hits.total;
 //    ^? number
 
-const firstHit = result.hits.hits[0];
-//    ^? { _source: { id: number; name: string }, fields: { created_at: string[] } }
+const firstHit = result.hits.hits[0]?._source;
+//    ^? { id: number; name: string } | undefined
+
+const created = result.hits.hits[0]?.fields.created_at;
+//    ^? string[] | undefined
 
 const buckets = result.aggregations.name_counts.buckets;
-//    ^? Array<{ key: string | number; doc_count: number }>
+//    ^? Array<{ key: string; doc_count: number }>
 ```
 
 See [`examples/search-and-aggregations.ts`](./examples/search-and-aggregations.ts) and the [`tests`](./tests) directory for more inference examples.
@@ -204,22 +207,28 @@ https://github.com/user-attachments/assets/d4bb7e79-a65b-4f0e-801a-f43fa92731e2
 <details>
 <summary>Same Example Without This Library</summary>
 
+For the first two examples, use the Elasticsearch `Client` directly and
+assign the request object from the quick example to `query` without calling
+`typedEs`.
+
 #### Without providing any types
 
 ```ts
 const result = await client.search(query);
 const total = result.hits.total; // number | estypes.SearchTotalHits | undefined
-const firstHit = result.hits.hits[0]._source; // unknown
-const aggregationBuckets = result.aggregations!.name_counts.buckets; // any, ts error: Object is possibly 'undefined'.
+const firstHit = result.hits.hits[0]?._source; // unknown
+// @ts-expect-error The client needs the aggregation type to expose `buckets`.
+const buckets = result.aggregations?.name_counts.buckets;
 ```
 
 #### With manual type definitions
 
-This works, but it duplicates the query shape. If you add a field to `_source`, rename `name_counts`, or change the aggregation type, you must remember to update these types too.
+Manual types duplicate the query shape. Keep them in sync with `_source`
+and the aggregation names and types.
 
 ```ts
 const result = await client.search<
-	{ id: number; created_at: string },
+	{ id: number; name: string },
 	{
 		name_counts: {
 			buckets: Array<{ key: string; doc_count: number }>;
@@ -228,18 +237,21 @@ const result = await client.search<
 >(query);
 
 const total = result.hits.total; // number | estypes.SearchTotalHits | undefined
-const firstHit = result.hits.hits[0]; // { _source: { id: number; created_at: string; } | undefined, fields: Record<string, unknown> }
-const aggregationBuckets = result.aggregations!.name_counts.buckets; // Array<{ key: string; doc_count: number; }>
+const firstHit = result.hits.hits[0]?._source;
+//    ^? { id: number; name: string } | undefined
+const buckets = result.aggregations?.name_counts.buckets;
+//    ^? Array<{ key: string; doc_count: number }> | undefined
 ```
 
 #### With @vahor/typed-es
 
 ```ts
-// Automatic type inference - no manual definitions needed
 const result = await client.search(query);
 const total = result.hits.total; // number
-const firstHit = result.hits.hits[0]._source; // { id: number; created_at: string }
-const aggregationBuckets = result.aggregations.name_counts.buckets; // Array<{ key: string | number; doc_count: number }>
+const firstHit = result.hits.hits[0]?._source;
+//    ^? { id: number; name: string } | undefined
+const buckets = result.aggregations.name_counts.buckets;
+//    ^? Array<{ key: string; doc_count: number }>
 ```
 
 </details>
@@ -302,7 +314,7 @@ import { Client } from "@elastic/elasticsearch";
 import type { TypedClient } from "@vahor/typed-es";
 
 const client = new Client({
-	// Elasticsearch client config
+	node: "http://localhost:9200",
 }) as unknown as TypedClient<CustomIndexes>;
 ```
 
@@ -337,26 +349,19 @@ Note: when `_source` is missing, the output contains every field.
 ### Step 4: Enjoy an easy type-safe output
 
 ```ts
-// Use the Elasticsearch client as usual
 const output = await client.search(query);
-
-// And without having to add .search<Sources, Aggs>(query) everywhere, you now have access to the correct types
-const hits = output.hits.hits;
-for (const hit of hits) {
-	// Here hit is typed as { _source: { score: number; entity_id: string, date: string } }
-	const score = hit._source.score; // typed as number
-	const entity_id = hit._source.entity_id; // typed as string
-	const invalid = hit._source.invalid; // error: Property 'invalid' does not exist on type '{ score: number; entity_id: string; }'
+for (const hit of output.hits.hits) {
+	const score = hit._source.score; // number
+	const entityId = hit._source.entity_id; // string
+	const date = hit._source.date; // string
+	// @ts-expect-error `invalid` is missing from `_source`.
+	const invalid = hit._source.invalid;
 }
 
 const outputWithAggs = await client.search(queryWithAggs);
-const aggs = outputWithAggs.aggregations;
-const someAgg = aggs.some_agg;
-const someAggTerms = someAgg.buckets;
-for (const bucket of someAggTerms) {
-	// Here bucket is typed as { key: string | number; doc_count: number }
-	const key = bucket.key; // typed as string | number
-	const doc_count = bucket.doc_count; // typed as number
+for (const bucket of outputWithAggs.aggregations.some_agg.buckets) {
+	const key = bucket.key; // string
+	const count = bucket.doc_count; // number
 }
 ```
 

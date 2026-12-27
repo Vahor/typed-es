@@ -2,7 +2,7 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Bucket Sort Pipeline Aggregation", () => {
-	test("should work with terms aggregation", () => {
+	test("keeps term keys and averages without adding a sort result", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -23,13 +23,12 @@ describe("Bucket Sort Pipeline Aggregation", () => {
 			}
 		>;
 
-		// `bucket_sort` modifies the buckets but doesn't add to the output
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			entities: {
 				doc_count_error_upper_bound: number;
 				sum_other_doc_count: number;
 				buckets: Array<{
-					key: string | number;
+					key: string;
 					doc_count: number;
 					avg_score: { value: number; value_as_string?: string };
 				}>;

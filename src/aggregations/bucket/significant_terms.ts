@@ -4,6 +4,7 @@ import type {
 	SearchRequest,
 } from "../../";
 import type { Prettify, PrettyArray } from "../../types/helpers";
+import type { TermKey } from "../../types/term-key";
 import type {
 	AggregationFieldTypeResult,
 	BucketBase,
@@ -23,12 +24,12 @@ export type SignificantTerms<
 			E,
 			Index,
 			Agg,
-			string,
+			string | number,
 			Prettify<
 				BucketBase & {
 					bg_count: number;
 					buckets: PrettyArray<
-						KeyedBucketBase<string> & {
+						KeyedBucketBase<TermKey<E, Index, Agg["significant_terms"]>> & {
 							score: number;
 							bg_count: number;
 						} & AppendSubAggs<BaseQuery, E, Index, Agg>
