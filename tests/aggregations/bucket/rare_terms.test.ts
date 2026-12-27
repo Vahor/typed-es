@@ -35,7 +35,7 @@ describe("Rare Terms Aggregations", () => {
 			};
 			string_agg: {
 				buckets: Array<{
-					key: string;
+					key: string | number;
 					doc_count: number;
 				}>;
 			};

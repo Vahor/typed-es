@@ -79,6 +79,7 @@ describe("VariableWidthHistogram Aggregations", () => {
 							sum_other_doc_count: number;
 							buckets: Array<{
 								key: number;
+								key_as_string?: string;
 								doc_count: number;
 							}>;
 						};

@@ -31,7 +31,12 @@ export type MultiTerms<
 					sum_other_doc_count: number;
 					buckets: PrettyArray<
 						KeyedBucketBase<{
-							-readonly [K in keyof Terms]: TermKey<E, Index, Terms[K]>;
+							-readonly [K in keyof Terms]: TermKey<
+								E,
+								Index,
+								Terms[K],
+								"multi_terms"
+							>;
 						}> &
 							TermError<Agg["multi_terms"]> & {
 								key_as_string: SeparatedString<"|", Terms["length"]>;

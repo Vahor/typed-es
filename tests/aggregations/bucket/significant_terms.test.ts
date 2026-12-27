@@ -20,7 +20,7 @@ describe("Significant Terms Aggregations", () => {
 				doc_count: number;
 				bg_count: number;
 				buckets: Array<{
-					key: string;
+					key: string | number;
 					doc_count: number;
 					score: number;
 					bg_count: number;
@@ -88,7 +88,7 @@ describe("Significant Terms Aggregations", () => {
 				doc_count: number;
 				bg_count: number;
 				buckets: Array<{
-					key: string;
+					key: string | number;
 					doc_count: number;
 					score: number;
 					bg_count: number;

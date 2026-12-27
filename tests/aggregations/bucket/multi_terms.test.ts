@@ -1,8 +1,26 @@
 import { describe, expectTypeOf, test } from "bun:test";
 import type { InvalidFieldInAggregation } from "../../../src/index";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Multi Terms Aggregations", () => {
+	test("preserves booleans and formatted dates in the key tuple", () => {
+		type Result = TypedSearchResponse<
+			{
+				index: "docs";
+				aggs: {
+					pairs: {
+						multi_terms: { terms: [{ field: "active" }, { field: "date" }] };
+					};
+				};
+			},
+			{ docs: { active: boolean; date: Date } }
+		>["aggregations"]["pairs"];
+		expectTypeOf<Result["buckets"][number]["key"]>().toEqualTypeOf<
+			[boolean, string]
+		>();
+	});
+
 	test("infers the status and user ID tuple in request order", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",

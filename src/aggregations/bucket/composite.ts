@@ -7,7 +7,7 @@ type CompositeSources = readonly Record<string, unknown>[];
 
 type SourceValue<E extends ElasticsearchIndexes, Index extends string, Source> =
 	| (Source extends { terms: infer Options }
-			? TermKey<E, Index, Options>
+			? TermKey<E, Index, Options, "composite">
 			: Source extends
 						| { date_histogram: { format: string } }
 						| { geotile_grid: unknown }
@@ -15,7 +15,11 @@ type SourceValue<E extends ElasticsearchIndexes, Index extends string, Source> =
 				: Source extends { date_histogram: unknown } | { histogram: unknown }
 					? number
 					: unknown)
-	| (Source[keyof Source] extends { missing_bucket: true } ? null : never);
+	| (Source[keyof Source] extends { missing_bucket: infer Missing }
+			? true extends Missing
+				? null
+				: never
+			: never);
 
 type CompositeKey<
 	E extends ElasticsearchIndexes,

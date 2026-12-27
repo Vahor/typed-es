@@ -21,7 +21,7 @@ describe("Nested Aggregations", () => {
 		}>();
 	});
 
-	test("infers string keys for nested city buckets", () => {
+	test("infers term keys for nested city buckets", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -48,7 +48,8 @@ describe("Nested Aggregations", () => {
 					doc_count_error_upper_bound: number;
 					sum_other_doc_count: number;
 					buckets: Array<{
-						key: string;
+						key: string | number;
+						key_as_string?: string;
 						doc_count: number;
 					}>;
 				};
@@ -56,7 +57,7 @@ describe("Nested Aggregations", () => {
 		}>();
 	});
 
-	test("infers string keys for both country and city buckets", () => {
+	test("infers term keys for both country and city buckets", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -89,7 +90,8 @@ describe("Nested Aggregations", () => {
 					doc_count_error_upper_bound: number;
 					sum_other_doc_count: number;
 					buckets: Array<{
-						key: string;
+						key: string | number;
+						key_as_string?: string;
 						doc_count: number;
 					}>;
 				};
@@ -97,7 +99,8 @@ describe("Nested Aggregations", () => {
 					doc_count_error_upper_bound: number;
 					sum_other_doc_count: number;
 					buckets: Array<{
-						key: string;
+						key: string | number;
+						key_as_string?: string;
 						doc_count: number;
 					}>;
 				};
