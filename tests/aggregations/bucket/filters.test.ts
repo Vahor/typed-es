@@ -3,7 +3,7 @@ import { typedEs } from "../../../src/index";
 import { client, type TestAggregationOutput } from "../../shared";
 
 describe("Filters Aggregations", () => {
-	test("reuse readonly filters in query, post_filter and filters", () => {
+	test("accepts the same readonly filters in query, post_filter and aggs", () => {
 		const filters = [
 			{ terms: { status: ["pending", "completed"] } },
 			{ range: { total: { gte: 100 } } },

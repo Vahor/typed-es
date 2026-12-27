@@ -8,7 +8,7 @@ import {
 } from "../../shared";
 
 describe("Composite Aggregations", () => {
-	test("with pagination", () => {
+	test("infers source field types for bucket keys and optional after_key", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -172,7 +172,7 @@ describe("Composite Aggregations", () => {
 		}>();
 	});
 
-	test("missing and formatted composite sources", () => {
+	describe("composite keys with missing and formatted values", () => {
 		type Page = TestAggregationOutput<
 			"orders",
 			{
@@ -195,13 +195,19 @@ describe("Composite Aggregations", () => {
 				};
 			}
 		>["aggregations"]["page"];
-		expectTypeOf<Page["buckets"][number]["key"]>().toEqualTypeOf<{
-			state: CustomIndexes["orders"]["status"] | null;
-			month: string;
-			amount: number;
-		}>();
-		expectTypeOf<Page["after_key"]>().toEqualTypeOf<
-			Page["buckets"][number]["key"] | undefined
-		>();
+
+		test("allows null terms and string dates in the bucket key", () => {
+			expectTypeOf<Page["buckets"][number]["key"]>().toEqualTypeOf<{
+				state: CustomIndexes["orders"]["status"] | null;
+				month: string;
+				amount: number;
+			}>();
+		});
+
+		test("uses the bucket key type for after_key when present", () => {
+			expectTypeOf<Page["after_key"]>().toEqualTypeOf<
+				Page["buckets"][number]["key"] | undefined
+			>();
+		});
 	});
 });

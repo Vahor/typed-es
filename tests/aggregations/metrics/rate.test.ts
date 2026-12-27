@@ -75,7 +75,7 @@ describe("Rate Aggregations", () => {
 		}>();
 	});
 
-	test("inside a composite aggregation", () => {
+	test("infers a rate and numeric month key per composite bucket", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
