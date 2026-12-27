@@ -1,7 +1,7 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
+import type { NamedBuckets, OtherBucketKey } from "../../types/filter-buckets";
 import type { Prettify, PrettyArray } from "../../types/helpers";
 import type { BucketBase, KeyedBucketBase } from "../helpers";
-import type { NamedBuckets, OtherBucketKey } from "./filter-buckets";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-filters-aggregation

@@ -1,16 +1,16 @@
 import type { ElasticsearchIndexes, TypeOfField } from "../..";
 import type {
-	AggregationFieldResult,
-	AggregationFieldTypeResult,
-} from "../helpers";
-import type {
 	AggFunction,
 	AggFunctionsNumericField,
 	ExtractAggField,
 	MetricValue,
-} from "./function-types";
+} from "../../types/metric-function";
+import type {
+	AggregationFieldResult,
+	AggregationFieldTypeResult,
+} from "../helpers";
 
-export type { AggFunction } from "./function-types";
+export type { AggFunction } from "../../types/metric-function";
 
 type FunctionOutput<
 	E extends ElasticsearchIndexes,

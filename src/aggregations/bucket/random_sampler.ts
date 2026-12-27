@@ -5,11 +5,11 @@ import type {
 	SearchRequest,
 } from "../..";
 import type { Prettify } from "../../types/helpers";
-import type { BucketBase } from "../helpers";
 import type {
 	ValidateProbability,
 	ValidProbabilityRange,
-} from "./sampling-probability";
+} from "../../types/sampling-probability";
+import type { BucketBase } from "../helpers";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-random-sampler-aggregation

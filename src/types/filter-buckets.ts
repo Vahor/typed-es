@@ -1,4 +1,4 @@
-import type { Prettify } from "../../types/helpers";
+import type { Prettify } from "./helpers";
 
 export type OtherBucketKey<Agg> = Agg extends {
 	filters: { other_bucket: false };
