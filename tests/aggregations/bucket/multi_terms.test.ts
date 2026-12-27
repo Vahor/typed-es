@@ -43,7 +43,6 @@ describe("Multi Terms Aggregations", () => {
 
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			multi_terms_agg: InvalidFieldInAggregation<
-				// hmmm could be better
 				"user_id" | "invalid",
 				"demo",
 				Aggregations["input"]["multi_terms_agg"]
@@ -85,5 +84,19 @@ describe("Multi Terms Aggregations", () => {
 				}>;
 			};
 		}>();
+	});
+
+	test("only reports the invalid field", () => {
+		type Error = TestAggregationOutput<
+			"orders",
+			{
+				bad: {
+					multi_terms: {
+						terms: [{ field: "total" }, { field: "typo" }];
+					};
+				};
+			}
+		>["aggregations"]["bad"];
+		expectTypeOf<Error["field"]>().toEqualTypeOf<"typo">();
 	});
 });

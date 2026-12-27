@@ -85,6 +85,23 @@ export type PossibleFields<
 						: never)
 		: never;
 
+/**
+ * Suggest leaf fields and variants for an aggregation. Use `satisfies`
+ * to check a field name while keeping its literal type.
+ *
+ * @example Select a field from a nested object
+ * ```typescript
+ * import type { AggregationField } from "@vahor/typed-es";
+ *
+ * type Indexes = { products: { info: { name: string } } };
+ * const field = "info.name" satisfies AggregationField<"products", Indexes>;
+ * ```
+ */
+export type AggregationField<
+	Index,
+	Indexes extends ElasticsearchIndexes,
+> = PossibleFields<Index, Indexes, true, true>;
+
 export type CanBeUsedInAggregation<
 	Field extends string,
 	Index extends string,
@@ -92,29 +109,30 @@ export type CanBeUsedInAggregation<
 > =
 	IsStringLiteral<Field> extends false
 		? true
-		: Field extends PossibleFields<Index, E, true, true>
+		: Field extends AggregationField<Index, E>
 			? true
 			: false;
 
 /**
- * Error type returned when a field cannot be used in an aggregation.
+ * The inferred aggregation result when a field is missing from the index
+ * or points to a parent object. Use {@link AggregationField} to find a leaf
+ * field. Inspect `error` in the editor without sending the request.
  *
- * This typically occurs when:
- * - The field doesn't exist in the index
- * - The field is a parent object, not a leaf field
- *
- * @example
+ * @example Check an unknown field
  * ```typescript
- * // Error: Field 'invalid_field' cannot be used in aggregation on 'products'
- * // Suggestion: Use one of: "id" | "name" | "price" | ...
+ * import { type TypedClient, typedEs } from "@vahor/typed-es";
+ *
+ * type Indexes = { products: { name: string } };
+ * declare const client: TypedClient<Indexes>;
  * const query = typedEs(client, {
  *   index: "products",
- *   aggs: {
- *     my_agg: {
- *       terms: { field: "invalid_field" }  // Error here
- *     }
- *   }
+ *   aggs: { by_brand: { terms: { field: "brand" } } },
  * });
+ *
+ * type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
+ * type Problem = Result["aggregations"]["by_brand"];
+ * type Message = Problem["error"];
+ * // "Unknown or non-leaf field 'brand' in 'products'."
  * ```
  */
 export type InvalidFieldInAggregation<
@@ -122,25 +140,44 @@ export type InvalidFieldInAggregation<
 	Index extends string,
 	Aggregation,
 > = {
-	error: `Field '${Field}' cannot be used in aggregation on '${Index}'. Check that the field exists and is a leaf field (not a parent object).`;
+	error: `Unknown or non-leaf field '${Field}' in '${Index}'.`;
+	field: Field;
 	aggregation: Aggregation;
-	hint: "Use PossibleFields<Index, Indexes, true> to see valid fields for aggregations";
+	hint: "Use AggregationField<Index, Indexes> to list leaf fields and variants";
 };
 
+type FieldTypeName<T> = T extends string
+	? "string"
+	: T extends number
+		? "number"
+		: T extends boolean
+			? "boolean"
+			: T extends Date
+				? "Date"
+				: T extends readonly (infer Element)[]
+					? `${FieldTypeName<Element>}[]`
+					: ToString<T>;
+
 /**
- * Error type returned when a field has the wrong type for an aggregation.
+ * The inferred aggregation result when the field exists but its type is
+ * incompatible with the aggregation. Compare `got` with `expected` to choose
+ * a compatible field.
  *
- * @example
+ * @example Check the input to `avg`
  * ```typescript
- * // Error: Field 'name' on index 'products' has type 'string' but aggregation requires 'number'
+ * import { type TypedClient, typedEs } from "@vahor/typed-es";
+ *
+ * type Indexes = { products: { name: string; price: number } };
+ * declare const client: TypedClient<Indexes>;
  * const query = typedEs(client, {
  *   index: "products",
- *   aggs: {
- *     avg_name: {
- *       avg: { field: "name" }  // Error: can't average strings
- *     }
- *   }
+ *   aggs: { avg_name: { avg: { field: "name" } } },
  * });
+ *
+ * type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
+ * type Problem = Result["aggregations"]["avg_name"];
+ * type Actual = Problem["got"]; // string
+ * type RequiredType = Problem["expected"]; // number
  * ```
  */
 export type InvalidFieldTypeInAggregation<
@@ -150,7 +187,7 @@ export type InvalidFieldTypeInAggregation<
 	got,
 	expected,
 > = {
-	error: `Field '${Field}' on index '${Index}' has type '${ToString<got>}' but aggregation requires '${ToString<expected>}'`;
+	error: `Field '${Field}' on index '${Index}' has type '${FieldTypeName<got>}' but aggregation requires '${FieldTypeName<expected>}'`;
 	field: Field;
 	aggregation: Aggregation;
 	got: got;
@@ -159,22 +196,25 @@ export type InvalidFieldTypeInAggregation<
 };
 
 /**
- * Error type returned when an aggregation property has the wrong type.
+ * The inferred aggregation result when an option falls outside the
+ * supported values. Inspect `property` and `expected` to correct the request.
  *
- * @example
+ * @example Check the precision of a `geohash_grid`
  * ```typescript
- * // Error: Property 'size' expects 'number' but got 'string'
+ * import { type TypedClient, typedEs } from "@vahor/typed-es";
+ *
+ * type Indexes = { products: { location: string } };
+ * declare const client: TypedClient<Indexes>;
  * const query = typedEs(client, {
  *   index: "products",
- *   aggs: {
- *     top_products: {
- *       terms: {
- *         field: "category",
- *         size: "10"  // Error: should be number, not string
- *       }
- *     }
- *   }
+ *   aggs: { grid: { geohash_grid: { field: "location", precision: 15 } } },
  * });
+ *
+ * type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
+ * type Problem = Result["aggregations"]["grid"];
+ * type Option = Problem["property"]; // "precision"
+ * type Actual = Problem["got"]; // 15
+ * type Allowed = Problem["expected"]; // integers from 1 to 12
  * ```
  */
 export type InvalidPropertyTypeInAggregation<
@@ -183,7 +223,7 @@ export type InvalidPropertyTypeInAggregation<
 	got,
 	expected,
 > = {
-	error: `Property '${PropertyName}' has incorrect type`;
+	error: `Property '${PropertyName}' expects ${ToString<expected>}, got ${ToString<got>}`;
 	aggregation: Aggregation;
 	property: PropertyName;
 	got: got;

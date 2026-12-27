@@ -1,5 +1,6 @@
 import { describe, expectTypeOf, test } from "bun:test";
 import {
+	type AggregationField,
 	type InvalidFieldInAggregation,
 	type InvalidFieldTypeInAggregation,
 	typedEs,
@@ -395,5 +396,20 @@ describe("Leaf Function Aggregations", () => {
 				value_as_string?: string;
 			};
 		}>();
+	});
+
+	test("diagnostics identify actual and expected field types", () => {
+		const field = "entity_id" satisfies AggregationField<"demo", CustomIndexes>;
+		const query = typedEs(client, {
+			index: "demo",
+			aggs: { invalid: { avg: { field } } },
+		});
+
+		type Aggregations = Awaited<
+			ReturnType<typeof client.search<typeof query>>
+		>["aggregations"];
+		expectTypeOf<
+			Aggregations["invalid"]["error"]
+		>().toEqualTypeOf<"Field 'entity_id' on index 'demo' has type 'string' but aggregation requires 'number'">();
 	});
 });
