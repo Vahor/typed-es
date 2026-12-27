@@ -10,6 +10,7 @@ import type {
 	PipelineBuckets,
 	Prettify,
 } from "../../types/helpers";
+import type { SortByBounds } from "../../types/sort-numbers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 
 type IpRangeSpec =
@@ -27,6 +28,28 @@ type IpRangeSpec =
 	  };
 
 type FormatToKey<S> = S extends string ? S : undefined extends S ? "*" : never;
+
+type PadOctet<S extends string> = S extends `${infer _}${infer _}${infer Rest}`
+	? Rest extends ""
+		? `0${S}`
+		: S
+	: `00${S}`;
+
+// NOTE: The leading digit keeps zero-padded addresses valid numeric literals.
+type AddressOrder<S> = S extends `${infer A}.${infer B}.${infer C}.${infer D}`
+	? `1${PadOctet<A>}${PadOctet<B>}${PadOctet<C>}${PadOctet<D>}` extends `${infer N extends number}`
+		? N
+		: number
+	: number;
+
+type IpBounds<Ranges extends readonly IpRangeSpec[]> = {
+	[K in keyof Ranges]: Ranges[K] extends { mask: string }
+		? { from: number; to: number }
+		: {
+				from: Ranges[K] extends { from: infer F } ? AddressOrder<F> : null;
+				to: Ranges[K] extends { to: infer T } ? AddressOrder<T> : null;
+			};
+};
 
 type IpRangeOutput<
 	BaseQuery extends SearchRequest,
@@ -93,7 +116,10 @@ export type IpRange<
 								? KeyedArrayToObject<
 										IpRangeOutput<BaseQuery, E, Index, Agg, Ranges>
 									>
-								: IpRangeOutput<BaseQuery, E, Index, Agg, Ranges>
+								: SortByBounds<
+										IpRangeOutput<BaseQuery, E, Index, Agg, Ranges>,
+										IpBounds<Ranges>
+									>
 						>;
 					}
 				: InvalidPropertyTypeInAggregation<

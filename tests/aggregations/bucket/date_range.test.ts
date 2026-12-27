@@ -6,6 +6,44 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("DateRange Aggregations", () => {
+	test("does not sort custom day-first dates as ISO dates", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				dates: {
+					date_range: {
+						field: "date";
+						format: "dd-MM-yyyy";
+						ranges: [
+							{ from: "20-01-2024"; key: "jan" },
+							{ from: "10-02-2024"; key: "feb" },
+						];
+					};
+				};
+			}
+		>["aggregations"]["dates"]["buckets"];
+		expectTypeOf<Buckets[0]["key"]>().toEqualTypeOf<"jan" | "feb">();
+	});
+
+	test("keeps the possible keys at each position when date math determines the order", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				dates: {
+					date_range: {
+						field: "date";
+						ranges: [
+							{ from: "now/d"; key: "today" },
+							{ from: "2026-01-01"; key: "fixed" },
+						];
+					};
+				};
+			}
+		>["aggregations"]["dates"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<2>();
+		expectTypeOf<Buckets[0]["key"]>().toEqualTypeOf<"today" | "fixed">();
+	});
+
 	test("orders epoch milliseconds by bound and keeps generated keys", () => {
 		type Buckets = TestAggregationOutput<
 			"demo",
@@ -100,18 +138,18 @@ describe("DateRange Aggregations", () => {
 		expectTypeOf<Buckets[number]["key"]>().toEqualTypeOf<"early" | "late">();
 	});
 
-	test("with from-to", () => {
+	test("orders ISO dates by resolved bounds and keeps the formatted endpoints", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
 				range: {
 					date_range: {
 						field: "date";
-						format: "MM-yyyy";
+						format: "yyyy-MM-dd";
 						ranges: [
-							{ to: "2016/02/01" },
-							{ from: "2016/02/01"; to: "now/d" },
-							{ from: "now/d" },
+							{ from: "2017-01-01" },
+							{ from: "2016-02-01"; to: "2017-01-01" },
+							{ to: "2016-02-01" },
 						];
 					};
 				};
@@ -122,23 +160,23 @@ describe("DateRange Aggregations", () => {
 				buckets: [
 					{
 						to: number;
-						to_as_string: string;
+						to_as_string: "2016-02-01";
 						doc_count: number;
-						key: `*-${string}`;
+						key: "*-2016-02-01";
 					},
 					{
 						from: number;
-						from_as_string: string;
+						from_as_string: "2016-02-01";
 						to: number;
-						to_as_string: string;
+						to_as_string: "2017-01-01";
 						doc_count: number;
-						key: `${string}-${string}`;
+						key: "2016-02-01-2017-01-01";
 					},
 					{
 						from: number;
-						from_as_string: string;
+						from_as_string: "2017-01-01";
 						doc_count: number;
-						key: `${string}-*`;
+						key: "2017-01-01-*";
 					},
 				];
 			};

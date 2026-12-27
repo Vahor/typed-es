@@ -6,6 +6,29 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("IpRange Aggregations", () => {
+	test("orders IPv4 addresses numerically and breaks ties by upper address", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				networks: {
+					ip_range: {
+						field: "ip";
+						ranges: readonly [
+							{ from: "10.0.0.10"; key: "late" },
+							{ from: "10.0.0.2"; to: "10.0.0.20"; key: "wide" },
+							{ to: "10.0.0.2"; key: "first" },
+							{ from: "10.0.0.2"; to: "10.0.0.3"; key: "narrow" },
+						];
+					};
+				};
+			}
+		>["aggregations"]["networks"]["buckets"];
+		expectTypeOf<Buckets[0]["key"]>().toEqualTypeOf<"first">();
+		expectTypeOf<Buckets[1]["key"]>().toEqualTypeOf<"narrow">();
+		expectTypeOf<Buckets[2]["key"]>().toEqualTypeOf<"wide">();
+		expectTypeOf<Buckets[3]["key"]>().toEqualTypeOf<"late">();
+	});
+
 	test("allows `bucket_sort` to truncate and reorder the range buckets", () => {
 		type Buckets = TestAggregationOutput<
 			"demo",
@@ -98,7 +121,7 @@ describe("IpRange Aggregations", () => {
 		}>();
 	});
 
-	test("with cidr masks", () => {
+	test("retains both mask keys when the network boundaries are unresolved", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -110,24 +133,13 @@ describe("IpRange Aggregations", () => {
 				};
 			}
 		>;
-		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
-			ip_ranges: {
-				buckets: [
-					{
-						key: "10.0.0.0/25";
-						from: string;
-						to: string;
-						doc_count: number;
-					},
-					{
-						key: "10.0.0.127/25";
-						from: string;
-						to: string;
-						doc_count: number;
-					},
-				];
-			};
-		}>();
+		type Buckets = Aggregations["aggregations"]["ip_ranges"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<2>();
+		expectTypeOf<Buckets[number]["key"]>().toEqualTypeOf<
+			"10.0.0.0/25" | "10.0.0.127/25"
+		>();
+		expectTypeOf<Buckets[number]["from"]>().toEqualTypeOf<string>();
+		expectTypeOf<Buckets[number]["to"]>().toEqualTypeOf<string>();
 	});
 
 	test("with keyed", () => {
