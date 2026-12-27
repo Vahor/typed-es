@@ -3,7 +3,6 @@ import type {
 	ComesBefore,
 	PipelineBuckets,
 	Prettify,
-	UnionToIntersection,
 } from "../../types/helpers";
 import type { BucketBase } from "../helpers";
 
@@ -34,11 +33,14 @@ type NamedBuckets<Keys extends PropertyKey, Agg, Bucket> = Prettify<
 			: Record<OtherKey<Agg>, Bucket>)
 >;
 
+// NOTE: Infer an overload per key. The order is irrelevant for counting.
+type KeyGetterConsumer<Key> = Key extends unknown
+	? (get: () => Key) => void
+	: never;
+
 type LastKey<Keys> =
-	UnionToIntersection<
-		Keys extends unknown ? { key: () => Keys } : never
-	> extends { key: () => infer Key }
-		? Key
+	KeyGetterConsumer<Keys> extends (get: infer Get extends () => unknown) => void
+		? ReturnType<Get>
 		: never;
 
 // NOTE: Stop before comparing every pair of names in a large filter set.
