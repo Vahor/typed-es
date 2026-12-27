@@ -40,4 +40,4 @@ export type InvalidPrecision = Aggregations["grid"]["error"];
 //          ^? "Property 'precision' expects an integer from 0 to 29, got 35"
 
 export type AveragePrice = Aggregations["avg_price"]["value"];
-//          ^? number
+//          ^? number | null

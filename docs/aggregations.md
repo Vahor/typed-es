@@ -13,11 +13,9 @@ A string field can be mapped as a keyword or a date. In `terms` and
 gives a `string | number` key. Literal string unions such as
 `"pending" | "paid"` keep their exact keys.
 
-- **Standalone metrics** — Script-only `avg`, `min` and `max` can return `null`.
-  With a field, these metrics include `null` only when the
-  field type explicitly includes it. Optional fields alone do not add `null`.
-  Elasticsearch can still return `null` for empty inputs even when the field
-  type excludes it. `sum`, `value_count` and `cardinality` stay numeric.
+- **Standalone metrics** — `avg`, `min` and `max` can return `null` when
+  no values match, even for required fields. `sum`, `value_count` and
+  `cardinality` stay numeric.
 - **Statistics** — In `stats` and `extended_stats`, `min`, `max` and `avg` can
   be `null` for empty buckets. The same applies to `sum_of_squares` in
   `extended_stats` and `extended_stats_bucket`.

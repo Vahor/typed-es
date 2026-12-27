@@ -51,7 +51,7 @@ describe("AggregationOutput", () => {
 
 	test("infers the union of avg and filter results for the same key", () => {
 		expectTypeOf<Aggregations["summary"]>().toEqualTypeOf<
-			{ value: number; value_as_string?: string } | { doc_count: number }
+			{ value: number | null; value_as_string?: string } | { doc_count: number }
 		>();
 	});
 });

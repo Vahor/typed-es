@@ -1,4 +1,4 @@
-import type { ElasticsearchIndexes, TypeOfField } from "../..";
+import type { ElasticsearchIndexes } from "../..";
 import type {
 	AggregationFieldResult,
 	AggregationFieldTypeResult,
@@ -25,11 +25,9 @@ export type AggFunction =
 	| AggFunctionsNumericField
 	| AggFunctionsNumericOrDateField;
 
-type MetricValue<Fn extends AggFunction, Value> = {
+type MetricValue<Fn extends AggFunction> = {
 	value_as_string?: string;
-	value:
-		| number
-		| (Fn extends "avg" | "min" | "max" ? Extract<Value, null> : never);
+	value: number | (Fn extends "avg" | "min" | "max" ? null : never);
 };
 
 type FunctionOutput<
@@ -38,7 +36,7 @@ type FunctionOutput<
 	Agg,
 	Fn extends AggFunction,
 	Field extends string,
-	Result = MetricValue<Fn, TypeOfField<Field, E, Index>>,
+	Result = MetricValue<Fn>,
 > = Fn extends AggFunctionsNumericField
 	? AggregationFieldTypeResult<E, Index, Agg, number, Result, Field>
 	: AggregationFieldResult<E, Index, Agg, Result, Field>;
@@ -54,5 +52,5 @@ export type Function<
 }
 	? Field extends string
 		? FunctionOutput<E, Index, Agg, Fn, Field>
-		: MetricValue<Fn, null>
+		: MetricValue<Fn>
 	: never;
