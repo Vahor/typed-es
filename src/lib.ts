@@ -1,5 +1,6 @@
 import type { estypes } from "@elastic/elasticsearch";
 import type * as Bucket from "./aggregations/bucket";
+import type { WithAggregationMetadata } from "./aggregations/helpers";
 import type * as Metric from "./aggregations/metrics";
 import type * as Pipeline from "./aggregations/pipeline";
 import type {
@@ -411,12 +412,6 @@ export type AggregationOutput<
 	IsNever<CurrentAggregationKey> extends true
 		? never
 		: WithAggregationMetadata<Agg, Outputs[Key]>;
-
-type WithAggregationMetadata<Agg, Result> = Agg extends undefined
-	? undefined
-	: Agg extends { meta: infer Meta }
-		? Result & { meta: Meta }
-		: Result;
 
 export type AggregationOutputs<
 	BaseQuery extends SearchRequest,
