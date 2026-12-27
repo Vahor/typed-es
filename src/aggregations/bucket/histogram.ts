@@ -7,7 +7,13 @@ type HistogramAggOutput<
 	E extends ElasticsearchIndexes,
 	Index extends string,
 	Agg extends Record<string, unknown>,
-> = Prettify<KeyedBucketBase<number> & AppendSubAggs<BaseQuery, E, Index, Agg>>;
+> = Prettify<
+	KeyedBucketBase<number> &
+		(Agg extends { histogram: { format: string } }
+			? { key_as_string: string }
+			: {}) &
+		AppendSubAggs<BaseQuery, E, Index, Agg>
+>;
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-histogram-aggregation
@@ -19,7 +25,8 @@ export type Histogram<
 	Agg,
 > = Agg extends {
 	histogram: {
-		field: infer Field extends string;
+		field?: infer Field extends string;
+		script?: unknown;
 		interval: number;
 		keyed?: infer Keyed;
 	};
@@ -32,7 +39,9 @@ export type Histogram<
 			Keyed extends true
 				? {
 						buckets: Record<
-							`${number}`,
+							Agg extends { histogram: { format: string } }
+								? string
+								: `${number}`,
 							HistogramAggOutput<BaseQuery, E, Index, Agg>
 						>;
 					}
