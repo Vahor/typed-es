@@ -34,7 +34,7 @@ type IpRangeOutput<
 	Agg extends Record<string, unknown>,
 	Ranges extends readonly IpRangeSpec[],
 > = {
-	[index in keyof Ranges]: Ranges[index] extends {
+	-readonly [index in keyof Ranges]: Ranges[index] extends {
 		from?: infer F;
 		to?: infer T;
 		mask?: infer M;

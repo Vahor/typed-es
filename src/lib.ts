@@ -11,6 +11,7 @@ import type {
 	IsStringLiteral,
 	Optional,
 	RArray,
+	ReadonlyRequest,
 	ToString,
 } from "./types/helpers";
 import type {
@@ -686,7 +687,8 @@ export type OverwrittenSearchRequestFields =
 	| "track_total_hits"
 	| "rest_total_hits_as_int"
 	| "sort"
-	| "query";
+	| "query"
+	| "post_filter";
 
 type SearchSourceRequest<Field extends string> =
 	| Field
@@ -739,24 +741,30 @@ type SearchSortOptions<Field extends string> = estypes.SortOptionsKeys &
 
 type SearchSortRequest<Field extends string> = Field | SearchSortOptions<Field>;
 
-export type SearchRequest = Pick<
-	estypes.SearchRequest,
-	Exclude<OverwrittenSearchRequestFields, IssueWithReadonlyArray>
-> & {
-	index?: estypes.SearchRequest["index"] | RArray<string>;
-	_source?: estypes.SearchRequest["_source"] | SearchSourceRequest<string>;
-	fields?: estypes.SearchRequest["fields"] | SearchFieldsRequest<string>;
-	docvalue_fields?:
-		| estypes.SearchRequest["docvalue_fields"]
-		| SearchFieldsRequest<string>;
-	collapse?: SearchCollapseRequest<string>;
+type SearchFiltersAndAggregations = {
+	post_filter?: ReadonlyRequest<estypes.SearchRequest["post_filter"]>;
+	aggs?: ReadonlyRequest<estypes.SearchRequest["aggs"]>;
+	aggregations?: ReadonlyRequest<estypes.SearchRequest["aggregations"]>;
 };
 
-/**
- * HACK: const Query modifier cause some search options to be readonly. which cause issues with estypes versions as it has mutable arrays in types.
- * The correct fix would be to override these types but as we don't really have to, we simply skip them.
- */
-type IssueWithReadonlyArray =
+export type SearchRequest = SearchFiltersAndAggregations &
+	Pick<
+		estypes.SearchRequest,
+		Exclude<
+			OverwrittenSearchRequestFields,
+			ReadonlyRequestFields | keyof SearchFiltersAndAggregations
+		>
+	> & {
+		index?: estypes.SearchRequest["index"] | RArray<string>;
+		_source?: estypes.SearchRequest["_source"] | SearchSourceRequest<string>;
+		fields?: estypes.SearchRequest["fields"] | SearchFieldsRequest<string>;
+		docvalue_fields?:
+			| estypes.SearchRequest["docvalue_fields"]
+			| SearchFieldsRequest<string>;
+		collapse?: SearchCollapseRequest<string>;
+	};
+
+type ReadonlyRequestFields =
 	| "sort"
 	| "query"
 	| "index"
@@ -764,43 +772,6 @@ type IssueWithReadonlyArray =
 	| "fields"
 	| "docvalue_fields";
 
-/**
- * A type-safe Elasticsearch search request that provides autocomplete and validation
- * for index names, _source fields, fields, and docvalue_fields.
- *
- * @template Indexes - Your Elasticsearch index definitions
- *
- * @remarks
- * This type extends the standard Elasticsearch SearchRequest but adds:
- * - Type-checked index names (must be a key in your Indexes type)
- * - Autocomplete for _source, fields, and docvalue_fields based on your index schema
- * - Support for wildcard patterns in field names
- * - Proper type inference for the search response
- *
- * @example
- * ```typescript
- * type MyIndexes = {
- *   "products": {
- *     id: number;
- *     name: string;
- *     price: number;
- *   }
- * };
- *
- * // Valid query
- * const query: TypedSearchRequest<MyIndexes> = {
- *   index: "products",
- *   _source: ["id", "name"],  // Autocomplete works here
- *   query: { match_all: {} }
- * };
- *
- * // Invalid query - TypeScript error
- * const invalid: TypedSearchRequest<MyIndexes> = {
- *   index: "invalid-index",  // Error: not in MyIndexes
- *   _source: ["invalid_field"]  // Error: field doesn't exist
- * };
- * ```
- */
 type TypedSearchRequestForIndex<
 	Indexes extends ElasticsearchIndexes,
 	Index extends string,
@@ -820,29 +791,65 @@ type TypedSearchRequestForIndex<
 		| RArray<SearchSortRequest<PossibleFields<Index, Indexes, true, false>>>;
 };
 
-export type TypedSearchRequest<Indexes extends ElasticsearchIndexes> = Omit<
-	estypes.SearchRequest,
-	| "index"
-	| "_source"
-	| "fields"
-	| "docvalue_fields"
-	| "collapse"
-	| IssueWithReadonlyArray
-> &
-	(
-		| {
-				[K in Extract<keyof Indexes, string>]: TypedSearchRequestForIndex<
+/**
+ * A search request with index checking and field suggestions for `_source`,
+ * `fields` and `docvalue_fields`. Wildcard patterns are supported.
+ * Use {@link typedEs} to check literal `_source` paths and preserve the
+ * query shape for response inference.
+ *
+ * @template Indexes - Your Elasticsearch index definitions.
+ *
+ * @example Check the index and keep the selected fields
+ * ```typescript
+ * import {
+ *   type TypedClient, type TypedSearchRequest, typedEs,
+ * } from "@vahor/typed-es";
+ *
+ * type Indexes = { products: { id: number; name: string; price: number } };
+ * const query = {
+ *   index: "products",
+ *   _source: ["id", "name"],
+ * } as const satisfies TypedSearchRequest<Indexes>;
+ *
+ * declare const client: TypedClient<Indexes>;
+ * const request = typedEs(client, { ...query, query: { match_all: {} } });
+ *
+ * // An unknown index fails the request type check.
+ * // const invalid: TypedSearchRequest<Indexes> = { index: "orders" };
+ *
+ * // `typedEs` flags `brand` in the source list.
+ * // typedEs(client, { index: "products", _source: ["brand"] });
+ * ```
+ */
+export type TypedSearchRequest<Indexes extends ElasticsearchIndexes> =
+	SearchFiltersAndAggregations & {
+		query?:
+			| ReadonlyRequest<estypes.SearchRequest["query"]>
+			| Record<string, unknown>;
+	} & Omit<
+			estypes.SearchRequest,
+			| keyof SearchFiltersAndAggregations
+			| "index"
+			| "_source"
+			| "fields"
+			| "docvalue_fields"
+			| "collapse"
+			| ReadonlyRequestFields
+		> &
+		(
+			| {
+					[K in Extract<keyof Indexes, string>]: TypedSearchRequestForIndex<
+						Indexes,
+						K
+					>;
+			  }[Extract<keyof Indexes, string>]
+			| TypedSearchRequestForIndex<Indexes, AllIndex>
+			| TypedSearchRequestForIndex<
 					Indexes,
-					K
-				>;
-		  }[Extract<keyof Indexes, string>]
-		| TypedSearchRequestForIndex<Indexes, AllIndex>
-		| TypedSearchRequestForIndex<
-				Indexes,
-				Extract<keyof Indexes, string>,
-				RArray<Extract<keyof Indexes, string>>
-		  >
-	);
+					Extract<keyof Indexes, string>,
+					RArray<Extract<keyof Indexes, string>>
+			  >
+		);
 
 export type ExtractAggs<V> = V extends
 	| { aggs: infer A }

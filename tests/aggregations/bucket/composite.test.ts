@@ -8,7 +8,7 @@ import {
 } from "../../shared";
 
 describe("Composite Aggregations", () => {
-	test("with pagination", () => {
+	test("infers source field types for bucket keys and optional after_key", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -36,9 +36,9 @@ describe("Composite Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			page: {
-				after_key: Record<"entity" | "key2", unknown>;
+				after_key?: { entity: string; key2: number };
 				buckets: Array<{
-					key: Record<"entity" | "key2", unknown>;
+					key: { entity: string; key2: number };
 					doc_count: number;
 					daily: {
 						buckets: Array<{
@@ -83,9 +83,9 @@ describe("Composite Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			pagination: {
-				after_key: Record<"entity" | "key2", unknown>;
+				after_key?: { entity: string | number; key2: string | number };
 				buckets: Array<{
-					key: Record<"entity" | "key2", unknown>;
+					key: { entity: string | number; key2: string | number };
 					doc_count: number;
 					max_date: {
 						value: number;
@@ -143,9 +143,9 @@ describe("Composite Aggregations", () => {
 
 		expectTypeOf<Aggregations>().toEqualTypeOf<{
 			pagination: {
-				after_key: Record<"entity" | "key2", unknown>;
+				after_key?: { entity: string | number; key2: string | number };
 				buckets: Array<{
-					key: Record<"entity" | "key2", unknown>;
+					key: { entity: string | number; key2: string | number };
 					doc_count: number;
 					value:
 						| {
@@ -170,5 +170,44 @@ describe("Composite Aggregations", () => {
 				}>;
 			};
 		}>();
+	});
+
+	describe("composite keys with missing and formatted values", () => {
+		type Page = TestAggregationOutput<
+			"orders",
+			{
+				page: {
+					composite: {
+						sources: readonly [
+							{ state: { terms: { field: "status"; missing_bucket: true } } },
+							{
+								month: {
+									date_histogram: {
+										field: "created_at";
+										calendar_interval: "month";
+										format: "yyyy-MM";
+									};
+								};
+							},
+							{ amount: { histogram: { field: "total"; interval: 10 } } },
+						];
+					};
+				};
+			}
+		>["aggregations"]["page"];
+
+		test("allows null terms and string dates in the bucket key", () => {
+			expectTypeOf<Page["buckets"][number]["key"]>().toEqualTypeOf<{
+				state: CustomIndexes["orders"]["status"] | null;
+				month: string;
+				amount: number;
+			}>();
+		});
+
+		test("uses the bucket key type for after_key when present", () => {
+			expectTypeOf<Page["after_key"]>().toEqualTypeOf<
+				Page["buckets"][number]["key"] | undefined
+			>();
+		});
 	});
 });

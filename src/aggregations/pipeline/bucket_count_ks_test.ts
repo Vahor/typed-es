@@ -1,5 +1,4 @@
-import type { Prettify } from "../../types/helpers";
-import type { BucketsPath } from "./types";
+import type { BucketsPath, Prettify } from "../../types/helpers";
 
 type BucketCountKSTestAlternative = "greater" | "less" | "two_sided";
 type BucketCountKSTestOutput<Alternatives> =
