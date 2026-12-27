@@ -48,11 +48,6 @@ export type UnionToIntersection<U> = (
 
 export type IsNever<T> = [T] extends [never] ? true : false;
 
-export type GetField<
-	T extends Record<string, unknown>,
-	Key extends string,
-> = Key extends keyof T ? T[Key] : never;
-
 export type IsNumericLiteral<T> = T extends number
 	? number extends T
 		? false // it's just "number"
