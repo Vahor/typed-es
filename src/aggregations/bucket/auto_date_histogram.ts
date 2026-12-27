@@ -1,5 +1,5 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
-import type { PrettyArray } from "../../types/helpers";
+import type { DateKey, PrettyArray } from "../../types/helpers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 
 /**
@@ -24,7 +24,7 @@ export type AutoDateHistogram<
 			{
 				buckets: PrettyArray<
 					KeyedBucketBase<number> & {
-						key_as_string: string;
+						key_as_string: DateKey<Agg["auto_date_histogram"]>;
 					} & AppendSubAggs<BaseQuery, E, Index, Agg>
 				>;
 				interval: string;

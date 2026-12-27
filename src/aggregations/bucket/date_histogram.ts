@@ -1,5 +1,5 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
-import type { Prettify, PrettyArray } from "../../types/helpers";
+import type { DateKey, Prettify, PrettyArray } from "../../types/helpers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 
 /**
@@ -25,10 +25,10 @@ export type DateHistogram<
 			Keyed extends true
 				? {
 						buckets: Record<
-							string,
+							DateKey<Agg["date_histogram"]>,
 							Prettify<
 								KeyedBucketBase<number> & {
-									key_as_string: string;
+									key_as_string: DateKey<Agg["date_histogram"]>;
 								} & AppendSubAggs<BaseQuery, E, Index, Agg>
 							>
 						>;
@@ -37,7 +37,7 @@ export type DateHistogram<
 					{
 						buckets: PrettyArray<
 							KeyedBucketBase<number> & {
-								key_as_string: string;
+								key_as_string: DateKey<Agg["date_histogram"]>;
 							} & AppendSubAggs<BaseQuery, E, Index, Agg>
 						>;
 					},

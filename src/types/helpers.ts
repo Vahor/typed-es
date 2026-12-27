@@ -121,6 +121,16 @@ export type AtLeastOneOf<
 	? Required<Pick<T, Keys>> & Partial<Omit<T, Keys>>
 	: never;
 
+export type DateKey<Options> = Options extends {
+	format: "epoch_millis" | "epoch_second" | "yyyy";
+}
+	? `${number}`
+	: Options extends { format: "yyyy-MM" }
+		? `${number}-${number}`
+		: Options extends { format: "yyyy-MM-dd" | "strict_date" }
+			? `${number}-${number}-${number}`
+			: string;
+
 export type Ipv4 = `${number}.${number}.${number}.${number}`;
 export type CidrIpv4<T extends number = number> = `${Ipv4}/${T}`;
 export type Ipv6 = string;

@@ -6,6 +6,22 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Date Histogram Aggregations", () => {
+	test("returns a numeric string for epoch milliseconds", () => {
+		type Bucket = TestAggregationOutput<
+			"demo",
+			{
+				dates: {
+					date_histogram: {
+						field: "date";
+						format: "epoch_millis";
+						calendar_interval: "day";
+					};
+				};
+			}
+		>["aggregations"]["dates"]["buckets"][number];
+		expectTypeOf<Bucket["key_as_string"]>().toEqualTypeOf<`${number}`>();
+	});
+
 	test("infer numeric keys for Date fields", () => {
 		type Aggregations = TestAggregationOutput<
 			"test_types",
@@ -77,7 +93,7 @@ describe("Date Histogram Aggregations", () => {
 		}>();
 	});
 
-	test("with keyed", () => {
+	test("uses the requested calendar date format for keys and labels", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -94,11 +110,11 @@ describe("Date Histogram Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			sales_over_time: {
 				buckets: Record<
-					string,
+					`${number}-${number}-${number}`,
 					{
 						doc_count: number;
 						key: number;
-						key_as_string: string;
+						key_as_string: `${number}-${number}-${number}`;
 					}
 				>;
 			};

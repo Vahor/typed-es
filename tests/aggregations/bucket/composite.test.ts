@@ -196,10 +196,10 @@ describe("Composite Aggregations", () => {
 			}
 		>["aggregations"]["page"];
 
-		test("allows null terms and string dates in the bucket key", () => {
+		test("keeps nullable terms and year-month labels in the bucket key", () => {
 			expectTypeOf<Page["buckets"][number]["key"]>().toEqualTypeOf<{
 				state: CustomIndexes["orders"]["status"] | null;
-				month: string;
+				month: `${number}-${number}`;
 				amount: number;
 			}>();
 		});
@@ -209,5 +209,33 @@ describe("Composite Aggregations", () => {
 				Page["buckets"][number]["key"] | undefined
 			>();
 		});
+	});
+	test("keeps the same formatted date in composite buckets and pagination keys", () => {
+		type Page = TestAggregationOutput<
+			"demo",
+			{
+				dates: {
+					composite: {
+						sources: [
+							{
+								day: {
+									date_histogram: {
+										field: "date";
+										calendar_interval: "day";
+										format: "epoch_millis";
+									};
+								};
+							},
+						];
+					};
+				};
+			}
+		>["aggregations"]["dates"];
+		expectTypeOf<
+			Page["buckets"][number]["key"]["day"]
+		>().toEqualTypeOf<`${number}`>();
+		expectTypeOf<Page["after_key"]>().toEqualTypeOf<
+			{ day: `${number}` } | undefined
+		>();
 	});
 });
