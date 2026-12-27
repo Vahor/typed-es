@@ -1,6 +1,6 @@
 import type { ElasticsearchIndexes } from "../..";
 import type { EsPoint, EsShape } from "../../types/fields";
-import type { SpatialFieldResult } from "../helpers";
+import type { SpatialFieldResult } from "../../types/spatial-field";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-cartesian-centroid-aggregation
