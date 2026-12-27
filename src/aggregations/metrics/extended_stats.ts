@@ -1,6 +1,6 @@
 import type { ElasticsearchIndexes } from "../..";
+import type { ExtendedStatistics } from "../../types/statistics";
 import type { AggregationFieldTypeResult } from "../helpers";
-import type { ExtendedStatistics } from "../statistics";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-extendedstats-aggregation

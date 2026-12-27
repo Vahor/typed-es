@@ -1,4 +1,4 @@
-import type { Statistics } from "../statistics";
+import type { Statistics } from "../../types/statistics";
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-pipeline-stats-bucket-aggregation
  */
