@@ -1,6 +1,6 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type { PrettyArray } from "../../types/helpers";
-import type { TermError, TermKey } from "../../types/term-key";
+import type { TermError, TermErrorBound, TermKey } from "../../types/term-key";
 import type { AggregationFieldResult, KeyedBucketBase } from "../helpers";
 
 /**
@@ -19,7 +19,7 @@ export type Terms<
 			Index,
 			Agg,
 			{
-				doc_count_error_upper_bound: number;
+				doc_count_error_upper_bound: TermErrorBound<Agg["terms"]>;
 				sum_other_doc_count: number;
 				buckets: PrettyArray<
 					KeyedBucketBase<TermKey<E, Index, Agg["terms"]>> &
