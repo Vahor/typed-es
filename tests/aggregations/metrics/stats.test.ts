@@ -15,7 +15,7 @@ describe("Stats Aggregation", () => {
 		expectTypeOf<Aggregations["scores"]["count"]>().toEqualTypeOf<number>();
 	});
 
-	test("with stats on numeric field", () => {
+	test("keeps count and sum numeric when min, max and avg can be null", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -29,11 +29,11 @@ describe("Stats Aggregation", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			total_stats: {
 				count: number;
-				min: number;
+				min: number | null;
 				min_as_string?: string;
-				max: number;
+				max: number | null;
 				max_as_string?: string;
-				avg: number;
+				avg: number | null;
 				avg_as_string?: string;
 				sum: number;
 				sum_as_string?: string;

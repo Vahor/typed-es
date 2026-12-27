@@ -2,7 +2,7 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Stats Bucket Pipeline Aggregation", () => {
-	test("computes stats across buckets", () => {
+	test("allows null min, max and avg across monthly sales buckets", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -27,9 +27,9 @@ describe("Stats Bucket Pipeline Aggregation", () => {
 			};
 			stats_monthly_sales: {
 				count: number;
-				min: number;
-				max: number;
-				avg: number;
+				min: number | null;
+				max: number | null;
+				avg: number | null;
 				sum: number;
 				min_as_string?: string;
 				max_as_string?: string;

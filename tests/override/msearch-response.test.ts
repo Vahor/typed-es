@@ -49,7 +49,7 @@ describe("msearch aggregation response types", () => {
 		>().toEqualTypeOf<CustomIndexes["issues"] | CustomIndexes["reviews"]>();
 	});
 
-	test("preserves different aggregations per search", () => {
+	test("keeps nullable stats and status buckets in separate responses", () => {
 		const query = {
 			index: "demo",
 			searches: [
@@ -90,11 +90,11 @@ describe("msearch aggregation response types", () => {
 		>().toEqualTypeOf<{
 			score_stats: {
 				count: number;
-				min: number;
+				min: number | null;
 				min_as_string?: string;
-				max: number;
+				max: number | null;
 				max_as_string?: string;
-				avg: number;
+				avg: number | null;
 				avg_as_string?: string;
 				sum: number;
 				sum_as_string?: string;
