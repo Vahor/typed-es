@@ -172,16 +172,33 @@ declared with `as const` can be reused across requests.
 Use `satisfies` to get field suggestions without losing the literal type.
 
 ```ts
-import type { AggregationField } from "@vahor/typed-es";
+import {
+	type AggregationField,
+	type TypedClient,
+	typedEs,
+} from "@vahor/typed-es";
 
 type Indexes = { orders: { total: number; status: "new" | "paid" } };
+declare const client: TypedClient<Indexes>;
+
 const field = "status" satisfies AggregationField<"orders", Indexes>;
-const aggs = { by_status: { terms: { field } } } as const;
+const query = typedEs(client, {
+	index: "orders",
+	aggs: {
+		by_status: { terms: { field } },
+		avg_status: { avg: { field } },
+	},
+});
+
+type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
+type Problem = Result["aggregations"]["avg_status"];
+type Expected = Problem["expected"]; // number
 ```
 
-Hover over the aggregation result in your editor. If a field check fails,
-`error` and `hint` explain why. These diagnostics exist only in TypeScript.
-`typedEs` returns the request unchanged.
+`status` works for `terms`. For `avg`, use the numeric `total` field.
+Hover over `Problem` to see `error` and `hint` without running the search.
+These diagnostics exist only in TypeScript. `typedEs` returns the request
+unchanged.
 
 ## Quick example
 
