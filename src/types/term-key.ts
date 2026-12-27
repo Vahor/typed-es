@@ -1,18 +1,28 @@
 import type { ElasticsearchIndexes, TypeOfField } from "../lib";
 import type { ArrayItem, IsNever } from "./helpers";
 
-type ScalarKey<T> = T extends string | number
-	? T
-	: T extends boolean
+type TermKind = "terms" | "composite" | "multi_terms";
+
+// NOTE: A string in `_source` can be mapped as a date.
+type DateKey<Kind> = Kind extends "multi_terms" ? string : number;
+
+type ScalarKey<T, Kind extends TermKind> = T extends boolean
+	? Kind extends "terms"
 		? 0 | 1
-		: T extends Date
-			? number
-			: string | number;
+		: T
+	: T extends Date
+		? DateKey<Kind>
+		: string extends T
+			? string | DateKey<Kind>
+			: T extends string | number
+				? T
+				: string | number;
 
 export type TermKey<
 	E extends ElasticsearchIndexes,
 	Index extends string,
 	Source,
+	Kind extends TermKind = "terms",
 	Value = Source extends { field: infer F extends string }
 		? NonNullable<ArrayItem<TypeOfField<F, E, Index>>>
 		: never,
@@ -21,8 +31,8 @@ export type TermKey<
 			? string | number
 			: IsNever<Value> extends true
 				? string | number
-				: ScalarKey<Value>)
-	| (Source extends { missing: infer M } ? ScalarKey<M> : never);
+				: ScalarKey<Value, Kind>)
+	| (Source extends { missing: infer M } ? ScalarKey<M, Kind> : never);
 
 export type TermError<Options> = Options extends {
 	show_term_doc_count_error: true;

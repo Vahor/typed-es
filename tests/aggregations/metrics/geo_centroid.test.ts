@@ -44,7 +44,8 @@ describe("Geo Centroid Aggregation", () => {
 				doc_count_error_upper_bound: number;
 				sum_other_doc_count: number;
 				buckets: Array<{
-					key: string;
+					key: string | number;
+					key_as_string?: string;
 					doc_count: number;
 					centroid: {
 						location?: {

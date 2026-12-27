@@ -8,6 +8,28 @@ import {
 } from "../../shared";
 
 describe("Composite Aggregations", () => {
+	test("keeps boolean cursors and allows null for dynamic missing buckets", () => {
+		type Page = TypedSearchResponse<
+			{
+				index: "docs";
+				aggs: {
+					page: {
+						composite: {
+							sources: [
+								{ active: { terms: { field: "active" } } },
+								{ date: { terms: { field: "date"; missing_bucket: boolean } } },
+							];
+						};
+					};
+				};
+			},
+			{ docs: { active: boolean; date: string } }
+		>["aggregations"]["page"];
+		type Key = { active: boolean; date: string | number | null };
+		expectTypeOf<Page["buckets"][number]["key"]>().toEqualTypeOf<Key>();
+		expectTypeOf<Page["after_key"]>().toEqualTypeOf<Key | undefined>();
+	});
+
 	test("infers source field types for bucket keys and optional after_key", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
@@ -36,9 +58,9 @@ describe("Composite Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			page: {
-				after_key?: { entity: string; key2: number };
+				after_key?: { entity: string | number; key2: number };
 				buckets: Array<{
-					key: { entity: string; key2: number };
+					key: { entity: string | number; key2: number };
 					doc_count: number;
 					daily: {
 						buckets: Array<{
@@ -99,7 +121,8 @@ describe("Composite Aggregations", () => {
 						doc_count_error_upper_bound: number;
 						sum_other_doc_count: number;
 						buckets: Array<{
-							key: string;
+							key: string | number;
+							key_as_string?: string;
 							doc_count: number;
 						}>;
 					};

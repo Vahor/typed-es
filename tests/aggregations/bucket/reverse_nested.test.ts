@@ -21,7 +21,7 @@ describe("Reverse Nested Aggregations", () => {
 		}>();
 	});
 
-	test("preserves string country keys and literal status keys", () => {
+	test("preserves country keys and literal status keys", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -54,7 +54,8 @@ describe("Reverse Nested Aggregations", () => {
 					doc_count_error_upper_bound: number;
 					sum_other_doc_count: number;
 					buckets: Array<{
-						key: string;
+						key: string | number;
+						key_as_string?: string;
 						doc_count: number;
 					}>;
 				};
@@ -87,7 +88,7 @@ describe("Reverse Nested Aggregations", () => {
 		}>();
 	});
 
-	test("infers string keys for comment authors and parent issue tags", () => {
+	test("infers term keys for comment authors and parent issue tags", () => {
 		type Aggregations = TestAggregationOutput<
 			"issues",
 			{
@@ -123,13 +124,15 @@ describe("Reverse Nested Aggregations", () => {
 				doc_count: number;
 				top_usernames: {
 					buckets: Array<{
-						key: string;
+						key: string | number;
+						key_as_string?: string;
 						doc_count: number;
 						comment_to_issue: {
 							doc_count: number;
 							top_tags: {
 								buckets: Array<{
-									key: string;
+									key: string | number;
+									key_as_string?: string;
 									doc_count: number;
 								}>;
 							};

@@ -3,6 +3,9 @@ import type { PrettyArray } from "../../types/helpers";
 import type { TermError, TermKey } from "../../types/term-key";
 import type { AggregationFieldResult, KeyedBucketBase } from "../helpers";
 
+type TermBucket<Key> = KeyedBucketBase<Key> &
+	([Extract<Key, number>] extends [never] ? {} : { key_as_string?: string });
+
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation
  */
@@ -22,7 +25,7 @@ export type Terms<
 				doc_count_error_upper_bound: number;
 				sum_other_doc_count: number;
 				buckets: PrettyArray<
-					KeyedBucketBase<TermKey<E, Index, Agg["terms"]>> &
+					TermBucket<TermKey<E, Index, Agg["terms"]>> &
 						TermError<Agg["terms"]> &
 						AppendSubAggs<BaseQuery, E, Index, Agg>
 				>;

@@ -208,8 +208,12 @@ const created = result.hits.hits[0]?.fields.created_at;
 //    ^? string[] | undefined
 
 const buckets = result.aggregations.name_counts.buckets;
-//    ^? Array<{ key: string; doc_count: number }>
+//    ^? Array<{ key: string | number; key_as_string?: string; doc_count: number }>
 ```
+
+A string field can be mapped as a keyword or a date. In `terms` and
+`composite`, a date can produce an epoch timestamp. Literal string unions
+such as `"pending" | "paid"` keep their exact keys.
 
 See [`examples/search-and-aggregations.ts`](./examples/search-and-aggregations.ts) and the [`tests`](./tests) directory for more inference examples.
 
@@ -267,7 +271,7 @@ const total = result.hits.total; // number
 const firstHit = result.hits.hits[0]?._source;
 //    ^? { id: number; name: string } | undefined
 const buckets = result.aggregations.name_counts.buckets;
-//    ^? Array<{ key: string; doc_count: number }>
+//    ^? Array<{ key: string | number; key_as_string?: string; doc_count: number }>
 ```
 
 </details>
@@ -376,7 +380,7 @@ for (const hit of output.hits.hits) {
 
 const outputWithAggs = await client.search(queryWithAggs);
 for (const bucket of outputWithAggs.aggregations.some_agg.buckets) {
-	const key = bucket.key; // string
+	const key = bucket.key; // string | number
 	const count = bucket.doc_count; // number
 }
 ```
