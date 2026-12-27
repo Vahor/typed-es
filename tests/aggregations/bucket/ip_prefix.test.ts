@@ -12,7 +12,21 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("IpPrefix Aggregations", () => {
-	test("default", () => {
+	test("handles partial octets and both endpoints of the IPv4 prefix range", () => {
+		type Mask<N extends number> = TestAggregationOutput<
+			"demo",
+			{
+				networks: { ip_prefix: { field: "ip"; prefix_length: N } };
+			}
+		>["aggregations"]["networks"]["buckets"][number]["netmask"];
+		expectTypeOf<Mask<0>>().toEqualTypeOf<"0.0.0.0">();
+		expectTypeOf<Mask<13>>().toEqualTypeOf<"255.248.0.0">();
+		expectTypeOf<Mask<31>>().toEqualTypeOf<"255.255.255.254">();
+		expectTypeOf<Mask<32>>().toEqualTypeOf<"255.255.255.255">();
+		expectTypeOf<Mask<number>>().toEqualTypeOf<Ipv4>();
+	});
+
+	test("infers the IPv4 netmask from the prefix length", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -31,7 +45,7 @@ describe("IpPrefix Aggregations", () => {
 					doc_count: number;
 					is_ipv6: false;
 					prefix_length: 24;
-					netmask: Ipv4;
+					netmask: "255.255.255.0";
 				}>;
 			};
 		}>();
@@ -90,7 +104,7 @@ describe("IpPrefix Aggregations", () => {
 					doc_count: number;
 					is_ipv6: false;
 					prefix_length: 24;
-					netmask: Ipv4;
+					netmask: "255.255.255.0";
 				}>;
 			};
 			"ipv6-subnets": {
@@ -124,7 +138,7 @@ describe("IpPrefix Aggregations", () => {
 					{
 						is_ipv6: false;
 						prefix_length: 24;
-						netmask: Ipv4;
+						netmask: "255.255.255.0";
 						doc_count: number;
 					}
 				>;
@@ -198,7 +212,7 @@ describe("IpPrefix Aggregations", () => {
 					doc_count: number;
 					is_ipv6: false;
 					prefix_length: 24;
-					netmask: Ipv4;
+					netmask: "255.255.255.0";
 					by_status: {
 						doc_count_error_upper_bound: number;
 						sum_other_doc_count: number;
