@@ -4,8 +4,8 @@ import type {
 	SearchRequest,
 } from "../../";
 import type { PrettyArray, SeparatedString } from "../../types/helpers";
+import type { TermError, TermKey } from "../../types/term-key";
 import type { AggregationFieldResult, KeyedBucketBase } from "../helpers";
-import type { TermError, TermKey } from "./term-key";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-multi-terms-aggregation
