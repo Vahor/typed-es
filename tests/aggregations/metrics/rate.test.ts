@@ -75,7 +75,7 @@ describe("Rate Aggregations", () => {
 		}>();
 	});
 
-	test("inside a composite aggregation", () => {
+	test("infers a rate and numeric month key per composite bucket", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -112,9 +112,9 @@ describe("Rate Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			buckets: {
-				after_key: Record<"month" | "type", unknown>;
+				after_key?: { month: number; type: string | number };
 				buckets: Array<{
-					key: Record<"month" | "type", unknown>;
+					key: { month: number; type: string | number };
 					doc_count: number;
 					avg_price: {
 						value: number;

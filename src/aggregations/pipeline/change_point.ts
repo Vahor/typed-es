@@ -1,5 +1,5 @@
+import type { BucketsPath } from "../../types/helpers";
 import type { UnknownKeyedBucketBase } from "../helpers";
-import type { BucketsPath } from "./types";
 
 type ChangePointDetails = {
 	p_value: number;
