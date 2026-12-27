@@ -4,7 +4,7 @@ import type { TypedSearchResponse } from "../../../src/override/search-response"
 import type { TestAggregationOutput } from "../../shared";
 
 describe("GeoLine Aggregation", () => {
-	test("return sort values for coordinate objects", () => {
+	test("returns numeric sort values when include_sort is true", () => {
 		type Aggregations = TypedSearchResponse<
 			{
 				index: "places";

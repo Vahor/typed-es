@@ -3,7 +3,7 @@ import type { InvalidFieldInAggregation } from "../../../src/index";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Geo Centroid Aggregation", () => {
-	test("simple", () => {
+	test("keeps count required when the lat/lon location is absent", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -25,7 +25,7 @@ describe("Geo Centroid Aggregation", () => {
 		}>();
 	});
 
-	test("in a nested query", () => {
+	test("includes a centroid and point count in each city bucket", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{

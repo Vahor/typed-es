@@ -7,7 +7,7 @@ import type { EsPoint, EsShape } from "../../../src/types/fields";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("CartesianCentroid Aggregations", () => {
-	test("default", () => {
+	test("keeps count required when the x/y location is absent", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -29,7 +29,7 @@ describe("CartesianCentroid Aggregations", () => {
 		}>();
 	});
 
-	test("inside a terms aggregation", () => {
+	test("includes a centroid and point count in each city bucket", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{

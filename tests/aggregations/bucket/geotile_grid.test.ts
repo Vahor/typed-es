@@ -8,7 +8,7 @@ import type { RangeInclusive } from "../../../src/types/helpers";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Geotile Aggregations", () => {
-	test("accept coordinate objects", () => {
+	test("infers tile keys at the requested precision for lat/lon objects", () => {
 		type Aggregations = TypedSearchResponse<
 			{
 				index: "places";

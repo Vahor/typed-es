@@ -3,7 +3,7 @@ import type { InvalidFieldInAggregation } from "../../../src/index";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("CartesianBounds Aggregation", () => {
-	test("simple", () => {
+	test("infers optional bounds with x/y corners", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
