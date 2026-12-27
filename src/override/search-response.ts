@@ -42,8 +42,8 @@ type BuildFieldsResult<
  * to provide a strongly-typed `hits` and `aggregations` payloads based on the
  * input query types.
  *
- * This preserves the rest of the runtime shape via `Omit<estypes.SearchResponse<T_Doc, T_Aggs>, "hits" | "aggregations">` and applies
- * the tailored `hits` and `aggregations` typings.
+ * Keep the document type for suggestions. The query supplies its own
+ * aggregation results, hits and hit sources.
  *
  * @template Query - The input query type
  * @template T_Source - Output type for _source
@@ -59,12 +59,12 @@ type OverrideSearchResponse<
 	T_Aggs,
 	T_Doc = UnionToIntersection<T_Source | T_Fields>,
 > = Prettify<
-	Omit<estypes.SearchResponse<T_Doc, T_Aggs>, "hits" | "aggregations"> & {
-		hits: Omit<estypes.SearchHitsMetadata<T_Doc>, "total" | "hits"> & {
+	Omit<estypes.SearchResponse<T_Doc>, "hits" | "aggregations"> & {
+		hits: Omit<estypes.SearchHitsMetadata, "total" | "hits"> & {
 			total: QueryTotal<Query>;
 			hits: Array<
 				Omit<
-					estypes.SearchHitsMetadata<T_Doc>["hits"][number],
+					estypes.SearchHit,
 					"_source" | "fields" | "sort" | "inner_hits"
 				> & {
 					_source: Query["_source"] extends false ? undefined : T_Source;
