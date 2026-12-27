@@ -1,5 +1,5 @@
 import type { RequestedIndex } from "../lib";
-import type { GetField, IsNever } from "./helpers";
+import type { IsNever } from "./helpers";
 import type { DotNotationLeaf } from "./object-to-dot-notation";
 import type { WildcardSearch } from "./wildcard-search";
 
@@ -91,5 +91,5 @@ type FieldRequestName<Field> = Field extends string
 
 export type ExtractQueryFields<
 	Query extends Record<string, unknown>,
-	Fields = GetField<Query, "fields"> | GetField<Query, "docvalue_fields">,
+	Fields = Query[keyof Query & ("fields" | "docvalue_fields")],
 > = Fields extends readonly (infer Field)[] ? FieldRequestName<Field> : never;
