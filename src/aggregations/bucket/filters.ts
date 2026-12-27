@@ -3,6 +3,7 @@ import type {
 	ComesBefore,
 	PipelineBuckets,
 	Prettify,
+	UnionToIntersection,
 } from "../../types/helpers";
 import type { BucketBase } from "../helpers";
 
@@ -33,6 +34,20 @@ type NamedBuckets<Keys extends PropertyKey, Agg, Bucket> = Prettify<
 			: Record<OtherKey<Agg>, Bucket>)
 >;
 
+type LastKey<Keys> =
+	UnionToIntersection<
+		Keys extends unknown ? { key: () => Keys } : never
+	> extends { key: () => infer Key }
+		? Key
+		: never;
+
+// NOTE: Stop before comparing every pair of names in a large filter set.
+type SmallKeySet<Keys, Seen extends unknown[] = []> = [Keys] extends [never]
+	? true
+	: Seen["length"] extends 16
+		? false
+		: SmallKeySet<Exclude<Keys, LastKey<Keys>>, [...Seen, unknown]>;
+
 type FirstKey<
 	Keys extends string,
 	Key extends string = Keys,
@@ -50,7 +65,7 @@ type OrderedBuckets<
 	Agg,
 	Bucket,
 	Result extends unknown[] = [],
-	First extends string = Result["length"] extends 16 ? never : FirstKey<Keys>,
+	First extends string = FirstKey<Keys>,
 > = [Keys] extends [never]
 	? AppendOther<Agg, Result, KeyedBucket<OtherKey<Agg>, Bucket>>
 	: {} extends Record<Keys, unknown>
@@ -69,7 +84,9 @@ type FilterBuckets<Agg, Filters, Keyed, Bucket> =
 		? AppendOther<Agg, { -readonly [K in keyof Filters]: Bucket }, Bucket>
 		: Filters extends Record<infer Keys, unknown>
 			? Keyed extends false
-				? OrderedBuckets<`${Extract<Keys, string | number>}`, Agg, Bucket>
+				? SmallKeySet<Keys> extends true
+					? OrderedBuckets<`${Extract<Keys, string | number>}`, Agg, Bucket>
+					: KeyedBucket<Keys | OtherKey<Agg>, Bucket>[]
 				: NamedBuckets<Keys, Agg, Bucket>
 			: never;
 

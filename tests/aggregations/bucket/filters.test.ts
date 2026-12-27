@@ -3,6 +3,20 @@ import { typedEs } from "../../../src/index";
 import { client, type TestAggregationOutput } from "../../shared";
 
 describe("Filters Aggregations", () => {
+	test("falls back to the known filter keys for large objects", () => {
+		type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+		type Name = `filter-${Digit}${Digit}`;
+		type Buckets = TestAggregationOutput<
+			"orders",
+			{
+				categories: {
+					filters: { keyed: false; filters: Record<Name, { match_all: {} }> };
+				};
+			}
+		>["aggregations"]["categories"]["buckets"];
+		expectTypeOf<Buckets>().toEqualTypeOf<{ key: Name; doc_count: number }[]>();
+	});
+
 	test("orders shared prefixes and keeps sub-aggregations at each position", () => {
 		type Buckets = TestAggregationOutput<
 			"orders",
