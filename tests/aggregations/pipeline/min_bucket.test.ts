@@ -2,6 +2,56 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Min Bucket Pipeline Aggregation", () => {
+	test("uses the formatted date from the histogram in the bucket path", () => {
+		type Result = TestAggregationOutput<
+			"orders",
+			{
+				months: {
+					date_histogram: {
+						field: "created_at";
+						calendar_interval: "month";
+						format: "yyyy-MM";
+					};
+					aggs: { sales: { sum: { field: "total" } } };
+				};
+				lowest: { min_bucket: { buckets_path: "months>sales" } };
+			}
+		>["aggregations"]["lowest"];
+		expectTypeOf<Result["keys"]>().toEqualTypeOf<`${number}-${number}`[]>();
+	});
+
+	test("falls back to string keys for a dynamic bucket path", () => {
+		type Result = TestAggregationOutput<
+			"orders",
+			{
+				lowest: { min_bucket: { buckets_path: string } };
+			}
+		>["aggregations"]["lowest"];
+		expectTypeOf<Result["keys"]>().toEqualTypeOf<string[]>();
+	});
+
+	test("keeps the keys of the referenced filters aggregation", () => {
+		type Result = TestAggregationOutput<
+			"orders",
+			{
+				by_group: {
+					filters: {
+						filters: {
+							done: { term: { status: "completed" } };
+							open: { term: { status: "pending" } };
+						};
+						other_bucket_key: "remaining";
+					};
+					aggs: { sales: { sum: { field: "total" } } };
+				};
+				result: { min_bucket: { buckets_path: "by_group>sales" } };
+			}
+		>["aggregations"]["result"];
+		expectTypeOf<Result["keys"]>().toEqualTypeOf<
+			("open" | "done" | "remaining")[]
+		>();
+	});
+
 	test("docs example: min monthly sales", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",

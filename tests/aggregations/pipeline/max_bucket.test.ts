@@ -2,6 +2,39 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Max Bucket Pipeline Aggregation", () => {
+	test("preserves status literals when multiple terms tie for the maximum", () => {
+		type Result = TestAggregationOutput<
+			"orders",
+			{
+				by_state: {
+					terms: { field: "status" };
+					aggs: { sales: { sum: { field: "total" } } };
+				};
+				result: { max_bucket: { buckets_path: "by_state>sales" } };
+			}
+		>["aggregations"]["result"];
+		expectTypeOf<Result["keys"]>().toEqualTypeOf<
+			("pending" | "cancelled" | "completed")[]
+		>();
+	});
+
+	test("keeps the keys of the referenced range aggregation", () => {
+		type Result = TestAggregationOutput<
+			"orders",
+			{
+				by_group: {
+					range: {
+						field: "total";
+						ranges: [{ to: 100; key: "small" }, { from: 100; key: "large" }];
+					};
+					aggs: { sales: { sum: { field: "total" } } };
+				};
+				result: { max_bucket: { buckets_path: "by_group>sales" } };
+			}
+		>["aggregations"]["result"];
+		expectTypeOf<Result["keys"]>().toEqualTypeOf<("small" | "large")[]>();
+	});
+
 	test("docs example: max monthly sales", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
