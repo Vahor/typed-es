@@ -1,3 +1,4 @@
+export type { BucketsPath } from "../../types/helpers";
 export * from "./avg_bucket";
 export * from "./bucket_correlation";
 export * from "./bucket_count_ks_test";
@@ -18,4 +19,3 @@ export * from "./percentiles_bucket";
 export * from "./serial_diff";
 export * from "./stats_bucket";
 export * from "./sum_bucket";
-export * from "./types";

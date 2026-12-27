@@ -11,6 +11,8 @@ export type ReadonlyRequest<T> = T extends object
 	? { readonly [K in keyof T]: ReadonlyRequest<T[K]> }
 	: T;
 
+export type BucketsPath = string | readonly string[] | Record<string, string>;
+
 export type ArrayItem<T> =
 	NonNullable<T> extends ReadonlyArray<infer Item> ? Item : NonNullable<T>;
 

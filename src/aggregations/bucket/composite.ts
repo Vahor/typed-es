@@ -1,7 +1,7 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
+import type { CompositeKey, CompositeSources } from "../../types/composite-key";
 import type { PrettyArray } from "../../types/helpers";
 import type { KeyedBucketBase } from "../helpers";
-import type { CompositeKey, CompositeSources } from "./composite-key";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation

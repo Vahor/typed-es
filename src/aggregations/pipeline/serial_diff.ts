@@ -1,4 +1,4 @@
-import type { BucketsPath } from "./types";
+import type { BucketsPath } from "../../types/helpers";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-pipeline-serialdiff-aggregation

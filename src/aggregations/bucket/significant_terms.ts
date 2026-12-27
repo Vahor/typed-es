@@ -4,12 +4,12 @@ import type {
 	SearchRequest,
 } from "../../";
 import type { Prettify, PrettyArray } from "../../types/helpers";
+import type { TermKey } from "../../types/term-key";
 import type {
 	AggregationFieldTypeResult,
 	BucketBase,
 	KeyedBucketBase,
 } from "../helpers";
-import type { TermKey } from "./term-key";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-significantterms-aggregation
