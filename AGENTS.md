@@ -40,14 +40,13 @@ EOF
 
 ### Type helpers
 
-Keep aggregation files focused on the request and response shapes. Check
-for an existing helper before adding one.
+Keep one implementation file per aggregation in `src/aggregations/bucket`,
+`src/aggregations/metrics` and `src/aggregations/pipeline`.
 
-- Put general type utilities in `src/types/helpers.ts` and shared aggregation
-  utilities in `src/aggregations/helpers.ts`.
-- Give complex logic such as bucket key generation its own file next to the
-  aggregation. Import internal helpers directly and keep them out of the
-  public exports.
+- Keep helpers under `src/types/`. Check for an existing utility first.
+- Put small shared types in `src/types/helpers.ts`. Give complex logic its own
+  file, such as `src/types/adjacency-matrix-key.ts`.
+- Import internal helpers directly. Keep them out of the public exports.
 
 ## Project Specifics
 
