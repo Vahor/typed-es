@@ -4,6 +4,31 @@ import type { TypedSearchResponse } from "../../../src/override/search-response"
 import type { CustomIndexes, TestAggregationOutput } from "../../shared";
 
 describe("Terms Aggregations", () => {
+	test("pairs boolean keys with their labels and preserves a literal true field", () => {
+		type Result = TypedSearchResponse<
+			{
+				index: "docs";
+				aggs: {
+					by_state: { terms: { field: "active" } };
+					verified: { terms: { field: "verified" } };
+				};
+			},
+			{ docs: { active: boolean; verified: true } }
+		>["aggregations"];
+		type State = Result["by_state"]["buckets"][number];
+		expectTypeOf<
+			Extract<State, { key: 0 }>["key_as_string"]
+		>().toEqualTypeOf<"false">();
+		expectTypeOf<
+			Extract<State, { key: 1 }>["key_as_string"]
+		>().toEqualTypeOf<"true">();
+		expectTypeOf<Result["verified"]["buckets"][number]>().toEqualTypeOf<{
+			key: 1;
+			key_as_string: "true";
+			doc_count: number;
+		}>();
+	});
+
 	test("allows epoch keys for ISO strings and numeric keys for booleans", () => {
 		type Result = TypedSearchResponse<
 			{

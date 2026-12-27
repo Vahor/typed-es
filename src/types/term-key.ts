@@ -8,7 +8,9 @@ type DateKey<Kind> = Kind extends "multi_terms" ? string : number;
 
 type ScalarKey<T, Kind extends TermKind> = T extends boolean
 	? Kind extends "terms"
-		? 0 | 1
+		? T extends true
+			? 1
+			: 0
 		: T
 	: T extends Date
 		? DateKey<Kind>
