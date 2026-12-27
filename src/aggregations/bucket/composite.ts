@@ -1,5 +1,5 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
-import type { PrettyArray } from "../../types/helpers";
+import type { DateKey, PrettyArray } from "../../types/helpers";
 import type { TermKey } from "../../types/term-key";
 import type { KeyedBucketBase } from "../helpers";
 
@@ -11,7 +11,7 @@ type SourceValue<E extends ElasticsearchIndexes, Index extends string, Source> =
 			: Source extends
 						| { date_histogram: { format: string } }
 						| { geotile_grid: unknown }
-				? string
+				? DateKey<Source[keyof Source]>
 				: Source extends { date_histogram: unknown } | { histogram: unknown }
 					? number
 					: unknown)
