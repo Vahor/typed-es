@@ -381,6 +381,17 @@ const invalidIndex = typedEs(client, {
 });
 ```
 
+### Inspect aggregation errors on hover
+
+Open [the aggregation error example](./examples/aggregation-errors.ts) and
+hover over `UnknownField`, `WrongFieldType` or `InvalidPrecision`.
+TypeScript infers the message on the aggregation result without sending
+a request. For example, `UnknownField` shows
+`"Unknown or non-leaf field 'brand' in 'products'."`
+
+Compare `WrongFieldType` with `AveragePrice` to see how changing the field
+from `name` to `price` gives `avg` a numeric result.
+
 See more examples in the test files.
 
 ## Usage with `asyncSearch`
