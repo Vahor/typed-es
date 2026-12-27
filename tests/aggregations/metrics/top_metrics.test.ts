@@ -3,6 +3,48 @@ import type { MetricAggregations } from "../../../src";
 import type { CustomIndexes, TestAggregationOutput } from "../../shared";
 
 describe("top_metrics Aggregations", () => {
+	test("returns scalar array values, formatted dates and booleans, and null for a missing metric", () => {
+		type Entry = MetricAggregations.TopMetrics<
+			{ logs: { active: boolean; at: Date; prices: number[]; note?: string } },
+			"logs",
+			{
+				top_metrics: {
+					sort: "at";
+					metrics: readonly [
+						{ field: "active" },
+						{ field: "at" },
+						{ field: "prices" },
+						{ field: "note" },
+					];
+				};
+			}
+		>["top"][number];
+		expectTypeOf<Entry>().toEqualTypeOf<{
+			sort: [string];
+			metrics: {
+				active: "true" | "false";
+				at: string;
+				prices: number;
+				note: string | null;
+			};
+		}>();
+	});
+
+	test("infers a single numeric score and the status literal for each result", () => {
+		type Entry = TestAggregationOutput<
+			"orders",
+			{
+				latest: {
+					top_metrics: { sort: "_score"; metrics: { field: "status" } };
+				};
+			}
+		>["aggregations"]["latest"]["top"][number];
+		expectTypeOf<Entry>().toEqualTypeOf<{
+			sort: [number];
+			metrics: { status: CustomIndexes["orders"]["status"] };
+		}>();
+	});
+
 	test("infers unknown metric values for a dynamic field name", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
@@ -29,7 +71,7 @@ describe("top_metrics Aggregations", () => {
 			}
 		>;
 		expectTypeOf<Output>().toEqualTypeOf<{
-			top: Array<{ sort: unknown[]; metrics: { score: number } }>;
+			top: [] | [{ sort: unknown[]; metrics: { score: number } }];
 		}>();
 	});
 
@@ -47,7 +89,7 @@ describe("top_metrics Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			tm: {
-				top: Array<{ sort: unknown[]; metrics: { score: number } }>;
+				top: [] | [{ sort: [number]; metrics: { score: number } }];
 			};
 		}>();
 	});
@@ -63,14 +105,18 @@ describe("top_metrics Aggregations", () => {
 			}
 		>;
 		expectTypeOf<Output>().toEqualTypeOf<{
-			top: Array<{
-				sort: unknown[];
-				metrics: { score: number; entity_id: string };
-			}>;
+			top:
+				| []
+				| [
+						{
+							sort: unknown[];
+							metrics: { score: number; entity_id: string };
+						},
+				  ];
 		}>();
 	});
 
-	test("get the top 10 of a field", () => {
+	test("returns at most ten metrics with a single numeric sort value", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -98,19 +144,17 @@ describe("top_metrics Aggregations", () => {
 				};
 			}
 		>;
-		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
-			max_score: {
-				value: number;
-				value_as_string?: string;
-			};
-			top_scores: {
-				top: Array<{
-					sort: unknown[];
-					metrics: {
-						total: number;
-					};
-				}>;
-			};
+		type Top = Aggregations["aggregations"]["top_scores"]["top"];
+		expectTypeOf<Aggregations["aggregations"]["max_score"]>().toEqualTypeOf<{
+			value: number;
+			value_as_string?: string;
 		}>();
+		expectTypeOf<Top[number]>().toEqualTypeOf<{
+			sort: [number];
+			metrics: { total: number };
+		}>();
+		expectTypeOf<Top["length"]>().toEqualTypeOf<
+			0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+		>();
 	});
 });
