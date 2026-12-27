@@ -3,6 +3,12 @@ import type { GetField, IsNever } from "./helpers";
 import type { DotNotationLeaf } from "./object-to-dot-notation";
 import type { WildcardSearch } from "./wildcard-search";
 
+export type PartialSource<T> = T extends DotNotationLeaf
+	? T
+	: T extends readonly unknown[]
+		? { [K in keyof T]: PartialSource<T[K]> }
+		: { [K in keyof T]?: PartialSource<T[K]> };
+
 type SourceFilterKey = "includes" | "include" | "excludes" | "exclude";
 type SourceSelection = string | readonly string[];
 type SourceFilter = Partial<Record<SourceFilterKey, SourceSelection>>;
@@ -26,18 +32,20 @@ export type ExtractQuerySource<
 	Index extends string = RequestedIndex<Query>,
 	AllFields = Index extends keyof Indexes ? keyof Indexes[Index] : never,
 	Source = Query["_source"],
-> = Source extends string
-	? Source
-	: Source extends readonly (infer Fields extends string)[]
-		? Fields
-		: Source extends SourceFilter
-			? Exclude<
-					SourceIncludeFields<Source, AllFields>,
-					SourceFilterValue<Source, "excludes" | "exclude">
-				>
-			: Source extends false
-				? never
-				: AllFields;
+> = Source extends readonly []
+	? AllFields
+	: Source extends string
+		? Source
+		: Source extends readonly (infer Fields extends string)[]
+			? Fields
+			: Source extends SourceFilter
+				? Exclude<
+						SourceIncludeFields<Source, AllFields>,
+						SourceFilterValue<Source, "excludes" | "exclude">
+					>
+				: Source extends false
+					? never
+					: AllFields;
 
 // Exclude fields before picking them so an included parent cannot restore excluded children.
 type ExcludeSourceFields<

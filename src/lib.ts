@@ -29,6 +29,7 @@ import type {
 	ExcludeQuerySource,
 	ExtractQueryFields,
 	ExtractQuerySource,
+	PartialSource,
 } from "./types/requested-fields";
 import type {
 	InverseWildcardSearch,
@@ -608,27 +609,46 @@ type ElasticsearchFieldsResult<
 					: never
 			>;
 
+type SourceProjection<
+	Source,
+	E extends ElasticsearchIndexes,
+	Index extends string,
+	Document = Index extends AllIndex ? E[keyof E] : E[Index],
+> = Source extends false
+	? undefined
+	: Source extends true | undefined | readonly []
+		? Document
+		: ProjectFields<Source, E, Index>;
+
+type ProjectFields<
+	Source,
+	E extends ElasticsearchIndexes,
+	Index extends string,
+	Query extends { _source: Source } = { _source: Source },
+	Paths = PossibleFields<Index, E>,
+	Fields = ExtractQuerySource<
+		Query,
+		E,
+		Index,
+		Index extends keyof E ? keyof E[Index] : Paths
+	>,
+> = string extends Fields
+	? PartialSource<Index extends AllIndex ? E[keyof E] : E[Index]>
+	: DeepPickFieldsForIndex<
+			{ [K in keyof E]: ExcludeQuerySource<Query, E[K]> },
+			Index,
+			| Extract<WildcardSearch<Paths, Fields>, string>
+			| Extract<Fields, Paths & string>
+		>;
+
 export type ElasticsearchOutputFields<
 	QueryWithSource extends Partial<SearchRequest>,
 	E extends ElasticsearchIndexes,
 	Index extends string,
 	Type extends "_source" | "fields",
-	//
-	RequestedFields = Type extends "_source"
-		? ExtractQuerySource<
-				QueryWithSource,
-				E,
-				Index,
-				Index extends keyof E ? keyof E[Index] : PossibleFields<Index, E>
-			>
-		: ExtractQueryFields<QueryWithSource>,
-	PossibleFieldPaths = PossibleFields<
-		Index,
-		E,
-		Type extends "fields" ? true : false
-	>,
+	RequestedFields = ExtractQueryFields<QueryWithSource>,
+	PossibleFieldPaths = PossibleFields<Index, E, true>,
 	MatchedFields = WildcardSearch<PossibleFieldPaths, RequestedFields>,
-	// Elasticsearch accepts variant names like `field.keyword`; keep them when the base `field` exists as a leaf.
 	VariantFields = FieldVariantFields<
 		E,
 		Index,
@@ -637,17 +657,13 @@ export type ElasticsearchOutputFields<
 	>,
 	OutputFields = MatchedFields | VariantFields,
 > = Type extends "_source"
-	? "_source" extends keyof QueryWithSource
-		? QueryWithSource["_source"] extends false
-			? {}
-			: DeepPickFieldsForIndex<
-					{ [K in keyof E]: ExcludeQuerySource<QueryWithSource, E[K]> },
-					Index,
-					Extract<OutputFields, string>
-				>
-		: Index extends AllIndex
-			? E[keyof E]
-			: E[Index]
+	? SourceProjection<
+			"_source" extends keyof QueryWithSource
+				? QueryWithSource["_source"]
+				: undefined,
+			E,
+			Index
+		>
 	: Extract<"fields" | "docvalue_fields", keyof QueryWithSource> extends never
 		? {}
 		: ElasticsearchFieldsResult<E, Index, OutputFields, VariantFields>;

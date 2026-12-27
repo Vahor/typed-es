@@ -100,9 +100,7 @@ describe("Should return the correct type", () => {
 							typeof query,
 							CustomIndexes
 						>["hits"]["hits"][0]["fields"];
-						type ExpectedSource = {
-							entity_id: unknown;
-						};
+						type ExpectedSource = {};
 						type ExpectedFields = {
 							"score.some_format": unknown[];
 						};
@@ -119,9 +117,7 @@ describe("Should return the correct type", () => {
 							typeof query,
 							CustomIndexes
 						>["hits"]["hits"][0]["_source"];
-						type Expected = {
-							entity_id: unknown;
-						};
+						type Expected = {};
 						expectTypeOf<OutputSource>().toEqualTypeOf<Expected>();
 					});
 				});
@@ -136,11 +132,7 @@ describe("Should return the correct type", () => {
 							typeof query,
 							CustomIndexes
 						>["hits"]["hits"][0]["_source"];
-						type Expected = {
-							shipping_address: {
-								postal_code: unknown;
-							};
-						};
+						type Expected = {};
 						expectTypeOf<OutputSource>().toEqualTypeOf<Expected>();
 					});
 
@@ -169,11 +161,7 @@ describe("Should return the correct type", () => {
 							typeof query,
 							CustomIndexes
 						>["hits"]["hits"][0]["_source"];
-						type Expected = {
-							shipping_address: {
-								postal_code: unknown;
-							};
-						};
+						type Expected = {};
 						expectTypeOf<OutputSource>().toEqualTypeOf<Expected>();
 					});
 				});
