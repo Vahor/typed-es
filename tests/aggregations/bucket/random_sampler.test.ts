@@ -17,6 +17,8 @@ describe("Random Sampler Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			my_sample: {
 				doc_count: number;
+				seed: number;
+				probability: number;
 			};
 		}>();
 	});
@@ -35,6 +37,8 @@ describe("Random Sampler Aggregations", () => {
 		>;
 		expectTypeOf<Agg1["aggregations"]["sample1"]>().toEqualTypeOf<{
 			doc_count: number;
+			seed: number;
+			probability: number;
 		}>();
 
 		// Valid: 0.49 (just under 0.5)
@@ -50,6 +54,8 @@ describe("Random Sampler Aggregations", () => {
 		>;
 		expectTypeOf<Agg2["aggregations"]["sample2"]>().toEqualTypeOf<{
 			doc_count: number;
+			seed: number;
+			probability: number;
 		}>();
 
 		// Valid: 1 (exactly 1)
@@ -65,6 +71,8 @@ describe("Random Sampler Aggregations", () => {
 		>;
 		expectTypeOf<Agg3["aggregations"]["sample3"]>().toEqualTypeOf<{
 			doc_count: number;
+			seed: number;
+			probability: number;
 		}>();
 
 		// Valid: 0.001 (small positive value)
@@ -80,6 +88,8 @@ describe("Random Sampler Aggregations", () => {
 		>;
 		expectTypeOf<Agg4["aggregations"]["sample4"]>().toEqualTypeOf<{
 			doc_count: number;
+			seed: number;
+			probability: number;
 		}>();
 	});
 
@@ -176,6 +186,8 @@ describe("Random Sampler Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			my_sample: {
 				doc_count: number;
+				seed: number;
+				probability: number;
 			};
 		}>();
 	});
@@ -202,6 +214,8 @@ describe("Random Sampler Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			my_sample: {
 				doc_count: number;
+				seed: number;
+				probability: number;
 				significant_products: {
 					doc_count: number;
 					buckets: Array<{
@@ -239,6 +253,8 @@ describe("Random Sampler Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			sampled_data: {
 				doc_count: number;
+				seed: number;
+				probability: number;
 				status_terms: {
 					doc_count_error_upper_bound: number;
 					sum_other_doc_count: number;
@@ -256,6 +272,10 @@ describe("Random Sampler Aggregations", () => {
 			"demo",
 			{ sample: { random_sampler: { probability: 1e-8 } } }
 		>["aggregations"]["sample"];
-		expectTypeOf<Sample>().toEqualTypeOf<{ doc_count: number }>();
+		expectTypeOf<Sample>().toEqualTypeOf<{
+			doc_count: number;
+			seed: number;
+			probability: number;
+		}>();
 	});
 });
