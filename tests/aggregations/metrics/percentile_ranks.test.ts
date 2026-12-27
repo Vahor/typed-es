@@ -28,14 +28,14 @@ describe("PercentileRanks Aggregation", () => {
 		}>();
 	});
 
-	test("returns numeric keys and nullable ranks when keyed is false", () => {
+	test("sorts unkeyed ranks and preserves nullable values", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
 				load_time_ranks: {
 					percentile_ranks: {
 						field: "total";
-						values: [500, 600];
+						values: [600, 500];
 						keyed: false;
 					};
 				};

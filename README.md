@@ -153,6 +153,11 @@ npm install -D @vahor/typed-es
 - **Statistics** — In `stats` and `extended_stats`, `min`, `max` and `avg` can
   be `null` for empty buckets. The same applies to `sum_of_squares` in
   `extended_stats` and `extended_stats_bucket`.
+- **Percentile order** — With `keyed: false`, `percentiles` and `percentile_ranks`
+  infer ascending keys for tuples of up to 16 fixed decimal literals. For
+  example, `[99, 25, 90.5]` gives `[25, 90.5, 99]`. Larger or dynamic lists
+  keep the possible keys at each position. `percentiles_bucket` keeps request
+  order.
 - **Source exclusions**: `_source.excludes` removes matching fields, including nested fields selected through parents or wildcards.
 - **Multi-search**: `msearch` responses preserve the type of each request pair.
 - **Async search**: `asyncSearch.get<typeof query>()` can recover the original response type.

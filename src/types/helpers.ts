@@ -189,7 +189,7 @@ export type DeepPickPaths<T, Paths extends string> = Prettify<
 type PrintableAscii =
 	" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
 
-type ComesBefore<
+export type ComesBefore<
 	A extends string,
 	B extends string,
 > = A extends `${infer First}${infer Rest}`

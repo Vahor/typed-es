@@ -6,6 +6,39 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Percentiles Aggregation", () => {
+	test("sorts unkeyed percentile keys numerically", () => {
+		type Values = TestAggregationOutput<
+			"demo",
+			{
+				scores: {
+					percentiles: {
+						field: "price";
+						percents: readonly [99, 25, 90.5];
+						keyed: false;
+					};
+				};
+			}
+		>["aggregations"]["scores"]["values"];
+		expectTypeOf<Values[0]["key"]>().toEqualTypeOf<25>();
+		expectTypeOf<Values[1]["key"]>().toEqualTypeOf<90.5>();
+		expectTypeOf<Values[2]["key"]>().toEqualTypeOf<99>();
+		expectTypeOf<Values["length"]>().toEqualTypeOf<3>();
+	});
+
+	test("keeps numeric keys for a dynamic unkeyed list", () => {
+		type Values = TestAggregationOutput<
+			"demo",
+			{
+				p: {
+					percentiles: { field: "score"; percents: number[]; keyed: false };
+				};
+			}
+		>["aggregations"]["p"]["values"];
+		expectTypeOf<Values>().toEqualTypeOf<
+			Array<{ key: number; value: number | null; value_as_string?: string }>
+		>();
+	});
+
 	test("accept nullable fields", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",

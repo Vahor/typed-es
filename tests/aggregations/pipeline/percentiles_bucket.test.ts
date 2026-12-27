@@ -2,6 +2,23 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Percentiles Bucket Pipeline Aggregation", () => {
+	test("preserves the requested order of unkeyed bucket percentiles", () => {
+		type Values = TestAggregationOutput<
+			"demo",
+			{
+				scores: {
+					percentiles_bucket: {
+						buckets_path: "sales>total";
+						percents: [99, 1];
+						keyed: false;
+					};
+				};
+			}
+		>["aggregations"]["scores"]["values"];
+		expectTypeOf<Values[0]["key"]>().toEqualTypeOf<99>();
+		expectTypeOf<Values[1]["key"]>().toEqualTypeOf<1>();
+	});
+
 	test("maps requested monthly sales percentiles to nullable values", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
