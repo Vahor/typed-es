@@ -43,9 +43,11 @@ EOF
 Keep one implementation file per aggregation in `src/aggregations/bucket`,
 `src/aggregations/metrics` and `src/aggregations/pipeline`.
 
-- Keep helpers under `src/types/`. Check for an existing utility first.
-- Put small shared types in `src/types/helpers.ts`. Give complex logic its own
-  file, such as `src/types/adjacency-matrix-key.ts`.
+- Keep helpers specific to one aggregation in its implementation file.
+  For example, `ValidateProbability` belongs in `random_sampler.ts`.
+- Check `src/types/` for an existing utility before extracting shared logic.
+  Put small shared types in `src/types/helpers.ts` and more complex ones in
+  their own files under `src/types/`.
 - Import internal helpers directly. Keep them out of the public exports.
 
 ## Project Specifics
