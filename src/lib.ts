@@ -12,7 +12,6 @@ import type {
 	Optional,
 	RArray,
 	ToString,
-	WithAggregationMetadata,
 } from "./types/helpers";
 import type {
 	DotNotationLeaf,
@@ -398,6 +397,12 @@ type AggregationOutputMap<
 	stats_bucket: Pipeline.StatsBucket<Agg>;
 	sum_bucket: Pipeline.SumBucket<Agg>;
 };
+
+type WithAggregationMetadata<Agg, Result> = Agg extends undefined
+	? undefined
+	: Agg extends { meta: infer Meta }
+		? Result & { meta: Meta }
+		: Result;
 
 export type AggregationOutput<
 	BaseQuery extends SearchRequest,
