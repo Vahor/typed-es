@@ -7,7 +7,12 @@ import type {
 import type { Prettify } from "../../types/helpers";
 import type { BucketBase } from "../helpers";
 
-type SampleBucket = BucketBase & { seed: number; probability: number };
+type SampleBucket<Options> = BucketBase & {
+	seed: Options extends { seed: infer Seed extends number } ? Seed : number;
+	probability: Options extends { probability: infer P extends number }
+		? P
+		: number;
+};
 
 /**
  * Valid probability range for `random_sampler` aggregation.
@@ -38,7 +43,10 @@ export type RandomSampler<
 	Agg,
 > = Agg extends { random_sampler: { probability: infer P } }
 	? ValidateProbability<P> extends true
-		? Prettify<SampleBucket & AppendSubAggs<BaseQuery, E, Index, Agg>>
+		? Prettify<
+				SampleBucket<Agg["random_sampler"]> &
+					AppendSubAggs<BaseQuery, E, Index, Agg>
+			>
 		: InvalidPropertyTypeInAggregation<
 				"probability",
 				Agg,
@@ -46,5 +54,8 @@ export type RandomSampler<
 				ValidProbabilityRange
 			>
 	: Agg extends { random_sampler: object }
-		? Prettify<SampleBucket & AppendSubAggs<BaseQuery, E, Index, Agg>>
+		? Prettify<
+				SampleBucket<Agg["random_sampler"]> &
+					AppendSubAggs<BaseQuery, E, Index, Agg>
+			>
 		: never;
