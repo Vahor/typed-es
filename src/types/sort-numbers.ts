@@ -94,3 +94,22 @@ export type SortNumbers<Values extends readonly (number | NumericRange)[]> =
 			: false extends { [K in keyof Values]: Sortable<Values[K]> }[number]
 				? PossibleValues<Values>
 				: Sort<Values>;
+
+type OrderedIndexes<Bounds extends readonly NumericRange[]> =
+	Bounds extends readonly [{ from: null }, { from: number }]
+		? [0, 1]
+		: Bounds extends readonly [{ from: number }, { from: null }]
+			? [1, 0]
+			: SortNumbers<{
+						[K in keyof Bounds]: Bounds[K] & { index: K };
+					}> extends infer Sorted extends readonly { index: unknown }[]
+				? { [K in keyof Sorted]: Sorted[K]["index"] }
+				: never;
+
+export type SortByBounds<
+	Buckets,
+	Bounds extends readonly NumericRange[],
+	Order = OrderedIndexes<Bounds>,
+> = {
+	-readonly [K in keyof Order]: Buckets[Order[K] & keyof Buckets];
+};
