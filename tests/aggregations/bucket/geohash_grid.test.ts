@@ -125,7 +125,8 @@ describe("Geohash Grid Aggregations", () => {
 				"precision",
 				Aggregations["input"]["geohash_agg"],
 				0,
-				RangeInclusive<1, 12>
+				RangeInclusive<1, 12>,
+				"an integer from 1 to 12"
 			>;
 		}>();
 	});
@@ -148,7 +149,8 @@ describe("Geohash Grid Aggregations", () => {
 				"precision",
 				Aggregations["input"]["geohash_agg"],
 				13,
-				RangeInclusive<1, 12>
+				RangeInclusive<1, 12>,
+				"an integer from 1 to 12"
 			>;
 		}>();
 	});

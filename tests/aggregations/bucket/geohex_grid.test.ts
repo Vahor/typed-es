@@ -97,7 +97,8 @@ describe("GeoHexGrid Aggregations", () => {
 				"precision",
 				Aggregations["input"]["invalid_stats"],
 				30,
-				RangeInclusive<0, 15>
+				RangeInclusive<0, 15>,
+				"an integer from 0 to 15"
 			>;
 		}>();
 	});

@@ -38,7 +38,8 @@ export type GeoHashGrid<
 						KeyedBucketBase<string> & AppendSubAggs<BaseQuery, E, Index, Agg>
 					>;
 				},
-				GetPrecision<Precision>
+				GetPrecision<Precision>,
+				"an integer from 1 to 12"
 			>,
 			Field
 		>

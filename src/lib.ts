@@ -222,8 +222,9 @@ export type InvalidPropertyTypeInAggregation<
 	Aggregation,
 	got,
 	expected,
+	ExpectedLabel extends string = ToString<expected>,
 > = {
-	error: `Property '${PropertyName}' expects ${ToString<expected>}, got ${ToString<got>}`;
+	error: `Property '${PropertyName}' expects ${ExpectedLabel}, got ${ToString<got>}`;
 	aggregation: Aggregation;
 	property: PropertyName;
 	got: got;
