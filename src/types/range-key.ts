@@ -1,4 +1,4 @@
-import type { IsNever, ToDecimal, ToString } from "../../types/helpers";
+import type { IsNever, ToDecimal, ToString } from "./helpers";
 
 type RangeEndpoint<N> =
 	IsNever<ToDecimal<N>> extends false

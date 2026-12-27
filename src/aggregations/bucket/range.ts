@@ -1,7 +1,7 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type { KeyedArrayToObject, Prettify } from "../../types/helpers";
+import type { RangeKey } from "../../types/range-key";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
-import type { RangeKey } from "./range-key";
 
 type RangeSpec = {
 	from?: number | null;
