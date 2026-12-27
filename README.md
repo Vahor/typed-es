@@ -145,7 +145,8 @@ npm install -D @vahor/typed-es
 - **Script fields**: `script_fields` appear on the response under `fields` with `unknown` values.
 - **Total hits**: `hits.total` follows `track_total_hits` and `rest_total_hits_as_int`.
 - **Wildcard `_source` selections**: `_source: ["*_at"]` narrows the response to matching fields like `created_at`.
-- **Standalone metrics** — `avg`, `min` and `max` include `null` only when the
+- **Standalone metrics** — Script-only `avg`, `min` and `max` can return `null`.
+  With a field, these metrics include `null` only when the
   field type explicitly includes it. Optional fields alone do not add `null`.
   Elasticsearch can still return `null` for empty inputs even when the field
   type excludes it. `sum`, `value_count` and `cardinality` stay numeric.

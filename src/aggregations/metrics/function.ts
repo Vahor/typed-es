@@ -11,7 +11,7 @@ type ExtractAggField<Agg> = Agg extends unknown
 			}
 				? { fn: Fn; field: F }
 				: Agg[Fn] extends { script: unknown }
-					? { fn: Fn; field: string }
+					? { fn: Fn; field: undefined }
 					: never;
 		}[Extract<keyof Agg, AggFunction>]
 	: never;
@@ -50,7 +50,9 @@ export type Function<
 	FieldAgg = ExtractAggField<Agg>,
 > = FieldAgg extends {
 	fn: infer Fn extends AggFunction;
-	field: infer Field extends string;
+	field: infer Field;
 }
-	? FunctionOutput<E, Index, Agg, Fn, Field>
+	? Field extends string
+		? FunctionOutput<E, Index, Agg, Fn, Field>
+		: MetricValue<Fn, null>
 	: never;
