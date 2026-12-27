@@ -11,6 +11,7 @@ import type {
 	IsStringLiteral,
 	Optional,
 	RArray,
+	ReadonlyRequest,
 	ToString,
 	UnionToIntersection,
 } from "./types/helpers";
@@ -700,11 +701,6 @@ type SearchSortOptions<Field extends string> = estypes.SortOptionsKeys &
 	SearchSortField<Field>;
 
 type SearchSortRequest<Field extends string> = Field | SearchSortOptions<Field>;
-
-// NOTE: Elasticsearch expects mutable arrays even in nested filters.
-type ReadonlyRequest<T> = T extends object
-	? { readonly [K in keyof T]: ReadonlyRequest<T[K]> }
-	: T;
 
 type SearchFiltersAndAggregations = {
 	post_filter?: ReadonlyRequest<estypes.SearchRequest["post_filter"]>;

@@ -6,6 +6,11 @@ export type PrettyArray<T> = Array<Prettify<T>>;
 
 export type RArray<T> = readonly T[] | T[];
 
+// NOTE: Elasticsearch expects mutable arrays even in nested filters.
+export type ReadonlyRequest<T> = T extends object
+	? { readonly [K in keyof T]: ReadonlyRequest<T[K]> }
+	: T;
+
 export type ArrayItem<T> =
 	NonNullable<T> extends ReadonlyArray<infer Item> ? Item : NonNullable<T>;
 
