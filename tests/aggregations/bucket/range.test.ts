@@ -6,7 +6,7 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Range Aggregations", () => {
-	test("accepts buckets sorted by bounds instead of request order", () => {
+	test("sorts open-ended buckets by their bounds", () => {
 		type Buckets = TestAggregationOutput<
 			"demo",
 			{
@@ -18,8 +18,40 @@ describe("Range Aggregations", () => {
 				};
 			}
 		>["aggregations"]["prices"]["buckets"];
-		expectTypeOf<Buckets[0]["key"]>().toEqualTypeOf<"small" | "large">();
+		expectTypeOf<Buckets[0]>().toEqualTypeOf<{
+			key: "small";
+			to: 2;
+			doc_count: number;
+		}>();
+		expectTypeOf<Buckets[1]>().toEqualTypeOf<{
+			key: "large";
+			from: 2;
+			doc_count: number;
+		}>();
 		expectTypeOf<Buckets["length"]>().toEqualTypeOf<2>();
+	});
+
+	test("sorts equal lower bounds by upper bound, with open ends last", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				prices: {
+					range: {
+						field: "price";
+						ranges: readonly [
+							{ from: -2.5; key: "open" },
+							{ from: -2.5; to: 10; key: "wide" },
+							{ to: 0; key: "first" },
+							{ from: -2.5; to: 2; key: "narrow" },
+						];
+					};
+				};
+			}
+		>["aggregations"]["prices"]["buckets"];
+		expectTypeOf<Buckets[0]["key"]>().toEqualTypeOf<"first">();
+		expectTypeOf<Buckets[1]["key"]>().toEqualTypeOf<"narrow">();
+		expectTypeOf<Buckets[2]["key"]>().toEqualTypeOf<"wide">();
+		expectTypeOf<Buckets[3]["key"]>().toEqualTypeOf<"open">();
 	});
 
 	describe("formatted ranges with open endpoints", () => {
@@ -39,7 +71,7 @@ describe("Range Aggregations", () => {
 		type Buckets = Aggregations["prices"]["buckets"];
 
 		test("omits the null lower bound and formats the upper bound", () => {
-			expectTypeOf<Extract<Buckets[number], { to: 100 }>>().toEqualTypeOf<{
+			expectTypeOf<Buckets[0]>().toEqualTypeOf<{
 				key: string;
 				doc_count: number;
 				to: 100;
@@ -48,13 +80,11 @@ describe("Range Aggregations", () => {
 		});
 
 		test("preserves an explicit bucket key when the upper bound is open", () => {
-			expectTypeOf<
-				Extract<Buckets[number], { from: 100 }>["key"]
-			>().toEqualTypeOf<"large">();
+			expectTypeOf<Buckets[1]["key"]>().toEqualTypeOf<"large">();
 		});
 	});
 
-	test("with from-to", () => {
+	test("keeps all possible buckets when bounds are dynamic", () => {
 		const startRange = 100 as number;
 		const midRange = 200 as number;
 		type Aggregations = TestAggregationOutput<
@@ -74,7 +104,7 @@ describe("Range Aggregations", () => {
 			}
 		>;
 		expectTypeOf<
-			Aggregations["aggregations"]["price_ranges"]["buckets"][number]
+			Aggregations["aggregations"]["price_ranges"]["buckets"][0]
 		>().toEqualTypeOf<
 			| {
 					key: `*-${number}`;
@@ -101,7 +131,7 @@ describe("Range Aggregations", () => {
 		>();
 	});
 
-	test("with explicit from-to", () => {
+	test("keeps positions for ranges already in ascending order", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -117,26 +147,28 @@ describe("Range Aggregations", () => {
 				};
 			}
 		>;
-		expectTypeOf<
-			Aggregations["aggregations"]["price_ranges"]["buckets"][number]
-		>().toEqualTypeOf<
-			| {
-					key: "*-100.1";
-					to: 100.1;
-					doc_count: number;
-			  }
-			| {
-					key: "100.1-200.0";
-					from: 100.1;
-					to: 200.0;
-					doc_count: number;
-			  }
-			| {
-					key: "200.0-*";
-					from: 200.0;
-					doc_count: number;
-			  }
-		>();
+		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
+			price_ranges: {
+				buckets: [
+					{
+						key: "*-100.1";
+						to: 100.1;
+						doc_count: number;
+					},
+					{
+						key: "100.1-200.0";
+						from: 100.1;
+						to: 200.0;
+						doc_count: number;
+					},
+					{
+						key: "200.0-*";
+						from: 200.0;
+						doc_count: number;
+					},
+				];
+			};
+		}>();
 	});
 
 	test("with keyed", () => {

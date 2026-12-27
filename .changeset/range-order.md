@@ -2,4 +2,4 @@
 "@vahor/typed-es": patch
 ---
 
-Keep range keys and bounds together when Elasticsearch reorders buckets.
+Infer range buckets in ascending order by lower and upper bounds.
