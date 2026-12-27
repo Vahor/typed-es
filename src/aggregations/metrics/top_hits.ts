@@ -5,6 +5,7 @@ import type {
 	SearchRequest,
 } from "../..";
 import type { PrettyArray } from "../../types/helpers";
+import type { TopHitFields } from "../helpers";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-top-hits-aggregation
@@ -30,22 +31,8 @@ export type TopHits<
 							: ElasticsearchOutputFields<T, E, Index, "_source">;
 						sort: T extends { sort: unknown } ? Array<unknown> : undefined;
 						_score: number | null;
-					} & HitFields<T, E, Index>
+					} & TopHitFields<T, E, Index>
 				>;
 			};
 		}
 	: never;
-
-// NOTE: Each index can map the same field to a different type.
-type HitFields<
-	T extends Record<string, unknown>,
-	E extends ElasticsearchIndexes,
-	Index extends string,
-> =
-	Extract<"fields" | "docvalue_fields", keyof T> extends never
-		? {}
-		: {
-				fields: Index extends string
-					? ElasticsearchOutputFields<T, E, Index, "fields">
-					: never;
-			};
