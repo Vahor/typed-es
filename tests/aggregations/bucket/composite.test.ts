@@ -108,7 +108,7 @@ describe("Composite Aggregations", () => {
 		}>();
 	});
 
-	test("with conditional aggregations", () => {
+	test("infers a metric or top_hits result in each bucket", () => {
 		const fn = "" as "min" | "max" | "sum" | "avg" | "last";
 		const query = typedEs(client, {
 			index: "orders",
@@ -162,7 +162,7 @@ describe("Composite Aggregations", () => {
 										_source: {
 											total: number;
 										};
-										sort: Array<unknown>;
+										sort: undefined;
 										_score: number | null;
 									}>;
 								};

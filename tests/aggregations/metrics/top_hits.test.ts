@@ -2,7 +2,7 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Top Hits Aggregations", () => {
-	test("top_hits query construction", () => {
+	test("keeps the selected street and sort values per product", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -59,5 +59,22 @@ describe("Top Hits Aggregations", () => {
 				}>;
 			};
 		}>();
+	});
+
+	describe("when _source is false", () => {
+		type Aggregations = TestAggregationOutput<
+			"orders",
+			{ docs: { top_hits: { _source: false; fields: ["total"] } } }
+		>["aggregations"];
+
+		type Hit = Aggregations["docs"]["hits"]["hits"][number];
+
+		test("types the hit source as undefined", () => {
+			expectTypeOf<Hit["_source"]>().toEqualTypeOf<undefined>();
+		});
+
+		test("keeps the requested total field as an array of numbers", () => {
+			expectTypeOf<Hit["fields"]>().toEqualTypeOf<{ total: number[] }>();
+		});
 	});
 });

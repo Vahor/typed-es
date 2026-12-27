@@ -143,7 +143,7 @@ describe("Leaf Function Aggregations", () => {
 		}>();
 	});
 
-	test("with conditional generic function and different aggs", () => {
+	test("infers a metric or unsorted top_hits result for the same key", () => {
 		const fn = "" as "min" | "max" | "sum" | "avg" | "last";
 		const query = typedEs(client, {
 			index: "orders",
@@ -181,7 +181,7 @@ describe("Leaf Function Aggregations", () => {
 								_source: {
 									total: number;
 								};
-								sort: Array<unknown>;
+								sort: undefined;
 								_score: number | null;
 							}>;
 						};
