@@ -95,7 +95,7 @@ describe("Geotile Aggregations", () => {
 		}>();
 	});
 
-	test("fails when using a out of range precision", () => {
+	test("reports the valid precision range in one message", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -112,9 +112,13 @@ describe("Geotile Aggregations", () => {
 				"precision",
 				Aggregations["input"]["invalid_stats"],
 				30,
-				RangeInclusive<0, 29>
+				RangeInclusive<0, 29>,
+				"an integer from 0 to 29"
 			>;
 		}>();
+		expectTypeOf<
+			Aggregations["aggregations"]["invalid_stats"]["error"]
+		>().toEqualTypeOf<"Property 'precision' expects an integer from 0 to 29, got 30">();
 	});
 
 	test("fails when using an invalid field", () => {

@@ -38,7 +38,8 @@ export type GeoHexGrid<
 						KeyedBucketBase<string> & AppendSubAggs<BaseQuery, E, Index, Agg>
 					>;
 				},
-				GetPrecision<Precision>
+				GetPrecision<Precision>,
+				"an integer from 0 to 15"
 			>,
 			Field
 		>

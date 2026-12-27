@@ -39,7 +39,8 @@ export type GeoTileGrid<
 							AppendSubAggs<BaseQuery, E, Index, Agg>
 					>;
 				},
-				GetPrecision<Precision>
+				GetPrecision<Precision>,
+				"an integer from 0 to 29"
 			>,
 			Field
 		>
