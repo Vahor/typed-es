@@ -18,7 +18,7 @@ export type Normalize<Agg> = Agg extends {
 	};
 }
 	? {
-			value: number;
+			value: number | null;
 			value_as_string?: string;
 		}
 	: never;

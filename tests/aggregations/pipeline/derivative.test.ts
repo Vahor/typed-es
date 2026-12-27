@@ -26,8 +26,8 @@ describe("Derivative Pipeline Aggregation", () => {
 					sales_deriv:
 						| undefined
 						| {
-								value: number;
-								normalized_value?: number;
+								value: number | null;
+								normalized_value?: number | null;
 								value_as_string?: string;
 						  };
 				}>;
@@ -59,8 +59,8 @@ describe("Derivative Pipeline Aggregation", () => {
 					sales_deriv:
 						| undefined
 						| {
-								value: number;
-								normalized_value: number;
+								value: number | null;
+								normalized_value: number | null;
 								value_as_string?: string;
 						  };
 				}>;

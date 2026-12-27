@@ -10,8 +10,10 @@ export type MovingFunction<Agg> = Agg extends {
 		script: string;
 	};
 }
-	? {
-			value: number | null;
-			value_as_string?: string;
-		}
+	?
+			| undefined
+			| {
+					value: number | null;
+					value_as_string?: string;
+			  }
 	: never;
