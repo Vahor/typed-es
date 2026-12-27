@@ -156,55 +156,6 @@ npm install -D @vahor/typed-es
 - **Async search**: `asyncSearch.get<typeof query>()` can recover the original response type.
 - **Child inner hits**: `has_child` + `inner_hits` is keyed by child `type` or `inner_hits.name`.
 
-### Aggregation inference and diagnostics
-
-Use literal field names for more precise results. Filters and field lists
-declared with `as const` can be reused across requests.
-
-- `terms` on a string array returns one string per bucket key. Scripts and
-  dynamic field names fall back to `string | number`.
-- `multi_terms` keeps the requested field order in each key tuple.
-- Named `filters` with `other_bucket: true` add `_other_` by default.
-  Use `other_bucket_key` to rename it.
-- For `percentiles` with `percents: [95]`, read `values["95.0"]`.
-  With `keyed: false`, look for the numeric key `95`. Values can be `null`.
-- Check for `after_key` before requesting another page of `composite` buckets.
-- A bucket can omit a `derivative`, `serial_diff` or `bucket_script` result.
-  Use optional chaining, for example `bucket.change?.value`.
-- `bucket_selector` and `bucket_sort` modify the parent buckets without
-  adding a result property.
-
-Use `satisfies` to get field suggestions without losing the literal type.
-
-```ts
-import {
-	type AggregationField,
-	type TypedClient,
-	typedEs,
-} from "@vahor/typed-es";
-
-type Indexes = { orders: { total: number; status: "new" | "paid" } };
-declare const client: TypedClient<Indexes>;
-
-const field = "status" satisfies AggregationField<"orders", Indexes>;
-const query = typedEs(client, {
-	index: "orders",
-	aggs: {
-		by_status: { terms: { field } },
-		avg_status: { avg: { field } },
-	},
-});
-
-type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
-type Problem = Result["aggregations"]["avg_status"];
-type Expected = Problem["expected"]; // number
-```
-
-`status` works for `terms`. For `avg`, use the numeric `total` field.
-Hover over `Problem` to see `error` and `hint` without running the search.
-These diagnostics exist only in TypeScript. `typedEs` returns the request
-unchanged.
-
 ## Quick example
 
 ```ts
@@ -248,6 +199,19 @@ const created = result.hits.hits[0]?.fields.created_at;
 const buckets = result.aggregations.name_counts.buckets;
 //    ^? Array<{ key: string; doc_count: number }>
 ```
+
+To get field suggestions, define `field` before the query and use
+`terms: { field }` in `name_counts`.
+
+```ts
+import type { AggregationField } from "@vahor/typed-es";
+
+const field = "name" satisfies AggregationField<"my-index", MyIndexes>;
+```
+
+If you write `field: "nmae"` directly in the query, hover over
+`result.aggregations.name_counts` to see the error and a hint before
+running the search.
 
 See [`examples/search-and-aggregations.ts`](./examples/search-and-aggregations.ts) and the [`tests`](./tests) directory for more inference examples.
 
