@@ -43,15 +43,17 @@ export type ElasticsearchIndex<Indexes extends ElasticsearchIndexes> =
 	| RArray<Extract<keyof Indexes, string>>;
 
 /**
- * Extracts all possible field paths from an index, supporting nested objects via dot notation.
+ * List field paths for an index, using dot notation for nested objects.
  *
  * @template Index - The index name
  * @template Indexes - Your Elasticsearch index definitions
- * @template OnlyLeaf - If true, only returns leaf fields (excludes parent objects)
- * @template AllowVariants - If true, includes field variants (e.g., "field.keyword")
+ * @template OnlyLeaf - Set to `true` to exclude parent objects.
+ * @template AllowVariants - Include variants like `name.keyword` when `true`.
  *
  * @example
  * ```typescript
+ * import type { PossibleFields } from "@vahor/typed-es";
+ *
  * type Indexes = {
  *   "products": {
  *     info: {
@@ -61,8 +63,10 @@ export type ElasticsearchIndex<Indexes extends ElasticsearchIndexes> =
  *   }
  * };
  *
- * // PossibleFields<"products", Indexes> = "info" | "info.name" | "info.price"
- * // PossibleFields<"products", Indexes, true> = "info.name" | "info.price"
+ * type Fields = PossibleFields<"products", Indexes>;
+ * //   ^? "info" | "info.name" | "info.price"
+ * type Leaves = PossibleFields<"products", Indexes, true>;
+ * //   ^? "info.name" | "info.price"
  * ```
  */
 export type PossibleFields<
@@ -134,7 +138,7 @@ export type CanBeUsedInAggregation<
  * type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
  * type Problem = Result["aggregations"]["by_brand"];
  * type Message = Problem["error"];
- * // "Unknown or non-leaf field 'brand' in 'products'."
+ * //   ^? "Unknown or non-leaf field 'brand' in 'products'."
  * ```
  */
 export type InvalidFieldInAggregation<
@@ -469,7 +473,7 @@ export type AppendSubAggs<
 /**
  * The base type for defining your Elasticsearch index mappings.
  *
- * Each key represents an index name, and its value is an object describing the document structure.
+ * Each key names an index. Its value describes the documents in that index.
  *
  * @example
  * ```typescript
@@ -644,7 +648,7 @@ export type ElasticsearchOutputFields<
 		Type extends "fields" ? true : false
 	>,
 	MatchedFields = WildcardSearch<PossibleFieldPaths, RequestedFields>,
-	// Elasticsearch accepts variant names like `field.keyword`; keep them when the base `field` exists as a leaf.
+	// NOTE: Keep variants like `field.keyword` when `field` is a leaf.
 	VariantFields = FieldVariantFields<
 		E,
 		Index,

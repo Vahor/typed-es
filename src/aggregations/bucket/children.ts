@@ -3,7 +3,7 @@ import type { Prettify } from "../../types/helpers";
 import type { BucketBase } from "../helpers";
 
 /**
- * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-aggregations-bucket-children-aggregation.html
+ * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-children-aggregation
  */
 export type Children<
 	BaseQuery extends SearchRequest,

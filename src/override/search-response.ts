@@ -38,18 +38,15 @@ type BuildFieldsResult<
 					: undefined);
 
 /**
- * Internal helper type that overrides the runtime Search Response
- * to provide a strongly-typed `hits` and `aggregations` payloads based on the
- * input query types.
- *
- * Keep the document type for suggestions. The query supplies its own
- * aggregation results, hits and hit sources.
+ * Infer `hits` and `aggregations` from the request while keeping the
+ * combined document type for suggestions.
  *
  * @template Query - The input query type
- * @template T_Source - Output type for _source
- * @template T_Fields - Output type for fields
- * @template T_Aggs - Output type for aggregations
- * @template T_Doc - Combined doc type (source|fields)
+ * @template T_Source - Output type for `_source`
+ * @template T_Fields - Output type for `fields`
+ * @template T_ScriptFields - Names of the requested script fields
+ * @template T_Aggs - Output type for `aggregations`
+ * @template T_Doc - Document type for suggestions
  */
 type OverrideSearchResponse<
 	Query extends SearchRequest,
@@ -98,8 +95,8 @@ type OverrideSearchResponse<
 >;
 
 /**
- *
- * Add strongly-typed `sort`, `_source`, `fields` to your search request.
+ * Infer the search response, including aggregations and each hit's
+ * `sort`, `_source` and `fields`.
  *
  * @template Query - The input query type
  * @template E - Elasticsearch index map
