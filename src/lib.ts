@@ -742,10 +742,14 @@ type SearchSortOptions<Field extends string> = estypes.SortOptionsKeys &
 
 type SearchSortRequest<Field extends string> = Field | SearchSortOptions<Field>;
 
+type SearchAggregations = Partial<
+	ReadonlyRequest<NonNullable<estypes.SearchRequest["aggs"]>>
+>;
+
 type SearchFiltersAndAggregations = {
 	post_filter?: ReadonlyRequest<estypes.SearchRequest["post_filter"]>;
-	aggs?: ReadonlyRequest<estypes.SearchRequest["aggs"]>;
-	aggregations?: ReadonlyRequest<estypes.SearchRequest["aggregations"]>;
+	aggs?: SearchAggregations;
+	aggregations?: SearchAggregations;
 };
 
 export type SearchRequest = SearchFiltersAndAggregations &
