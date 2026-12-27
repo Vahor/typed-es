@@ -28,7 +28,7 @@ describe("Extended Stats Aggregations", () => {
 				avg_as_string?: string;
 				sum: number;
 				sum_as_string?: string;
-				sum_of_squares: number;
+				sum_of_squares: number | null;
 				sum_of_squares_as_string?: string;
 				variance: number | null;
 				variance_as_string?: string;

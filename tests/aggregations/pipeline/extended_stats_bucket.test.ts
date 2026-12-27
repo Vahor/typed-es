@@ -31,7 +31,7 @@ describe("Extended Stats Bucket Pipeline Aggregation", () => {
 				max: number | null;
 				avg: number | null;
 				sum: number;
-				sum_of_squares: number;
+				sum_of_squares: number | null;
 				variance: number | null;
 				variance_population: number | null;
 				variance_sampling: number | null;
