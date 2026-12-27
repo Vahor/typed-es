@@ -3,6 +3,57 @@ import { typedEs } from "../../../src/index";
 import { client, type TestAggregationOutput } from "../../shared";
 
 describe("Filters Aggregations", () => {
+	test("falls back to the known filter keys for large objects", () => {
+		type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+		type Name = `filter-${Digit}${Digit}`;
+		type Buckets = TestAggregationOutput<
+			"orders",
+			{
+				categories: {
+					filters: { keyed: false; filters: Record<Name, { match_all: {} }> };
+				};
+			}
+		>["aggregations"]["categories"]["buckets"];
+		expectTypeOf<Buckets>().toEqualTypeOf<{ key: Name; doc_count: number }[]>();
+	});
+
+	test("orders shared prefixes and keeps sub-aggregations at each position", () => {
+		type Buckets = TestAggregationOutput<
+			"orders",
+			{
+				categories: {
+					filters: {
+						keyed: false;
+						filters: {
+							batch: { match_all: {} };
+							b: { match_all: {} };
+							a: { match_all: {} };
+						};
+					};
+					aggs: { total: { sum: { field: "total" } } };
+				};
+			}
+		>["aggregations"]["categories"]["buckets"];
+		expectTypeOf<Buckets[0]["key"]>().toEqualTypeOf<"a">();
+		expectTypeOf<Buckets[1]["key"]>().toEqualTypeOf<"b">();
+		expectTypeOf<Buckets[2]["key"]>().toEqualTypeOf<"batch">();
+		expectTypeOf<Buckets[2]["total"]["value"]>().toEqualTypeOf<number>();
+	});
+
+	test("keeps dynamic filter names as an array", () => {
+		type Buckets = TestAggregationOutput<
+			"orders",
+			{
+				names: {
+					filters: { keyed: false; filters: Record<string, { match_all: {} }> };
+				};
+			}
+		>["aggregations"]["names"]["buckets"];
+		expectTypeOf<Buckets>().toEqualTypeOf<
+			{ key: string; doc_count: number }[]
+		>();
+	});
+
 	type Bucket = { doc_count: number };
 
 	test("appends the anonymous other bucket unless explicitly disabled", () => {
@@ -103,8 +154,8 @@ describe("Filters Aggregations", () => {
 				messages: {
 					filters: {
 						filters: {
-							errors: { match: { body: "error" } };
 							warnings: { match: { body: "warning" } };
+							errors: { match: { body: "error" } };
 						};
 					};
 				};
@@ -152,15 +203,15 @@ describe("Filters Aggregations", () => {
 		}>();
 	});
 
-	test("Should support `keyed` parameter", () => {
+	test("sorts unkeyed named filters by key and appends the other bucket last", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
 				messages: {
 					filters: {
 						filters: {
-							errors: { match: { body: "error" } };
 							warnings: { match: { body: "warning" } };
+							errors: { match: { body: "error" } };
 						};
 						other_bucket_key: "another_key";
 						keyed: false;
@@ -171,15 +222,16 @@ describe("Filters Aggregations", () => {
 
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			messages: {
-				buckets: Array<{
-					key: "errors" | "warnings" | "another_key";
-					doc_count: number;
-				}>;
+				buckets: [
+					{ key: "errors"; doc_count: number },
+					{ key: "warnings"; doc_count: number },
+					{ key: "another_key"; doc_count: number },
+				];
 			};
 		}>();
 	});
 
-	test("Should support nested aggregations", () => {
+	test("allows a bucket sort to override the filter key order", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -200,14 +252,12 @@ describe("Filters Aggregations", () => {
 				};
 			}
 		>;
-		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
-			the_filter: {
-				buckets: Array<{
-					key: "t-shirt" | "hat";
-					doc_count: number;
-					avg_price: { value: number; value_as_string?: string };
-				}>;
-			};
+		type Buckets = Aggregations["aggregations"]["the_filter"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<0 | 1 | 2>();
+		expectTypeOf<Buckets[number]["key"]>().toEqualTypeOf<"t-shirt" | "hat">();
+		expectTypeOf<Buckets[number]["avg_price"]>().toEqualTypeOf<{
+			value: number;
+			value_as_string?: string;
 		}>();
 	});
 

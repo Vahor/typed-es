@@ -103,8 +103,7 @@ describe("Bucket Sort Pipeline Aggregation", () => {
 		}>();
 	});
 
-	test("verifies bucket_sort matches existing filters test pattern", () => {
-		// This test replicates the pattern from filters.test.ts line 111-141
+	test("limits the result to at most one named filter bucket", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -119,21 +118,15 @@ describe("Bucket Sort Pipeline Aggregation", () => {
 					aggs: {
 						avg_price: { avg: { field: "score" } };
 						sort_by_avg_price: {
-							bucket_sort: { sort: { avg_price: "asc" } };
+							bucket_sort: { sort: { avg_price: "asc" }; size: 1 };
 						};
 					};
 				};
 			}
 		>;
 
-		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
-			the_filter: {
-				buckets: Array<{
-					key: "t-shirt" | "hat";
-					doc_count: number;
-					avg_price: { value: number; value_as_string?: string };
-				}>;
-			};
-		}>();
+		type Buckets = Aggregations["aggregations"]["the_filter"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<0 | 1>();
+		expectTypeOf<Buckets[number]["key"]>().toEqualTypeOf<"t-shirt" | "hat">();
 	});
 });
