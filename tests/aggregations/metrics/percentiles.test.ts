@@ -17,7 +17,7 @@ describe("Percentiles Aggregation", () => {
 		>().toEqualTypeOf<"95.0">();
 	});
 
-	test("simple", () => {
+	test("maps default percentile keys to nullable values", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -43,7 +43,7 @@ describe("Percentiles Aggregation", () => {
 		}>();
 	});
 
-	test("with custom percents", () => {
+	test("formats whole and fractional percents as decimal string keys", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -66,7 +66,7 @@ describe("Percentiles Aggregation", () => {
 		}>();
 	});
 
-	test("with keyed=false", () => {
+	test("returns numeric keys and nullable values when keyed is false", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -164,7 +164,7 @@ describe("Percentiles Aggregation", () => {
 		}>();
 	});
 
-	test("runtime percent arrays accept decimal keys", () => {
+	test("infers numeric string keys for a dynamic list of percents", () => {
 		type Values = TestAggregationOutput<
 			"demo",
 			{ p: { percentiles: { field: "score"; percents: number[] } } }

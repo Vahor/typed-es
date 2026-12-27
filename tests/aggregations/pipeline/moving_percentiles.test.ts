@@ -2,7 +2,7 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Moving Percentiles Pipeline Aggregation", () => {
-	test("docs example: 1 and 99 percentiles", () => {
+	test("preserves the source percentile keys and nullable values", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -40,7 +40,7 @@ describe("Moving Percentiles Pipeline Aggregation", () => {
 		}>();
 	});
 
-	test("inherits keyed=false from source percentiles", () => {
+	test("inherits numeric keys when the source sets keyed to false", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{

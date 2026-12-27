@@ -6,7 +6,7 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("PercentileRanks Aggregation", () => {
-	test("simple", () => {
+	test("maps decimal string keys to nullable ranks", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -28,7 +28,7 @@ describe("PercentileRanks Aggregation", () => {
 		}>();
 	});
 
-	test("with keyed=false", () => {
+	test("returns numeric keys and nullable ranks when keyed is false", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{

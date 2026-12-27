@@ -2,7 +2,7 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Percentiles Bucket Pipeline Aggregation", () => {
-	test("docs example: percentiles monthly sales", () => {
+	test("maps requested monthly sales percentiles to nullable values", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -37,7 +37,7 @@ describe("Percentiles Bucket Pipeline Aggregation", () => {
 		}>();
 	});
 
-	test("with default percents", () => {
+	test("uses the default percentile keys when percents are omitted", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
