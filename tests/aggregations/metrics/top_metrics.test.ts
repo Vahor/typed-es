@@ -146,7 +146,7 @@ describe("top_metrics Aggregations", () => {
 		>;
 		type Top = Aggregations["aggregations"]["top_scores"]["top"];
 		expectTypeOf<Aggregations["aggregations"]["max_score"]>().toEqualTypeOf<{
-			value: number;
+			value: number | null;
 			value_as_string?: string;
 		}>();
 		expectTypeOf<Top[number]>().toEqualTypeOf<{

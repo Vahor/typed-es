@@ -256,7 +256,7 @@ describe("Filters Aggregations", () => {
 		expectTypeOf<Buckets["length"]>().toEqualTypeOf<0 | 1 | 2>();
 		expectTypeOf<Buckets[number]["key"]>().toEqualTypeOf<"t-shirt" | "hat">();
 		expectTypeOf<Buckets[number]["avg_price"]>().toEqualTypeOf<{
-			value: number;
+			value: number | null;
 			value_as_string?: string;
 		}>();
 	});
