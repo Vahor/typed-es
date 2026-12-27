@@ -6,7 +6,7 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("BoxPlot Aggregations", () => {
-	test("default", () => {
+	test("allows non-finite strings for empty input", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -19,13 +19,13 @@ describe("BoxPlot Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			load_time_boxplot: {
-				min: number;
-				max: number;
-				q1: number;
-				q2: number;
-				q3: number;
-				lower: number;
-				upper: number;
+				min: number | "Infinity";
+				max: number | "-Infinity";
+				q1: number | "NaN";
+				q2: number | "NaN";
+				q3: number | "NaN";
+				lower: number | "NaN";
+				upper: number | "-Infinity";
 			};
 		}>();
 	});
