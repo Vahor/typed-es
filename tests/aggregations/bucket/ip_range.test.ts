@@ -3,9 +3,59 @@ import type {
 	InvalidFieldInAggregation,
 	InvalidFieldTypeInAggregation,
 } from "../../../src/index";
+import type { Ipv4 } from "../../../src/types/helpers";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("IpRange Aggregations", () => {
+	test("distinguishes all IPv4 addresses from an open IPv6 range", () => {
+		type Networks = TestAggregationOutput<
+			"demo",
+			{
+				networks: {
+					ip_range: {
+						field: "ip";
+						keyed: true;
+						ranges: [
+							{ mask: "0.0.0.0/0" },
+							{ mask: "::/0" },
+							{ mask: "::/64" },
+						];
+					};
+				};
+			}
+		>["aggregations"]["networks"]["buckets"];
+		expectTypeOf<Networks["0.0.0.0/0"]>().toEqualTypeOf<{
+			from: "0.0.0.0";
+			to: "::1:0:0:0";
+			doc_count: number;
+		}>();
+		expectTypeOf<Networks["::/0"]>().toEqualTypeOf<{ doc_count: number }>();
+		expectTypeOf<Networks["::/64"]>().toEqualTypeOf<{
+			to: string;
+			doc_count: number;
+		}>();
+	});
+
+	test("clears host octets and preserves a single IPv4 address", () => {
+		type Networks = TestAggregationOutput<
+			"demo",
+			{
+				networks: {
+					ip_range: {
+						field: "ip";
+						keyed: true;
+						ranges: [
+							{ mask: "10.1.1.3/24"; key: "subnet" },
+							{ mask: "10.1.1.3/32"; key: "host" },
+						];
+					};
+				};
+			}
+		>["aggregations"]["networks"]["buckets"];
+		expectTypeOf<Networks["subnet"]["from"]>().toEqualTypeOf<"10.1.1.0">();
+		expectTypeOf<Networks["host"]["from"]>().toEqualTypeOf<"10.1.1.3">();
+	});
+
 	test("orders IPv4 addresses numerically and breaks ties by upper address", () => {
 		type Buckets = TestAggregationOutput<
 			"demo",
@@ -138,8 +188,8 @@ describe("IpRange Aggregations", () => {
 		expectTypeOf<Buckets[number]["key"]>().toEqualTypeOf<
 			"10.0.0.0/25" | "10.0.0.127/25"
 		>();
-		expectTypeOf<Buckets[number]["from"]>().toEqualTypeOf<string>();
-		expectTypeOf<Buckets[number]["to"]>().toEqualTypeOf<string>();
+		expectTypeOf<Buckets[number]["from"]>().toEqualTypeOf<Ipv4>();
+		expectTypeOf<Buckets[number]["to"]>().toEqualTypeOf<Ipv4 | "::1:0:0:0">();
 	});
 
 	test("with keyed", () => {
