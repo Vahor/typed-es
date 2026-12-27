@@ -1,4 +1,4 @@
-import type { PercentileValues } from "../percentile-values";
+import type { PercentileValues } from "../../types/percentile-values";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-pipeline-percentiles-bucket-aggregation

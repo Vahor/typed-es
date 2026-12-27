@@ -1,6 +1,6 @@
 import type { ElasticsearchIndexes } from "../..";
+import type { PercentileValues } from "../../types/percentile-values";
 import type { AggregationFieldTypeResult } from "../helpers";
-import type { PercentileValues } from "../percentile-values";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-percentile-rank-aggregation

@@ -1,4 +1,4 @@
-import type { ToDecimal } from "../types/helpers";
+import type { ToDecimal } from "./helpers";
 
 type DefaultPercents = [1, 5, 25, 50, 75, 95, 99];
 
