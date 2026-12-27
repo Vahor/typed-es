@@ -34,11 +34,11 @@ describe("WeightedAvg Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			weighted_score: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			};
 			weighted_score_array: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			};
 		}>();
@@ -62,7 +62,7 @@ describe("WeightedAvg Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			weighted_score: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			};
 		}>();

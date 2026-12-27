@@ -5,7 +5,7 @@ export type MinBucket<Agg> = Agg extends {
 	min_bucket: { buckets_path: string };
 }
 	? {
-			value: number;
+			value: number | null;
 			value_as_string?: string;
 			keys: string[];
 		}
