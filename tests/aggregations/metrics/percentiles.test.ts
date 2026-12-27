@@ -6,6 +6,17 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Percentiles Aggregation", () => {
+	test("accept nullable fields", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{ scores: { percentiles: { field: "nullable"; percents: [95] } } }
+		>["aggregations"];
+
+		expectTypeOf<
+			keyof Aggregations["scores"]["values"]
+		>().toEqualTypeOf<"95.0">();
+	});
+
 	test("simple", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
