@@ -11,13 +11,13 @@ export type MatrixStats<
 	Agg,
 > = Agg extends {
 	matrix_stats: {
-		fields: infer Field extends Array<string>;
+		fields: infer Field extends readonly string[];
 	};
 }
 	? {
 			doc_count: number;
 			fields: {
-				[index in keyof Field]: AggregationFieldTypeResult<
+				-readonly [index in keyof Field]: AggregationFieldTypeResult<
 					E,
 					Index,
 					Agg,

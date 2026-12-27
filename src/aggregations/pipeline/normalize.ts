@@ -1,4 +1,4 @@
-import type { BucketsPath } from "./types";
+import type { BucketsPath } from "../../types/helpers";
 
 export type NormalizeMethod =
 	| "rescale_0_1"

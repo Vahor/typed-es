@@ -33,7 +33,7 @@ export type Filters<
 		filters: infer Filters;
 	};
 }
-	? Filters extends Array<unknown>
+	? Filters extends readonly unknown[]
 		? // Anonymous filters (array format)
 			{
 				buckets: PrettyArray<

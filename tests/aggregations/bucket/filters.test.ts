@@ -1,7 +1,38 @@
 import { describe, expectTypeOf, test } from "bun:test";
-import type { TestAggregationOutput } from "../../shared";
+import { typedEs } from "../../../src/index";
+import { client, type TestAggregationOutput } from "../../shared";
 
 describe("Filters Aggregations", () => {
+	test("reuse readonly filters in query, post_filter and filters", () => {
+		const filters = [
+			{ terms: { status: ["pending", "completed"] } },
+			{ range: { total: { gte: 100 } } },
+		] as const;
+
+		const query = typedEs(client, {
+			index: "orders",
+			query: { bool: { filter: filters } },
+			post_filter: { bool: { should: filters } },
+			aggs: {
+				states: {
+					filters: { filters },
+					aggs: {
+						limit: { bucket_sort: { size: 2 } },
+						cost: { sum: { field: "total" } },
+					},
+				},
+			},
+		});
+
+		type Aggregations = Awaited<
+			ReturnType<typeof client.search<typeof query>>
+		>["aggregations"];
+		expectTypeOf<Aggregations["states"]["buckets"][number]>().toEqualTypeOf<{
+			doc_count: number;
+			cost: { value: number; value_as_string?: string };
+		}>();
+	});
+
 	test("with anonymous filters", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
