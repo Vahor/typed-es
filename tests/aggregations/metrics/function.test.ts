@@ -13,13 +13,30 @@ import {
 } from "../../shared";
 
 describe("Leaf Function Aggregations", () => {
-	test("infer an average from a script without a field", () => {
+	test("script-only extrema can be null while sums remain numeric", () => {
+		type Script = { script: { source: "return 1" } };
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				lowest: { min: Script };
+				highest: { max: Script };
+				total: { sum: Script };
+			}
+		>["aggregations"];
+		expectTypeOf<Result["lowest"]["value"]>().toEqualTypeOf<number | null>();
+		expectTypeOf<Result["highest"]["value"]>().toEqualTypeOf<number | null>();
+		expectTypeOf<Result["total"]["value"]>().toEqualTypeOf<number>();
+	});
+
+	test("script-only averages can be null on empty input", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{ computed: { avg: { script: { source: "return 1" } } } }
 		>["aggregations"];
 
-		expectTypeOf<Aggregations["computed"]["value"]>().toEqualTypeOf<number>();
+		expectTypeOf<Aggregations["computed"]["value"]>().toEqualTypeOf<
+			number | null
+		>();
 	});
 
 	test("metric nullability follows explicit null in the field definition", () => {
