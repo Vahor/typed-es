@@ -6,7 +6,7 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Range Aggregations", () => {
-	test("format ranges with open endpoints", () => {
+	describe("formatted ranges with open endpoints", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -21,13 +21,19 @@ describe("Range Aggregations", () => {
 		>["aggregations"];
 
 		type Buckets = Aggregations["prices"]["buckets"];
-		expectTypeOf<Buckets[0]>().toEqualTypeOf<{
-			key: string;
-			doc_count: number;
-			to: 100;
-			to_as_string: string;
-		}>();
-		expectTypeOf<Buckets[1]["key"]>().toEqualTypeOf<"large">();
+
+		test("omits the null lower bound and formats the upper bound", () => {
+			expectTypeOf<Buckets[0]>().toEqualTypeOf<{
+				key: string;
+				doc_count: number;
+				to: 100;
+				to_as_string: string;
+			}>();
+		});
+
+		test("preserves an explicit bucket key when the upper bound is open", () => {
+			expectTypeOf<Buckets[1]["key"]>().toEqualTypeOf<"large">();
+		});
 	});
 
 	test("with from-to", () => {
