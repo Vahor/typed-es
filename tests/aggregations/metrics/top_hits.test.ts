@@ -2,6 +2,25 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Top Hits Aggregations", () => {
+	test("allows a missing fields object and keeps the requested multi-field name", () => {
+		type Docs = TestAggregationOutput<
+			"orders",
+			{ docs: { top_hits: { fields: ["status.raw", "total"] } } }
+		>["aggregations"]["docs"];
+		expectTypeOf<Docs["hits"]["hits"][number]["fields"]>().toEqualTypeOf<
+			{ "status.raw"?: unknown[]; total?: number[] } | undefined
+		>();
+	});
+	test("score-only sorting can omit sort values", () => {
+		type Docs = TestAggregationOutput<
+			"orders",
+			{ docs: { top_hits: { sort: ["_score"] } } }
+		>["aggregations"]["docs"];
+		expectTypeOf<Docs["hits"]["hits"][number]["sort"]>().toEqualTypeOf<
+			unknown[] | undefined
+		>();
+	});
+
 	test("keeps the selected street and sort values per product", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
@@ -74,7 +93,9 @@ describe("Top Hits Aggregations", () => {
 		});
 
 		test("keeps the requested total field as an array of numbers", () => {
-			expectTypeOf<Hit["fields"]>().toEqualTypeOf<{ total: number[] }>();
+			expectTypeOf<Hit["fields"]>().toEqualTypeOf<
+				{ total?: number[] } | undefined
+			>();
 		});
 	});
 });
