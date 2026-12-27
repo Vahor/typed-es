@@ -1,40 +1,7 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type { PrettyArray } from "../../types/helpers";
 import type { KeyedBucketBase } from "../helpers";
-
-// NOTE: Allow either order for characters outside printable ASCII.
-type PrintableAscii =
-	" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
-type Before<
-	A extends string,
-	B extends string,
-> = A extends `${infer First}${infer Rest}`
-	? B extends `${infer Other}${infer Tail}`
-		? First extends Other
-			? Before<Rest, Tail>
-			: PrintableAscii extends `${string}${Other}${string}${First}${string}`
-				? false
-				: true
-		: false
-	: true;
-
-type Pairs<
-	A extends string,
-	B extends string,
-	Sep extends string,
-> = A extends unknown
-	? B extends unknown
-		? A extends B
-			? never
-			: Before<A, B> extends true
-				? `${A}${Sep}${B}`
-				: never
-		: never
-	: never;
-type MatrixKey<K extends string, Sep extends string> = K | Pairs<K, K, Sep>;
-
-type DefaultSeparator = "&";
-type GetSeparator<S> = S extends string ? S : DefaultSeparator;
+import type { AdjacencyMatrixKey } from "./adjacency-matrix-key";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-adjacency-matrix-aggregation
@@ -54,7 +21,7 @@ export type AdjacencyMatrix<
 		? {
 				buckets: PrettyArray<
 					KeyedBucketBase<
-						MatrixKey<Extract<Keys, string>, GetSeparator<Separator>>
+						AdjacencyMatrixKey<Extract<Keys, string>, Separator>
 					> &
 						AppendSubAggs<BaseQuery, E, Index, Agg>
 				>;
