@@ -2,6 +2,20 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Random Sampler Aggregations", () => {
+	test("keeps dynamic probabilities and generated seeds numeric", () => {
+		type Sample = TestAggregationOutput<
+			"orders",
+			{
+				sample: { random_sampler: { probability: number } };
+			}
+		>["aggregations"]["sample"];
+		expectTypeOf<Sample>().toEqualTypeOf<{
+			doc_count: number;
+			seed: number;
+			probability: number;
+		}>();
+	});
+
 	test("random_sampler without sub-aggregations", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
@@ -18,7 +32,7 @@ describe("Random Sampler Aggregations", () => {
 			my_sample: {
 				doc_count: number;
 				seed: number;
-				probability: number;
+				probability: 0.1;
 			};
 		}>();
 	});
@@ -38,7 +52,7 @@ describe("Random Sampler Aggregations", () => {
 		expectTypeOf<Agg1["aggregations"]["sample1"]>().toEqualTypeOf<{
 			doc_count: number;
 			seed: number;
-			probability: number;
+			probability: 0.1;
 		}>();
 
 		// Valid: 0.49 (just under 0.5)
@@ -55,7 +69,7 @@ describe("Random Sampler Aggregations", () => {
 		expectTypeOf<Agg2["aggregations"]["sample2"]>().toEqualTypeOf<{
 			doc_count: number;
 			seed: number;
-			probability: number;
+			probability: 0.49;
 		}>();
 
 		// Valid: 1 (exactly 1)
@@ -72,7 +86,7 @@ describe("Random Sampler Aggregations", () => {
 		expectTypeOf<Agg3["aggregations"]["sample3"]>().toEqualTypeOf<{
 			doc_count: number;
 			seed: number;
-			probability: number;
+			probability: 1;
 		}>();
 
 		// Valid: 0.001 (small positive value)
@@ -89,7 +103,7 @@ describe("Random Sampler Aggregations", () => {
 		expectTypeOf<Agg4["aggregations"]["sample4"]>().toEqualTypeOf<{
 			doc_count: number;
 			seed: number;
-			probability: number;
+			probability: 0.001;
 		}>();
 	});
 
@@ -170,7 +184,7 @@ describe("Random Sampler Aggregations", () => {
 		}>();
 	});
 
-	test("random_sampler with seed parameter", () => {
+	test("preserves the requested seed and probability", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -186,13 +200,13 @@ describe("Random Sampler Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			my_sample: {
 				doc_count: number;
-				seed: number;
-				probability: number;
+				seed: 42;
+				probability: 0.05;
 			};
 		}>();
 	});
 
-	test("random_sampler with terms sub-aggregation", () => {
+	test("preserves the probability alongside significant text buckets", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -215,7 +229,7 @@ describe("Random Sampler Aggregations", () => {
 			my_sample: {
 				doc_count: number;
 				seed: number;
-				probability: number;
+				probability: 0.1;
 				significant_products: {
 					doc_count: number;
 					buckets: Array<{
@@ -253,8 +267,8 @@ describe("Random Sampler Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			sampled_data: {
 				doc_count: number;
-				seed: number;
-				probability: number;
+				seed: 12345;
+				probability: 0.01;
 				status_terms: {
 					doc_count_error_upper_bound: number;
 					sum_other_doc_count: number;
@@ -275,7 +289,7 @@ describe("Random Sampler Aggregations", () => {
 		expectTypeOf<Sample>().toEqualTypeOf<{
 			doc_count: number;
 			seed: number;
-			probability: number;
+			probability: 1e-8;
 		}>();
 	});
 });
