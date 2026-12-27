@@ -733,43 +733,6 @@ type ReadonlyRequestFields =
 	| "fields"
 	| "docvalue_fields";
 
-/**
- * A type-safe Elasticsearch search request that provides autocomplete and validation
- * for index names, _source fields, fields, and docvalue_fields.
- *
- * @template Indexes - Your Elasticsearch index definitions
- *
- * @remarks
- * This type extends the standard Elasticsearch SearchRequest but adds:
- * - Type-checked index names (must be a key in your Indexes type)
- * - Autocomplete for _source, fields, and docvalue_fields based on your index schema
- * - Support for wildcard patterns in field names
- * - Proper type inference for the search response
- *
- * @example
- * ```typescript
- * type MyIndexes = {
- *   "products": {
- *     id: number;
- *     name: string;
- *     price: number;
- *   }
- * };
- *
- * // Valid query
- * const query: TypedSearchRequest<MyIndexes> = {
- *   index: "products",
- *   _source: ["id", "name"],  // Autocomplete works here
- *   query: { match_all: {} }
- * };
- *
- * // Invalid query - TypeScript error
- * const invalid: TypedSearchRequest<MyIndexes> = {
- *   index: "invalid-index",  // Error: not in MyIndexes
- *   _source: ["invalid_field"]  // Error: field doesn't exist
- * };
- * ```
- */
 type TypedSearchRequestForIndex<
 	Indexes extends ElasticsearchIndexes,
 	Index extends string,
@@ -789,6 +752,36 @@ type TypedSearchRequestForIndex<
 		| RArray<SearchSortRequest<PossibleFields<Index, Indexes, true, false>>>;
 };
 
+/**
+ * A search request with index checking and field suggestions for `_source`,
+ * `fields` and `docvalue_fields`. Wildcard patterns are supported.
+ * Use {@link typedEs} to check literal `_source` paths and preserve the
+ * query shape for response inference.
+ *
+ * @template Indexes - Your Elasticsearch index definitions.
+ *
+ * @example Check the index and keep the selected fields
+ * ```typescript
+ * import {
+ *   type TypedClient, type TypedSearchRequest, typedEs,
+ * } from "@vahor/typed-es";
+ *
+ * type Indexes = { products: { id: number; name: string; price: number } };
+ * const query = {
+ *   index: "products",
+ *   _source: ["id", "name"],
+ * } as const satisfies TypedSearchRequest<Indexes>;
+ *
+ * declare const client: TypedClient<Indexes>;
+ * const request = typedEs(client, { ...query, query: { match_all: {} } });
+ *
+ * // An unknown index fails the request type check.
+ * // const invalid: TypedSearchRequest<Indexes> = { index: "orders" };
+ *
+ * // `typedEs` flags `brand` in the source list.
+ * // typedEs(client, { index: "products", _source: ["brand"] });
+ * ```
+ */
 export type TypedSearchRequest<Indexes extends ElasticsearchIndexes> =
 	SearchFiltersAndAggregations & {
 		query?:
