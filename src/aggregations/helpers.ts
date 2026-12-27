@@ -6,7 +6,7 @@ import type {
 	InvalidPropertyTypeInAggregation,
 	TypeOfField,
 } from "../lib";
-import type { IsSomeSortOf } from "../types/helpers";
+import type { ArrayItem, IsSomeSortOf } from "../types/helpers";
 
 export type BucketBase = {
 	doc_count: number;
@@ -66,7 +66,10 @@ type AggregationFieldTypeCheckResult<
 	Expected,
 	Result,
 > =
-	IsSomeSortOf<TypeOfField<Field, E, Index>, Expected> extends true
+	IsSomeSortOf<
+		NonNullable<ArrayItem<TypeOfField<Field, E, Index>>>,
+		Expected
+	> extends true
 		? Result
 		: InvalidFieldTypeInAggregation<
 				Field,

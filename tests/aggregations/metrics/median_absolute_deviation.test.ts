@@ -28,7 +28,7 @@ describe("Median Absolute Deviation Aggregation", () => {
 				value: number;
 			};
 			review_variability: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			};
 		}>();

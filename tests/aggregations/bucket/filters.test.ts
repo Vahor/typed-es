@@ -139,4 +139,44 @@ describe("Filters Aggregations", () => {
 			};
 		}>();
 	});
+
+	test("other_bucket adds the default key with the same sub-aggregations", () => {
+		type A = TestAggregationOutput<
+			"orders",
+			{
+				by_status: {
+					filters: {
+						filters: { done: { term: { status: "completed" } } };
+						other_bucket: true;
+					};
+					aggregations: { total: { sum: { field: "total" } } };
+				};
+			}
+		>["aggregations"]["by_status"]["buckets"];
+		expectTypeOf<keyof A>().toEqualTypeOf<"done" | "_other_">();
+		expectTypeOf<A["_other_"]["total"]["value"]>().toEqualTypeOf<number>();
+	});
+	test("dynamic other_bucket and non-keyed named filters", () => {
+		type A = TestAggregationOutput<
+			"demo",
+			{
+				by_name: {
+					filters: { filters: { a: { match_all: {} } }; other_bucket: boolean };
+				};
+				list: {
+					filters: {
+						filters: { a: { match_all: {} } };
+						other_bucket: true;
+						keyed: false;
+					};
+				};
+			}
+		>["aggregations"];
+		expectTypeOf<A["by_name"]["buckets"]["_other_"]>().toEqualTypeOf<
+			{ doc_count: number } | undefined
+		>();
+		expectTypeOf<A["list"]["buckets"][number]["key"]>().toEqualTypeOf<
+			"a" | "_other_"
+		>();
+	});
 });

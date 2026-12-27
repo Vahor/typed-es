@@ -12,14 +12,15 @@ export type AutoDateHistogram<
 	Agg,
 > = Agg extends {
 	auto_date_histogram: {
-		field: infer Field extends string;
+		field?: infer Field extends string;
+		script?: unknown;
 	};
 }
 	? AggregationFieldTypeResult<
 			E,
 			Index,
 			Agg,
-			string,
+			string | Date,
 			{
 				buckets: PrettyArray<
 					KeyedBucketBase<number> & {

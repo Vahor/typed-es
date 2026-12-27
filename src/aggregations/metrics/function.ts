@@ -4,13 +4,17 @@ import type {
 	AggregationFieldTypeResult,
 } from "../helpers";
 
-type ExtractAggField<Agg> = {
-	[Fn in Extract<keyof Agg, AggFunction>]: Agg[Fn] extends {
-		field: infer F;
-	}
-		? { fn: Fn; field: F }
-		: never;
-}[Extract<keyof Agg, AggFunction>];
+type ExtractAggField<Agg> = Agg extends unknown
+	? {
+			[Fn in Extract<keyof Agg, AggFunction>]: Agg[Fn] extends {
+				field: infer F;
+			}
+				? { fn: Fn; field: F }
+				: Agg[Fn] extends { script: unknown }
+					? { fn: Fn; field: string }
+					: never;
+		}[Extract<keyof Agg, AggFunction>]
+	: never;
 
 type AggFunctionsCount = "value_count" | "cardinality";
 type AggFunctionsNumericField = "sum" | "avg";
@@ -21,9 +25,11 @@ export type AggFunction =
 	| AggFunctionsNumericField
 	| AggFunctionsNumericOrDateField;
 
-type NumericFunctionResult<Fn extends AggFunctionsNumericField, FieldType> = {
+type MetricValue<Fn extends AggFunction, Value> = {
 	value_as_string?: string;
-	value: number | (Fn extends "avg" ? Extract<FieldType, null> : never);
+	value:
+		| number
+		| (Fn extends "avg" | "min" | "max" ? Extract<Value, null> : never);
 };
 
 type FunctionOutput<
@@ -32,29 +38,10 @@ type FunctionOutput<
 	Agg,
 	Fn extends AggFunction,
 	Field extends string,
+	Result = MetricValue<Fn, TypeOfField<Field, E, Index>>,
 > = Fn extends AggFunctionsNumericField
-	? AggregationFieldTypeResult<
-			E,
-			Index,
-			Agg,
-			number | Extract<TypeOfField<Field, E, Index>, null | undefined>,
-			NumericFunctionResult<Fn, TypeOfField<Field, E, Index>>,
-			Field
-		>
-	: AggregationFieldResult<
-			E,
-			Index,
-			Agg,
-			{
-				value_as_string?: string;
-				value: Fn extends AggFunctionsCount
-					? number
-					: NonNullable<TypeOfField<Field, E, Index>> extends number
-						? number | Extract<TypeOfField<Field, E, Index>, null>
-						: number | string | Extract<TypeOfField<Field, E, Index>, null>;
-			},
-			Field
-		>;
+	? AggregationFieldTypeResult<E, Index, Agg, number, Result, Field>
+	: AggregationFieldResult<E, Index, Agg, Result, Field>;
 
 export type Function<
 	E extends ElasticsearchIndexes,

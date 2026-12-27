@@ -4,7 +4,7 @@ import type {
 	SearchRequest,
 	TypeOfField,
 } from "../..";
-import type { PrettyArray } from "../../types/helpers";
+import type { ArrayItem, PrettyArray } from "../../types/helpers";
 import type { KeyedBucketBase } from "../helpers";
 
 /**
@@ -17,13 +17,13 @@ export type FrequentItemSets<
 	Agg,
 > = Agg extends {
 	frequent_item_sets: {
-		fields: infer Fields extends Array<{ field: string }>;
+		fields: infer Fields extends readonly { field: string }[];
 	};
 }
 	? {
 			buckets: PrettyArray<
 				KeyedBucketBase<{
-					[K in Fields[number]["field"]]: TypeOfField<K, E, Index>[];
+					[K in Fields[number]["field"]]: ArrayItem<TypeOfField<K, E, Index>>[];
 				}> & {
 					support: number;
 				} & AppendSubAggs<BaseQuery, E, Index, Agg>
