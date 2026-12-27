@@ -15,10 +15,17 @@ type TopHitFields<
 	Extract<"fields" | "docvalue_fields", keyof T> extends never
 		? {}
 		: {
-				fields: Index extends string
-					? ElasticsearchOutputFields<T, E, Index, "fields">
+				fields?: Index extends string
+					? Partial<ElasticsearchOutputFields<T, E, Index, "fields">>
 					: never;
 			};
+
+type ScoreSort = "_score" | { _score: unknown };
+type TopHitSort<T> = T extends { sort: infer Sort }
+	? Sort extends ScoreSort | readonly [] | readonly [ScoreSort]
+		? unknown[] | undefined
+		: unknown[]
+	: undefined;
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-top-hits-aggregation
@@ -42,7 +49,7 @@ export type TopHits<
 						_source: T extends { _source: false }
 							? undefined
 							: ElasticsearchOutputFields<T, E, Index, "_source">;
-						sort: T extends { sort: unknown } ? Array<unknown> : undefined;
+						sort: TopHitSort<T>;
 						_score: number | null;
 					} & TopHitFields<T, E, Index>
 				>;

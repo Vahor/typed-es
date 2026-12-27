@@ -567,9 +567,7 @@ type FieldsOutputEntry<
 	Field extends string,
 	VariantFields,
 > = Field extends VariantFields
-	? RemoveLastDot<Field> extends infer BaseField extends string
-		? FieldsOutputForIndex<E, Index, BaseField, unknown[]>
-		: never
+	? FieldsOutputForIndex<E, Index, Field, unknown[]>
 	: FieldsOutputForIndex<
 			E,
 			Index,
