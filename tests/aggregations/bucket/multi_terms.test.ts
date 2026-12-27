@@ -4,6 +4,64 @@ import type { TypedSearchResponse } from "../../../src/override/search-response"
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Multi Terms Aggregations", () => {
+	test("retains a status enum after a numeric field", () => {
+		type Bucket = TestAggregationOutput<
+			"orders",
+			{
+				pairs: {
+					multi_terms: { terms: [{ field: "user_id" }, { field: "status" }] };
+				};
+			}
+		>["aggregations"]["pairs"]["buckets"][number];
+		expectTypeOf<
+			Bucket["key_as_string"]
+		>().toEqualTypeOf<`${number}|${"pending" | "completed" | "cancelled"}`>();
+	});
+
+	test("keeps all four enum keys without expanding every combination in the label", () => {
+		type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+		type Code = `x${Digit}${Digit}`;
+		type Term = { field: "code" };
+		type Bucket = TypedSearchResponse<
+			{
+				index: "log";
+				aggs: { a: { multi_terms: { terms: [Term, Term, Term, Term] } } };
+			},
+			{ log: { code: Code } }
+		>["aggregations"]["a"]["buckets"][number];
+		expectTypeOf<Bucket["key"]>().toEqualTypeOf<[Code, Code, Code, Code]>();
+		expectTypeOf<
+			Bucket["key_as_string"]
+		>().toEqualTypeOf<`${Code}|${string}|${string}|${string}`>();
+	});
+
+	test("returns formatted numeric parts as strings and preserves raw numeric parts", () => {
+		type Bucket = TestAggregationOutput<
+			"orders",
+			{
+				pairs: {
+					multi_terms: {
+						terms: [{ field: "total"; format: "000.00" }, { field: "user_id" }];
+					};
+				};
+			}
+		>["aggregations"]["pairs"]["buckets"][number];
+		expectTypeOf<Bucket["key"]>().toEqualTypeOf<[string, number]>();
+		expectTypeOf<
+			Bucket["key_as_string"]
+		>().toEqualTypeOf<`${string}|${number}`>();
+	});
+
+	test("keeps dynamic term lists open", () => {
+		type Bucket = TestAggregationOutput<
+			"orders",
+			{
+				pairs: { multi_terms: { terms: { field: "total" }[] } };
+			}
+		>["aggregations"]["pairs"]["buckets"][number];
+		expectTypeOf<Bucket["key_as_string"]>().toEqualTypeOf<string>();
+	});
+
 	test("preserves booleans and formatted dates in the key tuple", () => {
 		type Result = TypedSearchResponse<
 			{
@@ -19,6 +77,9 @@ describe("Multi Terms Aggregations", () => {
 		expectTypeOf<Result["buckets"][number]["key"]>().toEqualTypeOf<
 			[boolean, string]
 		>();
+		expectTypeOf<
+			Result["buckets"][number]["key_as_string"]
+		>().toEqualTypeOf<`${boolean}|${string}`>();
 	});
 
 	test("infers the status and user ID tuple in request order", () => {
@@ -39,7 +100,7 @@ describe("Multi Terms Aggregations", () => {
 				sum_other_doc_count: number;
 				buckets: Array<{
 					key: ["pending" | "completed" | "cancelled", number];
-					key_as_string: `${string}|${string}`;
+					key_as_string: `${"pending" | "completed" | "cancelled"}|${number}`;
 					doc_count: number;
 				}>;
 			};
@@ -92,7 +153,7 @@ describe("Multi Terms Aggregations", () => {
 				sum_other_doc_count: number;
 				buckets: Array<{
 					key: ["pending" | "completed" | "cancelled", number];
-					key_as_string: `${string}|${string}`;
+					key_as_string: `${"pending" | "completed" | "cancelled"}|${number}`;
 					doc_count: number;
 					total_quantity: {
 						value: number;
