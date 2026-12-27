@@ -41,6 +41,25 @@ Thank you for your interest in contributing to Typed ES! This guide will help yo
 - `bun run format:check` - Check formatting, import order and Biome lint rules without writing files
 - `bun check` - Run TypeScript type checking
 
+### Measuring type instantiations
+
+Compare `Instantiations` on both revisions with the same TypeScript version,
+lockfile and example. The example uses the local source and needs no running
+Elasticsearch server for type checking.
+
+```bash
+bun run tsc -p examples --singleThreaded --extendedDiagnostics
+```
+
+Run the root project to measure the library and its tests together.
+New assertions can increase this count even if the example improves.
+
+```bash
+bun run tsc --singleThreaded --extendedDiagnostics
+```
+
+Omit `--singleThreaded` with TypeScript 6.
+
 ## Types of Contributions
 
 ### 1. Adding Missing Elasticsearch Aggregations

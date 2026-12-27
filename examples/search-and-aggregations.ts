@@ -6,6 +6,7 @@ type Indexes = {
 		id: string;
 		name: string;
 		category: string;
+		tags: string[];
 		price: number;
 		created_at: string;
 	};
@@ -24,22 +25,36 @@ const query = typedEs(client, {
 		categories: {
 			terms: { field: "category" },
 		},
-		price_stats: {
-			stats: { field: "price" },
+		tag_overlap: {
+			adjacency_matrix: {
+				filters: {
+					sale: { term: { tags: "sale" } },
+					featured: { term: { tags: "featured" } },
+					new: { term: { tags: "new" } },
+					eco: { term: { tags: "eco" } },
+					local: { term: { tags: "local" } },
+				},
+			},
+			aggs: {
+				price_stats: { stats: { field: "price" } },
+			},
 		},
 	},
 });
 
 const result = await client.search(query);
 
-result.hits.total;
-//     ^? number
+const total = result.hits.total;
+//    ^? number
 
-result.hits.hits[0]?._source;
-//                  ^? { id: string; name: string; created_at: string }
+const source = result.hits.hits[0]?._source;
+//    ^? { id: string; name: string; created_at: string } | undefined
+
+console.log(total, source);
 
 result.aggregations.categories.buckets;
 //                  ^? Array<{ key: string | number; doc_count: number }>
 
-result.aggregations.price_stats.avg;
-//                  ^? number | null
+for (const bucket of result.aggregations.tag_overlap.buckets) {
+	console.log(bucket.key, bucket.doc_count, bucket.price_stats.avg);
+}

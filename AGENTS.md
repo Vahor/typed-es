@@ -91,7 +91,12 @@ You can also check previous pull requests for implementations (check CHANGELOG.m
 
 ### Verify Examples and References
 
-Always check `README.md`, example scripts, and other documentation that may provide context. Update examples if your output affects them.
+Keep public JSDoc, parameter descriptions and `@example` blocks when cleaning
+up comments. They appear in editor hovers.
+
+Check `README.md`, example scripts and JSDoc when changing behavior. Correct
+outdated examples in place and type-check the snippets. Show where TypeScript
+reports a problem, whether on the request or in the inferred result.
 
 ### Never Assume File Contents or URL content
 
