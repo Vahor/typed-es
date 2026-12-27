@@ -3,7 +3,7 @@ import type { MetricAggregations } from "../../../src";
 import type { CustomIndexes, TestAggregationOutput } from "../../shared";
 
 describe("top_metrics Aggregations", () => {
-	test("allow a dynamic metric field", () => {
+	test("infers unknown metric values for a dynamic field name", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
