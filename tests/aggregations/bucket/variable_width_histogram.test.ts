@@ -7,7 +7,18 @@ import type { AtMostN } from "../../../src/types/helpers";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("VariableWidthHistogram Aggregations", () => {
-	test("default", () => {
+	test("default to at most ten buckets", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{ distribution: { variable_width_histogram: { field: "price" } } }
+		>["aggregations"];
+
+		expectTypeOf<
+			Aggregations["distribution"]["buckets"]["length"]
+		>().toEqualTypeOf<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10>();
+	});
+
+	test("respect an explicit bucket limit", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -126,5 +137,23 @@ describe("VariableWidthHistogram Aggregations", () => {
 				Aggregations["input"]["invalid_stats"]
 			>;
 		}>();
+	});
+
+	test("large or runtime bucket counts remain usable", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				many: { variable_width_histogram: { field: "price"; buckets: 1000 } };
+				dynamic: {
+					variable_width_histogram: { field: "price"; buckets: number };
+				};
+			}
+		>["aggregations"];
+		expectTypeOf<
+			Aggregations["many"]["buckets"][number]["key"]
+		>().toEqualTypeOf<number>();
+		expectTypeOf<
+			Aggregations["dynamic"]["buckets"][number]["min"]
+		>().toEqualTypeOf<number>();
 	});
 });

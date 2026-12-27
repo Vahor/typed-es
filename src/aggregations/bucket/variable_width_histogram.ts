@@ -12,8 +12,9 @@ export type VariableWidthHistogram<
 	Agg,
 > = Agg extends {
 	variable_width_histogram: {
-		field: infer Field extends string;
-		buckets: infer Buckets extends number;
+		field?: infer Field extends string;
+		script?: unknown;
+		buckets?: infer Buckets;
 	};
 }
 	? AggregationFieldTypeResult<
@@ -29,7 +30,7 @@ export type VariableWidthHistogram<
 							max: number;
 						} & AppendSubAggs<BaseQuery, E, Index, Agg>
 					>,
-					Buckets
+					Buckets extends number ? Buckets : 10
 				>;
 			},
 			Field
