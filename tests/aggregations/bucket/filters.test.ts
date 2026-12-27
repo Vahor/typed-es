@@ -3,6 +3,48 @@ import { typedEs } from "../../../src/index";
 import { client, type TestAggregationOutput } from "../../shared";
 
 describe("Filters Aggregations", () => {
+	type Bucket = { doc_count: number };
+
+	test("appends the anonymous other bucket unless explicitly disabled", () => {
+		type Filters = readonly [{ match_all: {} }];
+		type A = TestAggregationOutput<
+			"orders",
+			{
+				implicit: {
+					filters: { filters: Filters; other_bucket_key: "remaining" };
+				};
+				disabled: {
+					filters: {
+						filters: Filters;
+						other_bucket_key: "remaining";
+						other_bucket: false;
+					};
+				};
+				dynamic: { filters: { filters: Filters; other_bucket: boolean } };
+			}
+		>["aggregations"];
+		expectTypeOf<A["implicit"]["buckets"]>().toEqualTypeOf<[Bucket, Bucket]>();
+		expectTypeOf<A["disabled"]["buckets"]["length"]>().toEqualTypeOf<1>();
+		expectTypeOf<A["dynamic"]["buckets"]["length"]>().toEqualTypeOf<1 | 2>();
+	});
+
+	test("keeps dynamic filter arrays open and respects a bucket sort limit", () => {
+		type A = TestAggregationOutput<
+			"orders",
+			{
+				dynamic: { filters: { filters: { match_all: {} }[] } };
+				limited: {
+					filters: { filters: [{ match_all: {} }, { match_all: {} }] };
+					aggs: { limit: { bucket_sort: { size: 1 } } };
+				};
+			}
+		>["aggregations"];
+		expectTypeOf<A["dynamic"]["buckets"]>().toEqualTypeOf<
+			{ doc_count: number }[]
+		>();
+		expectTypeOf<A["limited"]["buckets"]["length"]>().toEqualTypeOf<0 | 1>();
+	});
+
 	test("accepts the same readonly filters in query, post_filter and aggs", () => {
 		const filters = [
 			{ terms: { status: ["pending", "completed"] } },
@@ -33,7 +75,7 @@ describe("Filters Aggregations", () => {
 		}>();
 	});
 
-	test("with anonymous filters", () => {
+	test("returns one bucket per anonymous filter", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -49,9 +91,7 @@ describe("Filters Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			messages: {
-				buckets: Array<{
-					doc_count: number;
-				}>;
+				buckets: [Bucket, Bucket];
 			};
 		}>();
 	});
