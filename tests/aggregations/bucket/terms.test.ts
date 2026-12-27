@@ -144,4 +144,23 @@ describe("Terms Aggregations", () => {
 			expectTypeOf<Aggregations["views"]["value"]>().toEqualTypeOf<number>();
 		});
 	});
+
+	test("reports zero error for the aggregation and each bucket ordered by key", () => {
+		type Result = TestAggregationOutput<
+			"orders",
+			{
+				by_key: {
+					terms: {
+						field: "status";
+						order: { _key: "desc" };
+						show_term_doc_count_error: true;
+					};
+				};
+			}
+		>["aggregations"]["by_key"];
+		expectTypeOf<Result["doc_count_error_upper_bound"]>().toEqualTypeOf<0>();
+		expectTypeOf<
+			Result["buckets"][number]["doc_count_error_upper_bound"]
+		>().toEqualTypeOf<0>();
+	});
 });

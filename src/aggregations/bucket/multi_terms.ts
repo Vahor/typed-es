@@ -4,7 +4,7 @@ import type {
 	SearchRequest,
 } from "../../";
 import type { PrettyArray, SeparatedString } from "../../types/helpers";
-import type { TermError, TermKey } from "../../types/term-key";
+import type { TermError, TermErrorBound, TermKey } from "../../types/term-key";
 import type { AggregationFieldResult, KeyedBucketBase } from "../helpers";
 
 /**
@@ -27,7 +27,7 @@ export type MultiTerms<
 				Index,
 				Agg,
 				{
-					doc_count_error_upper_bound: number;
+					doc_count_error_upper_bound: TermErrorBound<Agg["multi_terms"]>;
 					sum_other_doc_count: number;
 					buckets: PrettyArray<
 						KeyedBucketBase<{

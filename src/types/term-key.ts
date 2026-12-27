@@ -24,8 +24,16 @@ export type TermKey<
 				: ScalarKey<Value>)
 	| (Source extends { missing: infer M } ? ScalarKey<M> : never);
 
+type KeyOrder = { _key: "asc" | "desc" };
+
+export type TermErrorBound<Options> = Options extends {
+	order: KeyOrder | readonly [KeyOrder, ...unknown[]];
+}
+	? 0
+	: number;
+
 export type TermError<Options> = Options extends {
 	show_term_doc_count_error: true;
 }
-	? { doc_count_error_upper_bound: number }
+	? { doc_count_error_upper_bound: TermErrorBound<Options> }
 	: {};

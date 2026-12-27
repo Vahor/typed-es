@@ -98,4 +98,23 @@ describe("Multi Terms Aggregations", () => {
 		>["aggregations"]["bad"];
 		expectTypeOf<Error["field"]>().toEqualTypeOf<"typo">();
 	});
+
+	test("reports zero error for the aggregation and each bucket ordered by key", () => {
+		type Result = TestAggregationOutput<
+			"orders",
+			{
+				by_key: {
+					multi_terms: {
+						terms: [{ field: "status" }, { field: "total" }];
+						order: [{ _key: "asc" }];
+						show_term_doc_count_error: true;
+					};
+				};
+			}
+		>["aggregations"]["by_key"];
+		expectTypeOf<Result["doc_count_error_upper_bound"]>().toEqualTypeOf<0>();
+		expectTypeOf<
+			Result["buckets"][number]["doc_count_error_upper_bound"]
+		>().toEqualTypeOf<0>();
+	});
 });
