@@ -69,6 +69,9 @@ Keep one implementation file per aggregation in `src/aggregations/bucket`,
   for each aggregation when a change affects several of them.
 - To add a new aggregation, you'll have to update lib.ts AggregationOutput type and probably NextAggsParentKey. Do not modify the other aggregation implementations unless requested.
 - When implementing tests, add a base case that uses the documentation example.
+- Name tests so the subject and expected behavior are clear in test output.
+  Use `describe` to group related cases by type or aggregation. Give each
+  distinct behavior its own test.
 - You don't need to update the CHANGELOG.md file.
 
 ## Guidelines 
