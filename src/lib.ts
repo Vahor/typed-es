@@ -823,9 +823,7 @@ type TypedSearchRequestForIndex<
  */
 export type TypedSearchRequest<Indexes extends ElasticsearchIndexes> =
 	SearchFiltersAndAggregations & {
-		query?:
-			| ReadonlyRequest<estypes.SearchRequest["query"]>
-			| Record<string, unknown>;
+		query?: ReadonlyRequest<estypes.SearchRequest["query"]> | object;
 	} & Omit<
 			estypes.SearchRequest,
 			| keyof SearchFiltersAndAggregations

@@ -3,6 +3,18 @@ import { type RequestedIndex, typedEs } from "../src/index";
 import { client } from "./shared";
 
 describe("typedEs Function", () => {
+	test("accepts reusable terms queries declared with interfaces", () => {
+		interface StatusTerms {
+			status: string[];
+		}
+		interface StatusQuery {
+			terms: StatusTerms;
+		}
+		const query: StatusQuery = { terms: { status: ["pending"] } };
+		const request = typedEs(client, { index: "orders", query });
+		expectTypeOf(request.query).toEqualTypeOf<StatusQuery>();
+	});
+
 	describe("Should enforce correct index", () => {
 		test("with valid index", () => {
 			const query = typedEs(client, {
