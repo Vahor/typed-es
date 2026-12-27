@@ -3,6 +3,16 @@ import { type ElasticsearchOutputFields, typedEs } from "../src";
 import { type CustomIndexes, client } from "./shared";
 
 describe("OutputFields", () => {
+	test("selects a concrete key inside an open dictionary", () => {
+		type Output = ElasticsearchOutputFields<
+			{ _source: "labels.color" },
+			{ docs: { labels: Record<string, string> } },
+			"docs",
+			"_source"
+		>;
+		expectTypeOf<Output>().toEqualTypeOf<{ labels: { color: string } }>();
+	});
+
 	test("exclusions preserve retained unknown payloads", () => {
 		type Output = ElasticsearchOutputFields<
 			{ index: "docs"; _source: { excludes: ["secret"] } },
