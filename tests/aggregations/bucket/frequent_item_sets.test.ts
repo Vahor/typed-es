@@ -76,7 +76,7 @@ describe("Frequent Item Sets Aggregations", () => {
 			product_sets: {
 				buckets: Array<{
 					key: {
-						product_ids: string[][];
+						product_ids: string[];
 						status: Array<"pending" | "completed" | "cancelled">;
 					};
 					doc_count: number;

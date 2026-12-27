@@ -13,6 +13,15 @@ import {
 } from "../../shared";
 
 describe("Leaf Function Aggregations", () => {
+	test("infer an average from a script without a field", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{ computed: { avg: { script: { source: "return 1" } } } }
+		>["aggregations"];
+
+		expectTypeOf<Aggregations["computed"]["value"]>().toEqualTypeOf<number>();
+	});
+
 	test("metric nullability follows explicit null in the field definition", () => {
 		type Output = TypedSearchResponse<
 			{
@@ -303,7 +312,7 @@ describe("Leaf Function Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			str_min: {
-				value: number | string;
+				value: number;
 				value_as_string?: string;
 			};
 			num_min: {
@@ -311,11 +320,11 @@ describe("Leaf Function Aggregations", () => {
 				value_as_string?: string;
 			};
 			date_min: {
-				value: number | string;
+				value: number;
 				value_as_string?: string;
 			};
 			str_max: {
-				value: number | string;
+				value: number;
 				value_as_string?: string;
 			};
 			num_max: {
@@ -323,7 +332,7 @@ describe("Leaf Function Aggregations", () => {
 				value_as_string?: string;
 			};
 			date_max: {
-				value: number | string;
+				value: number;
 				value_as_string?: string;
 			};
 			str_avg: InvalidFieldTypeInAggregation<

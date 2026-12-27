@@ -27,7 +27,7 @@ describe("Avg Bucket Pipeline Aggregation", () => {
 					sales: { value: number; value_as_string?: string };
 				}>;
 			};
-			avg_monthly_sales: { value: number; value_as_string?: string };
+			avg_monthly_sales: { value: number | null; value_as_string?: string };
 		}>();
 	});
 });
