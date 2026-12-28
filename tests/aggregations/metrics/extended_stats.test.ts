@@ -2,6 +2,7 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type {
 	InvalidFieldInAggregation,
 	InvalidFieldTypeInAggregation,
+	InvalidPropertyTypeInAggregation,
 } from "../../../src/index";
 import type { TestAggregationOutput } from "../../shared";
 
@@ -62,6 +63,30 @@ describe("Extended Stats Aggregations", () => {
 		}>();
 	});
 
+	test("allows zero and fractional sigma but rejects negative values", () => {
+		type Query = TestAggregationOutput<
+			"demo",
+			{
+				zero: { extended_stats: { field: "score"; sigma: 0 } };
+				fractional: { extended_stats: { field: "score"; sigma: 1.5 } };
+				dynamic: { extended_stats: { field: "score"; sigma: number } };
+				negative: { extended_stats: { field: "score"; sigma: -0.5 } };
+			}
+		>;
+		type Result = Query["aggregations"];
+		expectTypeOf<Result["zero"]["count"]>().toEqualTypeOf<number>();
+		expectTypeOf<Result["fractional"]>().toEqualTypeOf<Result["zero"]>();
+		expectTypeOf<Result["dynamic"]>().toEqualTypeOf<Result["zero"]>();
+		expectTypeOf<Result["negative"]>().toEqualTypeOf<
+			InvalidPropertyTypeInAggregation<
+				"sigma",
+				Query["input"]["negative"],
+				-0.5,
+				"sigma >= 0"
+			>
+		>();
+	});
+
 	test("fails when using a non-numeric field", () => {
 		type Aggregations = TestAggregationOutput<
 			"test_types",
@@ -102,5 +127,30 @@ describe("Extended Stats Aggregations", () => {
 				Aggregations["input"]["invalid_stats"]
 			>;
 		}>();
+	});
+
+	test("omits formatted extended_stats labels when there are no values", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				scores: { extended_stats: { field: "score"; format: "0.00" } };
+			}
+		>["aggregations"]["scores"];
+		type Empty = Extract<Result, { avg: null }>;
+		type Populated = Extract<Result, { avg: number }>;
+		expectTypeOf<Empty["sum_as_string"]>().toEqualTypeOf<undefined>();
+		expectTypeOf<Populated["sum_as_string"]>().toEqualTypeOf<string>();
+		expectTypeOf<
+			Populated["std_deviation_bounds_as_string"]["lower"]
+		>().toEqualTypeOf<string>();
+		expectTypeOf<Populated["variance_sampling"]>().toEqualTypeOf<
+			number | "NaN"
+		>();
+		expectTypeOf<
+			Empty["std_deviation_bounds_as_string"]
+		>().toEqualTypeOf<undefined>();
+		expectTypeOf<
+			Empty["std_deviation_bounds"]["upper"]
+		>().toEqualTypeOf<null>();
 	});
 });

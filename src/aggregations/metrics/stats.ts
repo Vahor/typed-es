@@ -15,5 +15,12 @@ export type Stats<
 		script?: unknown;
 	};
 }
-	? AggregationFieldTypeResult<E, Index, Agg, number, Statistics, Field>
+	? AggregationFieldTypeResult<
+			E,
+			Index,
+			Agg,
+			number,
+			Statistics<Agg["stats"]>,
+			Field
+		>
 	: never;

@@ -82,4 +82,21 @@ describe("Stats Aggregation", () => {
 			>;
 		}>();
 	});
+
+	test("omits formatted stats labels when there are no values", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				scores: { stats: { field: "score"; format: "0.00" } };
+			}
+		>["aggregations"]["scores"];
+		type Empty = Extract<Result, { avg: null }>;
+		type Populated = Extract<Result, { avg: number }>;
+		expectTypeOf<Empty["sum_as_string"]>().toEqualTypeOf<undefined>();
+		expectTypeOf<Populated["sum_as_string"]>().toEqualTypeOf<string>();
+
+		expectTypeOf<Populated["avg_as_string"]>().toEqualTypeOf<string>();
+		expectTypeOf<Empty["sum"]>().toEqualTypeOf<0>();
+		expectTypeOf<Empty["count"]>().toEqualTypeOf<0>();
+	});
 });
