@@ -2,6 +2,7 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type {
 	InvalidFieldInAggregation,
 	InvalidFieldTypeInAggregation,
+	InvalidPropertyTypeInAggregation,
 } from "../../../src/index";
 import type { TestAggregationOutput } from "../../shared";
 
@@ -60,6 +61,30 @@ describe("Extended Stats Aggregations", () => {
 				};
 			};
 		}>();
+	});
+
+	test("allows zero and fractional sigma but rejects negative values", () => {
+		type Query = TestAggregationOutput<
+			"demo",
+			{
+				zero: { extended_stats: { field: "score"; sigma: 0 } };
+				fractional: { extended_stats: { field: "score"; sigma: 1.5 } };
+				dynamic: { extended_stats: { field: "score"; sigma: number } };
+				negative: { extended_stats: { field: "score"; sigma: -0.5 } };
+			}
+		>;
+		type Result = Query["aggregations"];
+		expectTypeOf<Result["zero"]["count"]>().toEqualTypeOf<number>();
+		expectTypeOf<Result["fractional"]>().toEqualTypeOf<Result["zero"]>();
+		expectTypeOf<Result["dynamic"]>().toEqualTypeOf<Result["zero"]>();
+		expectTypeOf<Result["negative"]>().toEqualTypeOf<
+			InvalidPropertyTypeInAggregation<
+				"sigma",
+				Query["input"]["negative"],
+				-0.5,
+				"sigma >= 0"
+			>
+		>();
 	});
 
 	test("fails when using a non-numeric field", () => {

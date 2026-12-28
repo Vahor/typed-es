@@ -1,3 +1,12 @@
+import type { InvalidPropertyTypeInAggregation } from "../lib";
+
+export type ExtendedStatsResult<
+	Agg,
+	Sigma extends number,
+> = `${Sigma}` extends `-${string}`
+	? InvalidPropertyTypeInAggregation<"sigma", Agg, Sigma, "sigma >= 0">
+	: ExtendedStatistics;
+
 export type Statistics = {
 	count: number;
 	min: number | null;

@@ -1,5 +1,5 @@
 import type { ElasticsearchIndexes } from "../..";
-import type { ExtendedStatistics } from "../../types/statistics";
+import type { ExtendedStatsResult } from "../../types/statistics";
 import type { AggregationFieldTypeResult } from "../helpers";
 
 /**
@@ -13,7 +13,15 @@ export type ExtendedStats<
 	extended_stats: {
 		field?: infer Field extends string;
 		script?: unknown;
+		sigma?: infer Sigma extends number;
 	};
 }
-	? AggregationFieldTypeResult<E, Index, Agg, number, ExtendedStatistics, Field>
+	? AggregationFieldTypeResult<
+			E,
+			Index,
+			Agg,
+			number,
+			ExtendedStatsResult<Agg, Sigma>,
+			Field
+		>
 	: never;

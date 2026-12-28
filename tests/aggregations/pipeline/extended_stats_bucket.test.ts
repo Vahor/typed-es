@@ -1,4 +1,5 @@
 import { describe, expectTypeOf, test } from "bun:test";
+import type { InvalidPropertyTypeInAggregation } from "../../../src";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Extended Stats Bucket Pipeline Aggregation", () => {
@@ -67,5 +68,40 @@ describe("Extended Stats Bucket Pipeline Aggregation", () => {
 				std_deviation_sampling_as_string?: string;
 			};
 		}>();
+	});
+
+	test("rejects negative sigma and keeps zero, fractional and dynamic values", () => {
+		type Query = TestAggregationOutput<
+			"demo",
+			{
+				zero: {
+					extended_stats_bucket: { buckets_path: "months>sales"; sigma: 0 };
+				};
+				fractional: {
+					extended_stats_bucket: { buckets_path: "months>sales"; sigma: 1.5 };
+				};
+				dynamic: {
+					extended_stats_bucket: {
+						buckets_path: "months>sales";
+						sigma: number;
+					};
+				};
+				negative: {
+					extended_stats_bucket: { buckets_path: "months>sales"; sigma: -0.5 };
+				};
+			}
+		>;
+		type Result = Query["aggregations"];
+		expectTypeOf<Result["zero"]["count"]>().toEqualTypeOf<number>();
+		expectTypeOf<Result["fractional"]>().toEqualTypeOf<Result["zero"]>();
+		expectTypeOf<Result["dynamic"]>().toEqualTypeOf<Result["zero"]>();
+		expectTypeOf<Result["negative"]>().toEqualTypeOf<
+			InvalidPropertyTypeInAggregation<
+				"sigma",
+				Query["input"]["negative"],
+				-0.5,
+				"sigma >= 0"
+			>
+		>();
 	});
 });
