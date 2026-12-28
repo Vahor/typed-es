@@ -27,9 +27,25 @@ describe("Serial Differencing Pipeline Aggregation", () => {
 					the_sum: { value: number; value_as_string?: string };
 					thirtieth_difference:
 						| undefined
-						| { value: number; value_as_string?: string };
+						| { value: number | null; value_as_string?: string };
 				}>;
 			};
 		}>();
+	});
+
+	test("distinguishes a missing lag from an overflow and a formatted difference", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				result: {
+					serial_diff: { buckets_path: "sales"; lag: 1; format: "0.00" };
+				};
+			}
+		>["aggregations"]["result"];
+		expectTypeOf<Result>().toEqualTypeOf<
+			| { value: number; value_as_string: string }
+			| { value: null; value_as_string?: never }
+			| undefined
+		>();
 	});
 });

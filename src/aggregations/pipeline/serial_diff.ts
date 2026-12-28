@@ -1,4 +1,5 @@
 import type { BucketsPath } from "../../types/helpers";
+import type { MetricResult } from "../../types/metric-result";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-pipeline-serialdiff-aggregation
@@ -6,10 +7,5 @@ import type { BucketsPath } from "../../types/helpers";
 export type SerialDiff<Agg> = Agg extends {
 	serial_diff: { buckets_path: BucketsPath };
 }
-	?
-			| {
-					value: number;
-					value_as_string?: string;
-			  }
-			| undefined
+	? MetricResult<Agg["serial_diff"]> | undefined
 	: never;
