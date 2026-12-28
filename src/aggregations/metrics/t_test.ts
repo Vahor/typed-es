@@ -1,4 +1,5 @@
 import type { ElasticsearchIndexes } from "../..";
+import type { MetricResult } from "../../types/metric-result";
 import type { AggregationTwoFieldTypeResult } from "../helpers";
 
 /**
@@ -22,9 +23,6 @@ export type TTest<
 			number,
 			FieldB,
 			number,
-			{
-				value: number | null;
-				value_as_string?: string;
-			}
+			MetricResult<Agg["t_test"]>
 		>
 	: never;
