@@ -128,4 +128,29 @@ describe("Extended Stats Aggregations", () => {
 			>;
 		}>();
 	});
+
+	test("omits formatted extended_stats labels when there are no values", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				scores: { extended_stats: { field: "score"; format: "0.00" } };
+			}
+		>["aggregations"]["scores"];
+		type Empty = Extract<Result, { avg: null }>;
+		type Populated = Extract<Result, { avg: number }>;
+		expectTypeOf<Empty["sum_as_string"]>().toEqualTypeOf<undefined>();
+		expectTypeOf<Populated["sum_as_string"]>().toEqualTypeOf<string>();
+		expectTypeOf<
+			Populated["std_deviation_bounds_as_string"]["lower"]
+		>().toEqualTypeOf<string>();
+		expectTypeOf<Populated["variance_sampling"]>().toEqualTypeOf<
+			number | "NaN"
+		>();
+		expectTypeOf<
+			Empty["std_deviation_bounds_as_string"]
+		>().toEqualTypeOf<undefined>();
+		expectTypeOf<
+			Empty["std_deviation_bounds"]["upper"]
+		>().toEqualTypeOf<null>();
+	});
 });

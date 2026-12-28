@@ -1,52 +1,63 @@
 import type { InvalidPropertyTypeInAggregation } from "../lib";
+import type { Prettify } from "./helpers";
+
+type Stats<Value> = {
+	count: number;
+	min: Value;
+	max: Value;
+	avg: Value;
+	sum: number;
+};
+
+type Bounds<Value, Sample = Value> = {
+	upper: Value;
+	lower: Value;
+	upper_population: Value;
+	lower_population: Value;
+	upper_sampling: Sample;
+	lower_sampling: Sample;
+};
+
+type ExtendedStats<Value, Sample = Value> = Stats<Value> & {
+	sum_of_squares: Value;
+	variance: Value;
+	variance_population: Value;
+	variance_sampling: Sample;
+	std_deviation: Value;
+	std_deviation_population: Value;
+	std_deviation_sampling: Sample;
+	std_deviation_bounds: Bounds<Value, Sample>;
+};
+
+type Labels<Values> = {
+	[K in Exclude<
+		keyof Values & string,
+		"count"
+	> as `${K}_as_string`]: K extends "std_deviation_bounds"
+		? Bounds<string>
+		: string;
+};
+
+// Empty statistics omit every label, including the label for the zero sum.
+type Formatted<Values, Empty> =
+	| Prettify<Values & Labels<Values>>
+	| Prettify<
+			Empty & { count: 0; sum: 0 } & { [K in keyof Labels<Values>]?: never }
+	  >;
+
+type Unformatted<Values> = Prettify<Values & Partial<Labels<Values>>>;
+
+export type Statistics<Options> = Options extends { format: string }
+	? Formatted<Stats<number>, Stats<null>>
+	: Unformatted<Stats<number | null>>;
 
 export type ExtendedStatsResult<
 	Agg,
 	Sigma extends number,
+	Options,
 > = `${Sigma}` extends `-${string}`
 	? InvalidPropertyTypeInAggregation<"sigma", Agg, Sigma, "sigma >= 0">
-	: ExtendedStatistics;
-
-export type Statistics = {
-	count: number;
-	min: number | null;
-	max: number | null;
-	avg: number | null;
-	sum: number;
-	min_as_string?: string;
-	max_as_string?: string;
-	avg_as_string?: string;
-	sum_as_string?: string;
-};
-export interface ExtendedStatistics extends Statistics {
-	sum_of_squares: number | null;
-	sum_of_squares_as_string?: string;
-	variance: number | null;
-	variance_as_string?: string;
-	variance_population: number | null;
-	variance_population_as_string?: string;
-	variance_sampling: number | null;
-	variance_sampling_as_string?: string;
-	std_deviation: number | null;
-	std_deviation_as_string?: string;
-	std_deviation_population: number | null;
-	std_deviation_population_as_string?: string;
-	std_deviation_sampling: number | null;
-	std_deviation_sampling_as_string?: string;
-	std_deviation_bounds: {
-		upper: number | null;
-		lower: number | null;
-		upper_population: number | null;
-		lower_population: number | null;
-		upper_sampling: number | null;
-		lower_sampling: number | null;
-	};
-	std_deviation_bounds_as_string?: {
-		upper: string;
-		lower: string;
-		upper_population: string;
-		lower_population: string;
-		upper_sampling: string;
-		lower_sampling: string;
-	};
-}
+	: Options extends { format: string }
+		? // Elasticsearch serializes sample statistics as "NaN" for a single value.
+			Formatted<ExtendedStats<number, number | "NaN">, ExtendedStats<null>>
+		: Unformatted<ExtendedStats<number | null>>;

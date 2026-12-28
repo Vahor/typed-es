@@ -8,5 +8,5 @@ export type ExtendedStatsBucket<Agg> = Agg extends {
 		sigma?: infer Sigma extends number;
 	};
 }
-	? ExtendedStatsResult<Agg, Sigma>
+	? ExtendedStatsResult<Agg, Sigma, Agg["extended_stats_bucket"]>
 	: never;
