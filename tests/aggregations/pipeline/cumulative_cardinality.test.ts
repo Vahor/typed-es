@@ -31,7 +31,7 @@ describe("Cumulative Cardinality Pipeline Aggregation", () => {
 		}>();
 	});
 
-	test("supports optional format", () => {
+	test("includes a label for a formatted running count", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -52,6 +52,6 @@ describe("Cumulative Cardinality Pipeline Aggregation", () => {
 
 		expectTypeOf<
 			Aggregations["aggregations"]["users_per_day"]["buckets"][number]["total_new_users"]
-		>().toEqualTypeOf<{ value: number; value_as_string?: string }>();
+		>().toEqualTypeOf<{ value: number; value_as_string: string }>();
 	});
 });

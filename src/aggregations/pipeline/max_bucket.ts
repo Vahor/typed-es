@@ -1,3 +1,6 @@
+import type { Prettify } from "../../types/helpers";
+import type { MetricResult } from "../../types/metric-result";
+
 export type MaxBucketFunction = "max_bucket";
 
 /**
@@ -6,9 +9,5 @@ export type MaxBucketFunction = "max_bucket";
 export type MaxBucket<Agg, Key extends string = string> = Agg extends {
 	max_bucket: { buckets_path: string };
 }
-	? {
-			value: number | null;
-			value_as_string?: string;
-			keys: Key[];
-		}
+	? Prettify<MetricResult<Agg["max_bucket"]> & { keys: Key[] }>
 	: never;

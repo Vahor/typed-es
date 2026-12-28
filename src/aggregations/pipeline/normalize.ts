@@ -1,4 +1,5 @@
 import type { BucketsPath } from "../../types/helpers";
+import type { MetricResult } from "../../types/metric-result";
 
 export type NormalizeMethod =
 	| "rescale_0_1"
@@ -17,8 +18,5 @@ export type Normalize<Agg> = Agg extends {
 		method: NormalizeMethod;
 	};
 }
-	? {
-			value: number | null;
-			value_as_string?: string;
-		}
+	? MetricResult<Agg["normalize"]>
 	: never;
