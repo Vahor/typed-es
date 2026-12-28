@@ -5,5 +5,5 @@ import type { Statistics } from "../../types/statistics";
 export type StatsBucket<Agg> = Agg extends {
 	stats_bucket: { buckets_path: string };
 }
-	? Statistics
+	? Statistics<Agg["stats_bucket"]>
 	: never;

@@ -21,7 +21,7 @@ export type ExtendedStats<
 			Index,
 			Agg,
 			number,
-			ExtendedStatsResult<Agg, Sigma>,
+			ExtendedStatsResult<Agg, Sigma, Agg["extended_stats"]>,
 			Field
 		>
 	: never;
