@@ -30,4 +30,19 @@ describe("Avg Bucket Pipeline Aggregation", () => {
 			avg_monthly_sales: { value: number | null; value_as_string?: string };
 		}>();
 	});
+
+	test("omits the avg_bucket label when there are no values", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				result: {
+					avg_bucket: { buckets_path: "months>sales"; format: "0.00" };
+				};
+			}
+		>["aggregations"]["result"];
+		expectTypeOf<Result>().toEqualTypeOf<
+			| { value: number; value_as_string: string }
+			| { value: null; value_as_string?: never }
+		>();
+	});
 });

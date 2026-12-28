@@ -2,6 +2,21 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Max Bucket Pipeline Aggregation", () => {
+	test("omits the max_bucket label when there are no values", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				result: {
+					max_bucket: { buckets_path: "months>sales"; format: "0.00" };
+				};
+			}
+		>["aggregations"]["result"];
+		expectTypeOf<Result>().toEqualTypeOf<
+			| { keys: string[]; value: number; value_as_string: string }
+			| { keys: string[]; value: null; value_as_string?: never }
+		>();
+	});
+
 	test("preserves status literals when multiple terms tie for the maximum", () => {
 		type Result = TestAggregationOutput<
 			"orders",
