@@ -23,9 +23,22 @@ describe("Cumulative Sum Pipeline Aggregation", () => {
 					key: number;
 					doc_count: number;
 					sales: { value: number; value_as_string?: string };
-					cumulative_sales: { value: number; value_as_string?: string };
+					cumulative_sales: { value: number | null; value_as_string?: string };
 				}>;
 			};
 		}>();
+	});
+
+	test("omits the formatted running total when the sum overflows", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				result: { cumulative_sum: { buckets_path: "sales"; format: "0.00" } };
+			}
+		>["aggregations"]["result"];
+		expectTypeOf<Result>().toEqualTypeOf<
+			| { value: number; value_as_string: string }
+			| { value: null; value_as_string?: never }
+		>();
 	});
 });
