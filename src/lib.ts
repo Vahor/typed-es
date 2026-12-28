@@ -122,7 +122,7 @@ export type CanBeUsedInAggregation<
 /**
  * The inferred aggregation result when a field is missing from the index
  * or points to a parent object. Use {@link AggregationField} to find a leaf
- * field. Inspect `error` in the editor without sending the request.
+ * field. Hover over the aggregation to read the diagnostic.
  *
  * @example Check an unknown field
  * ```typescript
@@ -136,21 +136,15 @@ export type CanBeUsedInAggregation<
  * });
  *
  * type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
- * type Problem = Result["aggregations"]["by_brand"];
- * type Message = Problem["error"];
+ * type Message = Result["aggregations"]["by_brand"];
  * //   ^? "Unknown or non-leaf field 'brand' in 'products'."
  * ```
  */
 export type InvalidFieldInAggregation<
 	Field extends string,
 	Index extends string,
-	Aggregation,
-> = {
-	error: `Unknown or non-leaf field '${Field}' in '${Index}'.`;
-	field: Field;
-	aggregation: Aggregation;
-	hint: "Use AggregationField<Index, Indexes> to list leaf fields and variants";
-};
+	_Aggregation,
+> = `Unknown or non-leaf field '${Field}' in '${Index}'.`;
 
 type FieldTypeName<T> = T extends string
 	? "string"
@@ -166,8 +160,8 @@ type FieldTypeName<T> = T extends string
 
 /**
  * The inferred aggregation result when the field exists but its type is
- * incompatible with the aggregation. Compare `got` with `expected` to choose
- * a compatible field.
+ * incompatible with the aggregation. The diagnostic names the actual and
+ * required field types.
  *
  * @example Check the input to `avg`
  * ```typescript
@@ -181,29 +175,21 @@ type FieldTypeName<T> = T extends string
  * });
  *
  * type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
- * type Problem = Result["aggregations"]["avg_name"];
- * type Actual = Problem["got"]; // string
- * type RequiredType = Problem["expected"]; // number
+ * type Message = Result["aggregations"]["avg_name"];
+ * //   ^? "Field 'name' on index 'products' has type 'string' but aggregation requires 'number'"
  * ```
  */
 export type InvalidFieldTypeInAggregation<
 	Field extends string,
 	Index extends string,
-	Aggregation,
-	got,
-	expected,
-> = {
-	error: `Field '${Field}' on index '${Index}' has type '${FieldTypeName<got>}' but aggregation requires '${FieldTypeName<expected>}'`;
-	field: Field;
-	aggregation: Aggregation;
-	got: got;
-	expected: expected;
-	hint: "Check the field type in your index definition and ensure it matches the aggregation requirements";
-};
+	_Aggregation,
+	Got,
+	Expected,
+> = `Field '${Field}' on index '${Index}' has type '${FieldTypeName<Got>}' but aggregation requires '${FieldTypeName<Expected>}'`;
 
 /**
  * The inferred aggregation result when an option falls outside the
- * supported values. Inspect `property` and `expected` to correct the request.
+ * supported values. The diagnostic includes the option and its allowed range.
  *
  * @example Check the precision of a `geohash_grid`
  * ```typescript
@@ -217,26 +203,17 @@ export type InvalidFieldTypeInAggregation<
  * });
  *
  * type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
- * type Problem = Result["aggregations"]["grid"];
- * type Option = Problem["property"]; // "precision"
- * type Actual = Problem["got"]; // 15
- * type Allowed = Problem["expected"]; // integers from 1 to 12
+ * type Message = Result["aggregations"]["grid"];
+ * //   ^? "Property 'precision' expects an integer from 1 to 12, got 15"
  * ```
  */
 export type InvalidPropertyTypeInAggregation<
 	PropertyName extends string,
-	Aggregation,
-	got,
-	expected,
-	ExpectedLabel extends string = ToString<expected>,
-> = {
-	error: `Property '${PropertyName}' expects ${ExpectedLabel}, got ${ToString<got>}`;
-	aggregation: Aggregation;
-	property: PropertyName;
-	got: got;
-	expected: expected;
-	hint: "Check the aggregation configuration syntax in Elasticsearch documentation";
-};
+	_Aggregation,
+	Got,
+	Expected,
+	ExpectedLabel extends string = ToString<Expected>,
+> = `Property '${PropertyName}' expects ${ExpectedLabel}, got ${ToString<Got>}`;
 
 export type PossibleFieldsWithWildcards<
 	Index,
@@ -412,8 +389,8 @@ type AggregationOutputMap<
 	sum_bucket: Pipeline.SumBucket<Agg>;
 };
 
-type WithAggregationMetadata<Result, Meta> = Result extends undefined
-	? undefined
+type WithAggregationMetadata<Result, Meta> = Result extends string | undefined
+	? Result
 	: Result & { meta: Meta };
 
 type AggregationResults<Agg, Outputs> = {

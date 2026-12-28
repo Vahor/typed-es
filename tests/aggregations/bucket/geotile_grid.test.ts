@@ -117,7 +117,7 @@ describe("Geotile Aggregations", () => {
 			>;
 		}>();
 		expectTypeOf<
-			Aggregations["aggregations"]["invalid_stats"]["error"]
+			Aggregations["aggregations"]["invalid_stats"]
 		>().toEqualTypeOf<"Property 'precision' expects an integer from 0 to 29, got 30">();
 	});
 

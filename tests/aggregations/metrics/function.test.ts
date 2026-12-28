@@ -426,7 +426,7 @@ describe("Leaf Function Aggregations", () => {
 			ReturnType<typeof client.search<typeof query>>
 		>["aggregations"];
 		expectTypeOf<
-			Aggregations["invalid"]["error"]
+			Aggregations["invalid"]
 		>().toEqualTypeOf<"Field 'entity_id' on index 'demo' has type 'string' but aggregation requires 'number'">();
 	});
 });

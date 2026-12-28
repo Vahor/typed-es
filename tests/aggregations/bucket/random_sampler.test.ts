@@ -107,81 +107,20 @@ describe("Random Sampler Aggregations", () => {
 		}>();
 	});
 
-	test("random_sampler with invalid probability values", () => {
-		// Invalid: 0.5 (must be less than 0.5, not equal)
-		type Agg1 = TestAggregationOutput<
+	test("reports the invalid probability and the allowed range directly", () => {
+		type Sample<P extends number> = TestAggregationOutput<
 			"orders",
-			{
-				sample1: {
-					random_sampler: {
-						probability: 0.5;
-					};
-				};
-			}
-		>;
-		expectTypeOf<Agg1["aggregations"]["sample1"]>().toMatchTypeOf<{
-			error: string;
-		}>();
+			{ sample: { random_sampler: { probability: P } } }
+		>["aggregations"]["sample"];
 
-		// Invalid: 0.6 (greater than 0.5 and not 1)
-		type Agg2 = TestAggregationOutput<
-			"orders",
-			{
-				sample2: {
-					random_sampler: {
-						probability: 0.6;
-					};
-				};
-			}
-		>;
-		expectTypeOf<Agg2["aggregations"]["sample2"]>().toMatchTypeOf<{
-			error: string;
-		}>();
+		type Message<P extends number> =
+			`Property 'probability' expects 0 < probability < 0.5 or probability === 1, got ${P}`;
 
-		// Invalid: 2 (greater than 1)
-		type Agg3 = TestAggregationOutput<
-			"orders",
-			{
-				sample3: {
-					random_sampler: {
-						probability: 2;
-					};
-				};
-			}
-		>;
-		expectTypeOf<Agg3["aggregations"]["sample3"]>().toMatchTypeOf<{
-			error: string;
-		}>();
-
-		// Invalid: -0.1 (negative)
-		type Agg4 = TestAggregationOutput<
-			"orders",
-			{
-				sample4: {
-					random_sampler: {
-						probability: -0.1;
-					};
-				};
-			}
-		>;
-		expectTypeOf<Agg4["aggregations"]["sample4"]>().toMatchTypeOf<{
-			error: string;
-		}>();
-
-		// Invalid: 0 (must be greater than 0)
-		type Agg5 = TestAggregationOutput<
-			"orders",
-			{
-				sample5: {
-					random_sampler: {
-						probability: 0;
-					};
-				};
-			}
-		>;
-		expectTypeOf<Agg5["aggregations"]["sample5"]>().toMatchTypeOf<{
-			error: string;
-		}>();
+		expectTypeOf<Sample<0.5>>().toEqualTypeOf<Message<0.5>>();
+		expectTypeOf<Sample<0.6>>().toEqualTypeOf<Message<0.6>>();
+		expectTypeOf<Sample<2>>().toEqualTypeOf<Message<2>>();
+		expectTypeOf<Sample<-0.1>>().toEqualTypeOf<Message<-0.1>>();
+		expectTypeOf<Sample<0>>().toEqualTypeOf<Message<0>>();
 	});
 
 	test("preserves the requested seed and probability", () => {

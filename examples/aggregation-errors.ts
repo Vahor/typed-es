@@ -1,5 +1,9 @@
 import { Client } from "@elastic/elasticsearch";
-import { type TypedClient, typedEs } from "@vahor/typed-es";
+import {
+	type AggregationField,
+	type TypedClient,
+	typedEs,
+} from "@vahor/typed-es";
 
 type Indexes = {
 	products: {
@@ -27,16 +31,15 @@ type Result = Awaited<ReturnType<typeof client.search<typeof query>>>;
 type Aggregations = Result["aggregations"];
 
 // Hover over each type name to inspect the result without sending the query.
-export type UnknownField = Aggregations["by_brand"]["error"];
+export type UnknownField = Aggregations["by_brand"];
 //          ^? "Unknown or non-leaf field 'brand' in 'products'."
 
-export type FieldHint = Aggregations["by_brand"]["hint"];
-//          ^? "Use AggregationField<Index, Indexes> to list leaf fields and variants"
+export type ValidFields = AggregationField<"products", Indexes>;
 
-export type WrongFieldType = Aggregations["avg_name"]["error"];
+export type WrongFieldType = Aggregations["avg_name"];
 //          ^? "Field 'name' on index 'products' has type 'string' but aggregation requires 'number'"
 
-export type InvalidPrecision = Aggregations["grid"]["error"];
+export type InvalidPrecision = Aggregations["grid"];
 //          ^? "Property 'precision' expects an integer from 0 to 29, got 35"
 
 export type AveragePrice = Aggregations["avg_price"]["value"];
