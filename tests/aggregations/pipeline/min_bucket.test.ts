@@ -82,4 +82,19 @@ describe("Min Bucket Pipeline Aggregation", () => {
 			};
 		}>();
 	});
+
+	test("omits the min_bucket label when there are no values", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				result: {
+					min_bucket: { buckets_path: "months>sales"; format: "0.00" };
+				};
+			}
+		>["aggregations"]["result"];
+		expectTypeOf<Result>().toEqualTypeOf<
+			| { keys: string[]; value: number; value_as_string: string }
+			| { keys: string[]; value: null; value_as_string?: never }
+		>();
+	});
 });
