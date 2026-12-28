@@ -21,9 +21,7 @@ type AggFunctionsNumericField = "sum" | "avg";
 type AggFunctionsNumericOrDateField = "max" | "min";
 
 export type AggFunction =
-	| AggFunctionsCount
-	| AggFunctionsNumericField
-	| AggFunctionsNumericOrDateField;
+	AggFunctionsCount | AggFunctionsNumericField | AggFunctionsNumericOrDateField;
 
 type MetricValue<Fn extends AggFunction> = {
 	value_as_string?: string;

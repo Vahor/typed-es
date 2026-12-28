@@ -99,7 +99,6 @@ For example: `https://www.elastic.co/docs/reference/aggregations/search-aggregat
 
 If you need to fetch another page or website, try the same approach.
 
-
 You can use github `gh` cli to fetch information about github issues, pull requests, and other resources. (ex: `gh issue view 231`)
 
 ### Check Existing Implementation

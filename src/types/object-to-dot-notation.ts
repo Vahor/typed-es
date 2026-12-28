@@ -1,13 +1,7 @@
 import type { ArrayItem } from "./helpers";
 
 export type Primitive =
-	| string
-	| number
-	| boolean
-	| bigint
-	| symbol
-	| null
-	| undefined;
+	string | number | boolean | bigint | symbol | null | undefined;
 
 export type DotNotationLeaf = Primitive | Date | Function;
 

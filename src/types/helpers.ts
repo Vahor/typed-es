@@ -108,8 +108,7 @@ export type Enumerate<T extends number, Acc extends number[] = []> = T extends 0
 		: Enumerate<T, [...Acc, Acc["length"]]>;
 
 export type RangeInclusive<T extends number, U extends number> =
-	| U
-	| Exclude<Enumerate<U>, Enumerate<T>>;
+	U | Exclude<Enumerate<U>, Enumerate<T>>;
 
 export type AtLeastOneOf<
 	T,
