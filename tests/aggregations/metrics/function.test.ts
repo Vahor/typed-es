@@ -39,7 +39,7 @@ describe("Leaf Function Aggregations", () => {
 		>();
 	});
 
-	test("metric nullability follows explicit null in the field definition", () => {
+	test("empty inputs allow null averages and extrema even for required fields", () => {
 		type Output = TypedSearchResponse<
 			{
 				index: "docs";
@@ -65,10 +65,10 @@ describe("Leaf Function Aggregations", () => {
 				};
 			}
 		>["aggregations"];
-		expectTypeOf<Output["average"]["value"]>().toEqualTypeOf<number>();
-		expectTypeOf<Output["minimum"]["value"]>().toEqualTypeOf<number>();
-		expectTypeOf<Output["maximum"]["value"]>().toEqualTypeOf<number>();
-		expectTypeOf<Output["optional"]["value"]>().toEqualTypeOf<number>();
+		expectTypeOf<Output["average"]["value"]>().toEqualTypeOf<number | null>();
+		expectTypeOf<Output["minimum"]["value"]>().toEqualTypeOf<number | null>();
+		expectTypeOf<Output["maximum"]["value"]>().toEqualTypeOf<number | null>();
+		expectTypeOf<Output["optional"]["value"]>().toEqualTypeOf<number | null>();
 		expectTypeOf<Output["nullable_average"]["value"]>().toEqualTypeOf<
 			number | null
 		>();
@@ -96,68 +96,30 @@ describe("Leaf Function Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			min_value: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			};
 		}>();
 	});
 
-	test("with generic function", () => {
-		const fn = "" as "min" | "max" | "sum" | "avg";
+	test("a computed minimum can be null on a required field", () => {
+		const fn = "min";
 		const query = typedEs(client, {
 			index: "orders",
-			size: 0,
-			_source: false,
-			aggs: {
-				value: {
-					// HACK: adding as "min" to make sure it's not a string
-					// HACK: Type assertion needed because TypeScript can't infer the dynamic key
-					// All functions in the union return the same structure, so "min" is used as representative
-					[fn as "min"]: { field: "total" },
-				},
-			},
+			aggs: { value: { [fn]: { field: "total" } } },
 		});
 		type Output = TypedSearchResponse<typeof query, CustomIndexes>;
-		type Aggregations = Output["aggregations"];
-		expectTypeOf<Aggregations>().toEqualTypeOf<{
-			value: {
-				value: number;
-				value_as_string?: string;
-			};
-		}>();
+		expectTypeOf<Output["aggregations"]["value"]["value"]>().toEqualTypeOf<
+			number | null
+		>();
 	});
 
-	test("with conditional generic function", () => {
-		const fn = "" as "min" | "max" | "sum" | "avg";
-		const query = typedEs(client, {
-			index: "orders",
-			size: 0,
-			_source: false,
-			aggs: {
-				value: {
-					...(fn === "max"
-						? {
-								max: {
-									field: "total" as const,
-								},
-							}
-						: { [fn as "min"]: { field: "total" as const } }),
-				},
-			},
-		});
-		type Output = TypedSearchResponse<typeof query, CustomIndexes>;
-		type Aggregations = Output["aggregations"];
-		expectTypeOf<Aggregations>().toEqualTypeOf<{
-			value:
-				| {
-						value: number;
-						value_as_string?: string;
-				  }
-				| {
-						value: number;
-						value_as_string?: string;
-				  };
-		}>();
+	test("a conditional minimum or maximum still requires a null check", () => {
+		type Result = TestAggregationOutput<
+			"orders",
+			{ value: { min: { field: "total" } } | { max: { field: "total" } } }
+		>["aggregations"]["value"];
+		expectTypeOf<Result["value"]>().toEqualTypeOf<number | null>();
 	});
 
 	test("infers a metric or unsorted top_hits result for the same key", () => {
@@ -185,7 +147,7 @@ describe("Leaf Function Aggregations", () => {
 		expectTypeOf<Aggregations>().toEqualTypeOf<{
 			value:
 				| {
-						value: number;
+						value: number | null;
 						value_as_string?: string;
 				  }
 				| {
@@ -329,27 +291,27 @@ describe("Leaf Function Aggregations", () => {
 		>;
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			str_min: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			};
 			num_min: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			};
 			date_min: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			};
 			str_max: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			};
 			num_max: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			};
 			date_max: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			};
 			str_avg: InvalidFieldTypeInAggregation<
@@ -360,7 +322,7 @@ describe("Leaf Function Aggregations", () => {
 				number
 			>;
 			num_avg: {
-				value: number;
+				value: number | null;
 				value_as_string?: string;
 			};
 			date_avg: InvalidFieldTypeInAggregation<

@@ -31,7 +31,7 @@ describe("Bucket Sort Pipeline Aggregation", () => {
 					key: string | number;
 					key_as_string?: string;
 					doc_count: number;
-					avg_score: { value: number; value_as_string?: string };
+					avg_score: { value: number | null; value_as_string?: string };
 				}>;
 			};
 		}>();
