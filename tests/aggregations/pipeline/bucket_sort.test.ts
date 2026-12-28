@@ -129,4 +129,38 @@ describe("Bucket Sort Pipeline Aggregation", () => {
 		expectTypeOf<Buckets["length"]>().toEqualTypeOf<0 | 1>();
 		expectTypeOf<Buckets[number]["key"]>().toEqualTypeOf<"t-shirt" | "hat">();
 	});
+
+	test("a sibling bucket_selector preserves the sort limit", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				prices: {
+					range: { field: "price"; ranges: [{ to: 5 }, { from: 5 }] };
+					aggs: {
+						keep: {
+							bucket_selector: {
+								buckets_path: { count: "_count" };
+								script: "params.count > 0";
+							};
+						};
+						limit: { bucket_sort: { size: 1 } };
+					};
+				};
+			}
+		>["aggregations"]["prices"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<0 | 1>();
+	});
+
+	test("a large size cannot add buckets to the parent", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				groups: {
+					filters: { filters: [{ match_all: {} }, { match_all: {} }] };
+					aggs: { limit: { bucket_sort: { size: 10 } } };
+				};
+			}
+		>["aggregations"]["groups"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<0 | 1 | 2>();
+	});
 });
