@@ -317,4 +317,24 @@ describe("T-Test Aggregation", () => {
 			WithoutType["aggregations"]["without_type"]
 		>();
 	});
+
+	test("omits the formatted p-value for an insufficient sample", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				result: {
+					t_test: {
+						a: { field: "score" };
+						b: { field: "price" };
+						type: "paired";
+						format: "0.00";
+					};
+				};
+			}
+		>["aggregations"]["result"];
+		expectTypeOf<Result>().toEqualTypeOf<
+			| { value: number; value_as_string: string }
+			| { value: null; value_as_string?: never }
+		>();
+	});
 });

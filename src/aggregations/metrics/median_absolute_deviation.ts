@@ -1,4 +1,5 @@
 import type { ElasticsearchIndexes } from "../..";
+import type { MetricResult } from "../../types/metric-result";
 import type { AggregationFieldTypeResult } from "../helpers";
 
 /**
@@ -19,10 +20,7 @@ export type MedianAbsoluteDeviation<
 			Index,
 			Agg,
 			number,
-			{
-				value: number | null;
-				value_as_string?: string;
-			},
+			MetricResult<Agg["median_absolute_deviation"]>,
 			Field
 		>
 	: never;

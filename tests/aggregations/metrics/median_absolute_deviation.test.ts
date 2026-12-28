@@ -93,4 +93,19 @@ describe("Median Absolute Deviation Aggregation", () => {
 			>;
 		}>();
 	});
+
+	test("omits the formatted deviation for an empty field", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				result: {
+					median_absolute_deviation: { field: "score"; format: "0.00" };
+				};
+			}
+		>["aggregations"]["result"];
+		expectTypeOf<Result>().toEqualTypeOf<
+			| { value: number; value_as_string: string }
+			| { value: null; value_as_string?: never }
+		>();
+	});
 });
