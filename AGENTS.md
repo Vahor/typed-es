@@ -53,6 +53,14 @@ Keep one implementation file per aggregation in `src/aggregations/bucket`,
   their own files under `src/types/`.
 - Import internal helpers directly. Keep them out of the public exports.
 
+## Pull requests
+
+When opening or updating a PR, include **Before** and **After** in the body.
+Use the same example to show what was missing or failed, why it mattered,
+and what works now. For type changes, show the inferred types or diagnostics
+on both revisions. Mention the test or check that verifies the change.
+See the [example in CONTRIBUTING.md](CONTRIBUTING.md#pull-requests).
+
 ## Project Specifics
 
 - Uses Bun 1.4.5 as runtime and package manager (see `mise.toml`)
@@ -62,12 +70,17 @@ Keep one implementation file per aggregation in `src/aggregations/bucket`,
 - Write each changeset as a short, user-facing changelog entry. Use `patch`
   for fixes and `minor` for features. Confirm breaking changes with the
   maintainer before proposing a `major` release.
-- When adding an aggregation, update the README.md table.
+- Start the README with installation and one working search. Keep usage
+  examples and the full list of supported aggregations in the README.
+  Keep detailed usage notes with the examples they explain.
+- When adding an aggregation, link its Elasticsearch reference and type
+  tests in the appropriate README table. Keep each table alphabetical.
 - Use the full Elasticsearch aggregation name in `snake_case`. Mirror the
   implementation path in tests, e.g. `src/aggregations/bucket/terms.ts`
   and `tests/aggregations/bucket/terms.test.ts`. Extend the existing suite
   for each aggregation when a change affects several of them.
-- To add a new aggregation, you'll have to update lib.ts AggregationOutput type and probably NextAggsParentKey. Do not modify the other aggregation implementations unless requested.
+- Register aggregations that return their own result in `AggregationOutputMap`
+  in `src/lib.ts`. Keep unrelated implementations unchanged.
 - When implementing tests, add a base case that uses the documentation example.
 - Name tests so the subject and expected behavior are clear in test output.
   Use `describe` to group related cases by type or aggregation. Give each
