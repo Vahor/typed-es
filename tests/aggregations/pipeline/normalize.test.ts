@@ -29,10 +29,9 @@ describe("Normalize Pipeline Aggregation", () => {
 					key: number;
 					doc_count: number;
 					sales: { value: number; value_as_string?: string };
-					percent_of_total_sales: {
-						value: number | null;
-						value_as_string?: string;
-					};
+					percent_of_total_sales:
+						| { value: number; value_as_string: string }
+						| { value: null; value_as_string?: never };
 				}>;
 			};
 		}>();

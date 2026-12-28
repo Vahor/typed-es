@@ -68,4 +68,24 @@ describe("Bucket Script Pipeline Aggregation", () => {
 		>["aggregations"]["monthly"]["buckets"][number]["ratio"];
 		expectTypeOf<NonNullable<Ratio>["value"]>().toEqualTypeOf<number | null>();
 	});
+
+	test("distinguishes skipped buckets from null and formatted script results", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				result: {
+					bucket_script: {
+						buckets_path: { count: "_count" };
+						script: "1 / params.count";
+						format: "0.00";
+					};
+				};
+			}
+		>["aggregations"]["result"];
+		expectTypeOf<Result>().toEqualTypeOf<
+			| { value: number; value_as_string: string }
+			| { value: null; value_as_string?: never }
+			| undefined
+		>();
+	});
 });
