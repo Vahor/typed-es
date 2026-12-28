@@ -92,7 +92,9 @@ export const testQueries = {
 
 export type TestAggregationOutput<
 	Index extends keyof CustomIndexes,
-	Aggregation extends TypedSearchRequest<CustomIndexes>["aggregations"],
+	Aggregation extends NonNullable<
+		TypedSearchRequest<CustomIndexes>["aggregations"]
+	>,
 > = {
 	aggregations: TypedSearchResponse<
 		{

@@ -140,7 +140,6 @@ describe("Composite Aggregations", () => {
 			aggs: {
 				pagination: {
 					composite: {
-						after: undefined,
 						sources: [
 							{ entity: { terms: { field: "entity_id" } } },
 							{ key2: { terms: { field: "score" } } },
