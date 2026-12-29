@@ -2,387 +2,83 @@
 
 ## 1.1.0
 
-### Minor Changes
-
-- [#509](https://github.com/Vahor/typed-es/pull/509) [`594502c`](https://github.com/Vahor/typed-es/commit/594502cc2a5f0ad09c0bfdf4e122504f081d0b9d) Thanks [@Vahor](https://github.com/Vahor)! - Suggest valid fields with `AggregationField` and clarify aggregation errors.
-
-- [#519](https://github.com/Vahor/typed-es/pull/519) [`ccc0cc1`](https://github.com/Vahor/typed-es/commit/ccc0cc133bf0ac3e2e382b1ad54c6bbb9863cf96) Thanks [@Vahor](https://github.com/Vahor)! - Reuse filters and aggregation arrays declared with `as const`.
-
-- [#511](https://github.com/Vahor/typed-es/pull/511) [`f7d0ada`](https://github.com/Vahor/typed-es/commit/f7d0adadcfb1b0b0771ed674949b3a934a7db9de) Thanks [@Vahor](https://github.com/Vahor)! - Accept a single field or wildcard in `_source`, `includes` and `excludes`.
-
-### Patch Changes
-
-- [#664](https://github.com/Vahor/typed-es/pull/664) [`b20d387`](https://github.com/Vahor/typed-es/commit/b20d38738071410a06a4be7f30ef526fb2c6f819) Thanks [@Vahor](https://github.com/Vahor)! - Reuse the inferred field type when checking aggregation inputs.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 44,162 | 44,066 | 96 |
-  | Library and tests | 763,844 | 761,788 | 2,056 |
-
-- [#667](https://github.com/Vahor/typed-es/pull/667) [`4e620e5`](https://github.com/Vahor/typed-es/commit/4e620e5cd38c93b3dad711874bcad1f81bcdecdb) Thanks [@Vahor](https://github.com/Vahor)! - Remove unused defaults from aggregation field and precision checks.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 43,610 | 43,544 | 66 |
-  | Library and tests | 758,290 | 758,224 | 66 |
-
-- [#654](https://github.com/Vahor/typed-es/pull/654) [`a988dff`](https://github.com/Vahor/typed-es/commit/a988dff83d2c6237203a0b7340ab8108976616a6) Thanks [@Vahor](https://github.com/Vahor)! - Keep all possible result lengths when `top_metrics.size` or
-  `variable_width_histogram.buckets` is a union such as `1 | 3`.
-
-- [#666](https://github.com/Vahor/typed-es/pull/666) [`6736548`](https://github.com/Vahor/typed-es/commit/6736548509e32a068afb5d132a591938d819810c) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations when inferring aggregation results.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 44,162 | 43,953 | 209 |
-  | Library and tests | 763,844 | 761,571 | 2,273 |
-
-- [#668](https://github.com/Vahor/typed-es/pull/668) [`13219f7`](https://github.com/Vahor/typed-es/commit/13219f777d6efe7a7f54e6807261e646e7d1e9fd) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations when checking aggregation field types.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 43,610 | 43,430 | 180 |
-  | Library and tests | 758,290 | 756,821 | 1,469 |
-
-- [#646](https://github.com/Vahor/typed-es/pull/646) [`e2a0e4d`](https://github.com/Vahor/typed-es/commit/e2a0e4de803fe5c7f587809263ddf41b6b5740c5) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations when listing fields across all indexes.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 64,422 | 63,840 | 582 |
-  | Library and tests | 846,576 | 825,788 | 20,788 |
-
-- [#656](https://github.com/Vahor/typed-es/pull/656) [`28ba01b`](https://github.com/Vahor/typed-es/commit/28ba01bb6b3d51b22b7a878986bd80d48165ea0e) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations when matching `_source` paths across all indexes.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 62,632 | 48,423 | 14,209 |
-  | Library and tests | 822,882 | 809,936 | 12,946 |
-
-- [#616](https://github.com/Vahor/typed-es/pull/616) [`1a9c130`](https://github.com/Vahor/typed-es/commit/1a9c13092868b64dfef42017b4fcf200e2511094) Thanks [@Vahor](https://github.com/Vahor)! - Flag unsupported scrolling in async search submissions.
-
-- [#612](https://github.com/Vahor/typed-es/pull/612) [`2a2e7f0`](https://github.com/Vahor/typed-es/commit/2a2e7f03b7f7feb7587e89db83218f28e58e1e89) Thanks [@Vahor](https://github.com/Vahor)! - Allow a null `bucket_correlation` value when the variance is zero.
-
-- [#614](https://github.com/Vahor/typed-es/pull/614) [`d3177d8`](https://github.com/Vahor/typed-es/commit/d3177d82dc62367d62d842f7f798ae7dde555a0b) Thanks [@Vahor](https://github.com/Vahor)! - Allow `"NaN"` for small samples in `bucket_count_ks_test` results.
-
-- [#607](https://github.com/Vahor/typed-es/pull/607) [`4d13015`](https://github.com/Vahor/typed-es/commit/4d1301526e81b101e6d3ee1086edd566d2a7033c) Thanks [@Vahor](https://github.com/Vahor)! - Allow null values from non-finite `bucket_script` calculations.
-
-- [#608](https://github.com/Vahor/typed-es/pull/608) [`1eb9576`](https://github.com/Vahor/typed-es/commit/1eb9576fd79020691916b14934d8cc2c8fd4bd82) Thanks [@Vahor](https://github.com/Vahor)! - Limit `bucket_sort` results to the available parent buckets.
-
-- [#586](https://github.com/Vahor/typed-es/pull/586) [`dd569fd`](https://github.com/Vahor/typed-es/commit/dd569fd3ebbb6bea1bd602eb28809d084f946093) Thanks [@Vahor](https://github.com/Vahor)! - Accept JavaScript `Date` bounds in `date_range` requests.
-
-- [#606](https://github.com/Vahor/typed-es/pull/606) [`91e8140`](https://github.com/Vahor/typed-es/commit/91e8140d3b49108e24bfbcdbeb3b5de30d31be45) Thanks [@Vahor](https://github.com/Vahor)! - Flag negative `sigma` values in `extended_stats` and `extended_stats_bucket`.
-
-- [#617](https://github.com/Vahor/typed-es/pull/617) [`0b93c2a`](https://github.com/Vahor/typed-es/commit/0b93c2a10c2d6add3d7567d9acda2cda5a001d63) Thanks [@Vahor](https://github.com/Vahor)! - Allow `include_unmapped` in field requests.
-
-- [#615](https://github.com/Vahor/typed-es/pull/615) [`b6d2717`](https://github.com/Vahor/typed-es/commit/b6d27172039718476daf4351c94d698a211dc4b3) Thanks [@Vahor](https://github.com/Vahor)! - Preserve the status and hits of successful `msearch` items.
-
-- [#591](https://github.com/Vahor/typed-es/pull/591) [`074a9c1`](https://github.com/Vahor/typed-es/commit/074a9c18254f94857886e5755b3831bc055dd30e) Thanks [@Vahor](https://github.com/Vahor)! - Include `shard_seed` in `random_sampler` results when requested.
-
-- [#610](https://github.com/Vahor/typed-es/pull/610) [`e8393bc`](https://github.com/Vahor/typed-es/commit/e8393bcac2686ac5dde8e19c2bdeb1fa64aa3fc2) Thanks [@Vahor](https://github.com/Vahor)! - Include `value_as_string` for formatted bucket sums and return `null`
-  without a label on overflow.
-
-- [#561](https://github.com/Vahor/typed-es/pull/561) [`79b8de7`](https://github.com/Vahor/typed-es/commit/79b8de7cd60197fceb282596e6a8ec3fe3bc1d86) Thanks [@Vahor](https://github.com/Vahor)! - Infer possible automatic date histogram intervals from the minimum interval.
-
-- [#537](https://github.com/Vahor/typed-es/pull/537) [`636ccb7`](https://github.com/Vahor/typed-es/commit/636ccb7c58841483ffed8eea80b7576bc6c95509) Thanks [@Vahor](https://github.com/Vahor)! - Handle non-finite strings in empty `boxplot` results.
-
-- [#670](https://github.com/Vahor/typed-es/pull/670) [`7ec13db`](https://github.com/Vahor/typed-es/commit/7ec13db4b17f7716a12cc1c634ef618f83202a6c) Thanks [@Vahor](https://github.com/Vahor)! - Simplify the inferred `bucket_correlation` result type.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 43,610 | 43,608 | 2 |
-  | Library and tests | 758,290 | 758,254 | 36 |
-
-- [#562](https://github.com/Vahor/typed-es/pull/562) [`f67197c`](https://github.com/Vahor/typed-es/commit/f67197c10943573e76ef0bad1fd39503dbc5a8b3) Thanks [@Vahor](https://github.com/Vahor)! - Infer `min_bucket` and `max_bucket` keys from the referenced aggregation.
-
-- [#495](https://github.com/Vahor/typed-es/pull/495) [`5911e92`](https://github.com/Vahor/typed-es/commit/5911e92978ed182b84ae35160fd22bfabb4e9fcb) Thanks [@Vahor](https://github.com/Vahor)! - Use `bun check` for type checking and pin Bun 1.4.5 and Node 26 with mise.
-
-- [#545](https://github.com/Vahor/typed-es/pull/545) [`72cf907`](https://github.com/Vahor/typed-es/commit/72cf907b043b76f7d6f070aa275923d5203ffc0a) Thanks [@Vahor](https://github.com/Vahor)! - Allow `undefined` for aggregations omitted by a conditional query.
-
-- [#558](https://github.com/Vahor/typed-es/pull/558) [`68dd948`](https://github.com/Vahor/typed-es/commit/68dd948402c6b1a4c959f7d4bf32eb9113f9a2cd) Thanks [@Vahor](https://github.com/Vahor)! - Keep date formats in histogram keys and composite pagination keys.
-
-- [#629](https://github.com/Vahor/typed-es/pull/629) [`64f202c`](https://github.com/Vahor/typed-es/commit/64f202c969afe9ec9e961fe0bd7ed5a069df7c54) Thanks [@Vahor](https://github.com/Vahor)! - Read aggregation diagnostics directly from the inferred result type instead of its `error` field.
-
-- [#497](https://github.com/Vahor/typed-es/pull/497) [`f8187b6`](https://github.com/Vahor/typed-es/commit/f8187b6dc0a1733b1cfe898fb4aef0130a19052a) Thanks [@Vahor](https://github.com/Vahor)! - Support `@elastic/elasticsearch` and `@elastic/transport` 8 and 9 as peers.
-
-- [#536](https://github.com/Vahor/typed-es/pull/536) [`a7b051f`](https://github.com/Vahor/typed-es/commit/a7b051f395931a422672dd1e1d79c660fc8342a3) Thanks [@Vahor](https://github.com/Vahor)! - Allow `sum_of_squares` to be `null` for empty statistics.
-
-- [#555](https://github.com/Vahor/typed-es/pull/555) [`46c0ef6`](https://github.com/Vahor/typed-es/commit/46c0ef6136dffc6dc9e811754b379a1ee265b030) Thanks [@Vahor](https://github.com/Vahor)! - Infer ordered date ranges with exact epoch bounds and formatted keys.
-
-- [#512](https://github.com/Vahor/typed-es/pull/512) [`069ca31`](https://github.com/Vahor/typed-es/commit/069ca3183435b207a90187f250b159b19e8899fe) Thanks [@Vahor](https://github.com/Vahor)! - Limit `adjacency_matrix` keys to filter names and sorted pairs.
-
-- [#516](https://github.com/Vahor/typed-es/pull/516) [`21d6665`](https://github.com/Vahor/typed-es/commit/21d6665426355b4896135f2b8a38466ae2d6bf88) Thanks [@Vahor](https://github.com/Vahor)! - Infer all possible results when an aggregation name is reused across branches.
-
-- [#519](https://github.com/Vahor/typed-es/pull/519) [`e456521`](https://github.com/Vahor/typed-es/commit/e4565216cbb2c7e29a79cef795d2a88c96ce9d20) Thanks [@Vahor](https://github.com/Vahor)! - Mark `after_key` as optional in `composite` results.
-
-- [#528](https://github.com/Vahor/typed-es/pull/528) [`ebbf515`](https://github.com/Vahor/typed-es/commit/ebbf515f3b689bceb4dea12bc942275a00c17171) Thanks [@Vahor](https://github.com/Vahor)! - Support `Date` fields and numeric bounds in date aggregations.
-
-- [#524](https://github.com/Vahor/typed-es/pull/524) [`2342037`](https://github.com/Vahor/typed-es/commit/2342037b0347191863d34c06258579c72613f806) Thanks [@Vahor](https://github.com/Vahor)! - Allow `null` for empty `weighted_avg`, `t_test`, `median_absolute_deviation`,
-  `avg_bucket`, `min_bucket` and `max_bucket` results.
-
-- [#509](https://github.com/Vahor/typed-es/pull/509) [`594502c`](https://github.com/Vahor/typed-es/commit/594502cc2a5f0ad09c0bfdf4e122504f081d0b9d) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations for nested fields and open dictionaries.
-
-- [#513](https://github.com/Vahor/typed-es/pull/513) [`eb56b9c`](https://github.com/Vahor/typed-es/commit/eb56b9cae9fcc18470c734c53ac07b86c48e7756) Thanks [@Vahor](https://github.com/Vahor)! - Infer up to 10 buckets by default for `variable_width_histogram`.
-
-- [#521](https://github.com/Vahor/typed-es/pull/521) [`e86aa7e`](https://github.com/Vahor/typed-es/commit/e86aa7effb32a4d4296f393c62e47d167c371f9c) Thanks [@Vahor](https://github.com/Vahor)! - Use array element types for `frequent_item_sets` keys.
-
-- [#515](https://github.com/Vahor/typed-es/pull/515) [`3336135`](https://github.com/Vahor/typed-es/commit/3336135c314a7505cb74b48de892438cd4e851b8) Thanks [@Vahor](https://github.com/Vahor)! - Infer numeric metrics from scripts and multivalued fields.
-
-- [#517](https://github.com/Vahor/typed-es/pull/517) [`33d368f`](https://github.com/Vahor/typed-es/commit/33d368ffec0c2d4db340780ae4d1ad15bb15f936) Thanks [@Vahor](https://github.com/Vahor)! - Keep `multi_terms` bucket keys in the requested field order.
-
-- [#520](https://github.com/Vahor/typed-es/pull/520) [`fda975b`](https://github.com/Vahor/typed-es/commit/fda975b9a5a7a5bfeb417764da8e1aad9e57d7f9) Thanks [@Vahor](https://github.com/Vahor)! - Infer the default or custom key for the extra bucket in named `filters`.
-
-- [#522](https://github.com/Vahor/typed-es/pull/522) [`db2278e`](https://github.com/Vahor/typed-es/commit/db2278eba2c8231e11936d19f4e001350cc83e33) Thanks [@Vahor](https://github.com/Vahor)! - Handle `null` percentile values and use numeric keys with `keyed: false`.
-
-- [#525](https://github.com/Vahor/typed-es/pull/525) [`1b55f07`](https://github.com/Vahor/typed-es/commit/1b55f07938b3f2fb56220968422f2de574646488) Thanks [@Vahor](https://github.com/Vahor)! - Allow missing `derivative`, `serial_diff` and `bucket_script` results.
-
-- [#527](https://github.com/Vahor/typed-es/pull/527) [`06b7db2`](https://github.com/Vahor/typed-es/commit/06b7db2865b64c0ee4821d2ec9bc98c9d8aec11a) Thanks [@Vahor](https://github.com/Vahor)! - Infer formatted `range` bounds and `histogram` keys when `format` is set.
-
-- [#514](https://github.com/Vahor/typed-es/pull/514) [`3feb018`](https://github.com/Vahor/typed-es/commit/3feb018fac1b7d3621bd8fb72083bea9098208fd) Thanks [@Vahor](https://github.com/Vahor)! - Accept small `random_sampler` probabilities such as `1e-7`.
-
-- [#526](https://github.com/Vahor/typed-es/pull/526) [`165815b`](https://github.com/Vahor/typed-es/commit/165815b0f7e4ba88073c378fe9eae89a33bd4192) Thanks [@Vahor](https://github.com/Vahor)! - Check for missing bounds and centroids when a spatial aggregation has no data.
-
-- [#523](https://github.com/Vahor/typed-es/pull/523) [`cdfc633`](https://github.com/Vahor/typed-es/commit/cdfc633cf77a4c4c7d87e983dc0830b52f1fdaf7) Thanks [@Vahor](https://github.com/Vahor)! - Handle `null` statistics for empty buckets or insufficient samples.
-
-- [#517](https://github.com/Vahor/typed-es/pull/517) [`33d368f`](https://github.com/Vahor/typed-es/commit/33d368ffec0c2d4db340780ae4d1ad15bb15f936) Thanks [@Vahor](https://github.com/Vahor)! - Infer `terms`, `rare_terms` and `significant_terms` keys from the field type.
-
-- [#530](https://github.com/Vahor/typed-es/pull/530) [`04ddd55`](https://github.com/Vahor/typed-es/commit/04ddd5525f035667eb91aab98fdb9a532995821d) Thanks [@Vahor](https://github.com/Vahor)! - Allow `_source` to be absent in `top_hits` when disabled.
-
-- [#554](https://github.com/Vahor/typed-es/pull/554) [`0a4c236`](https://github.com/Vahor/typed-es/commit/0a4c2367adced752d30fb990b6a0f9eeee8e5c46) Thanks [@Vahor](https://github.com/Vahor)! - Infer one bucket per anonymous filter and include the optional other bucket.
-
-- [#556](https://github.com/Vahor/typed-es/pull/556) [`2f43469`](https://github.com/Vahor/typed-es/commit/2f43469958c0956d3da8e2fab70a18d3792b1895) Thanks [@Vahor](https://github.com/Vahor)! - Infer named filters in key order with `keyed: false`, then the other bucket.
-
-- [#630](https://github.com/Vahor/typed-es/pull/630) [`d0ea59e`](https://github.com/Vahor/typed-es/commit/d0ea59eb9ed54ffb1564d50a75a1be05ee99a296) Thanks [@Vahor](https://github.com/Vahor)! - Infer formatted running totals and counts. A running sum that overflows
-  returns `null` without a label.
-
-- [#632](https://github.com/Vahor/typed-es/pull/632) [`2631728`](https://github.com/Vahor/typed-es/commit/26317283029d2fd3c8e5f45a6741be2dfce60250) Thanks [@Vahor](https://github.com/Vahor)! - Include formatted bucket averages, minima and maxima only when a value exists.
-
-- [#634](https://github.com/Vahor/typed-es/pull/634) [`e37624d`](https://github.com/Vahor/typed-es/commit/e37624d104175623fd1a77727a904a7ffed1302c) Thanks [@Vahor](https://github.com/Vahor)! - Infer formatted median absolute deviations and t-test results when a value exists.
-
-- [#633](https://github.com/Vahor/typed-es/pull/633) [`dbb9cfa`](https://github.com/Vahor/typed-es/commit/dbb9cfa745ccc1758de53448802d74299ec9646d) Thanks [@Vahor](https://github.com/Vahor)! - Narrow formatted `bucket_script` and `normalize` results when the value is non-null.
-
-- [#631](https://github.com/Vahor/typed-es/pull/631) [`22c9e54`](https://github.com/Vahor/typed-es/commit/22c9e54d167f4f6d1f7d7f95695001a0672cbb11) Thanks [@Vahor](https://github.com/Vahor)! - Distinguish formatted `serial_diff` values, overflow and missing lags.
-
-- [#635](https://github.com/Vahor/typed-es/pull/635) [`58ff363`](https://github.com/Vahor/typed-es/commit/58ff363b08b5baaa2941c3cb8719497a716a321e) Thanks [@Vahor](https://github.com/Vahor)! - Infer formatted statistics and deviation bounds for metrics and buckets.
-  Empty results omit all labels, including the sum label.
-
-- [#661](https://github.com/Vahor/typed-es/pull/661) [`81a8d50`](https://github.com/Vahor/typed-es/commit/81a8d506e8368c7be7546bc6ab2b24739b0d17a9) Thanks [@Vahor](https://github.com/Vahor)! - Simplify how TypeScript infers `fields` and `docvalue_fields` results.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 45,705 | 45,696 | 9 |
-  | Library and tests | 779,937 | 766,995 | 12,942 |
-
-- [#559](https://github.com/Vahor/typed-es/pull/559) [`a2173ad`](https://github.com/Vahor/typed-es/commit/a2173ad8a9067bf63699bd7443e0f136f15c0ce9) Thanks [@Vahor](https://github.com/Vahor)! - Infer top hit sort tuples from the requested fields and score order.
-
-- [#576](https://github.com/Vahor/typed-es/pull/576) [`72dd50a`](https://github.com/Vahor/typed-es/commit/72dd50a82a69f26aadb8a36754c8278137eb2085) Thanks [@Vahor](https://github.com/Vahor)! - Infer `undefined` or `-1` for `hits.total` when hit tracking is disabled.
-
-- [#676](https://github.com/Vahor/typed-es/pull/676) [`0199609`](https://github.com/Vahor/typed-es/commit/019960959986976608f34c3e7bb6e5b7d90249e2) Thanks [@Vahor](https://github.com/Vahor)! - Infer `_source` as `undefined` when stored fields or nonempty script fields
-  disable automatic source loading. Explicit source selections still apply.
-
-- [#653](https://github.com/Vahor/typed-es/pull/653) [`fbbacc0`](https://github.com/Vahor/typed-es/commit/fbbacc00949041b50df4f1bd4e2473a8ea6675e6) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations when reading index names from arrays.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 62,765 | 62,627 | 138 |
-  | Library and tests | 819,438 | 819,169 | 269 |
-
-- [#560](https://github.com/Vahor/typed-es/pull/560) [`2951829`](https://github.com/Vahor/typed-es/commit/2951829df5ab77a9355522051200a647e348fc14) Thanks [@Vahor](https://github.com/Vahor)! - Infer the response order of calendar date and IPv4 ranges.
-
-- [#662](https://github.com/Vahor/typed-es/pull/662) [`935df3b`](https://github.com/Vahor/typed-es/commit/935df3b19506707af43b1e9523391a67a837c68f) Thanks [@Vahor](https://github.com/Vahor)! - Reuse the same bucket type for keyed and unkeyed `ip_prefix` results.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 44,408 | 44,162 | 246 |
-  | Library and tests | 764,242 | 763,844 | 398 |
-
-- [#551](https://github.com/Vahor/typed-es/pull/551) [`965ec1f`](https://github.com/Vahor/typed-es/commit/965ec1f61aa05abad92acc29564c560395707181) Thanks [@Vahor](https://github.com/Vahor)! - Infer the IPv4 netmask from the requested prefix length.
-
-- [#672](https://github.com/Vahor/typed-es/pull/672) [`371ba6e`](https://github.com/Vahor/typed-es/commit/371ba6e37dd6377e2df5da9b47722dc8bf0c0a27) Thanks [@Vahor](https://github.com/Vahor)! - Infer `bucket_count_ks_test` results directly from the requested alternatives.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 43,331 | 43,315 | 16 |
-  | Library and tests | 755,932 | 755,862 | 70 |
-
-- [#560](https://github.com/Vahor/typed-es/pull/560) [`57de501`](https://github.com/Vahor/typed-es/commit/57de5010f1396446623e0a425d020c5ac39ef038) Thanks [@Vahor](https://github.com/Vahor)! - Infer IPv4 network addresses for whole-octet masks and omit open IPv6 bounds.
-
-- [#652](https://github.com/Vahor/typed-es/pull/652) [`75fafa9`](https://github.com/Vahor/typed-es/commit/75fafa9e8b6c82c8c8f3f883db3a04e58094e0b4) Thanks [@Vahor](https://github.com/Vahor)! - Preserve filter names and pair keys in `min_bucket` and `max_bucket` results
-  that reference an `adjacency_matrix`.
-
-- [#541](https://github.com/Vahor/typed-es/pull/541) [`0311ce3`](https://github.com/Vahor/typed-es/commit/0311ce39997e44afc3075b97f7a03ca1dc4d6a49) Thanks [@Vahor](https://github.com/Vahor)! - Keep `meta` paired with the matching aggregation result.
-
-- [#557](https://github.com/Vahor/typed-es/pull/557) [`b080d58`](https://github.com/Vahor/typed-es/commit/b080d582732893a414846b2ce5e4726569caca1c) Thanks [@Vahor](https://github.com/Vahor)! - Infer scalar top metrics, their sort value and the requested result limit.
-
-- [#575](https://github.com/Vahor/typed-es/pull/575) [`633a58f`](https://github.com/Vahor/typed-es/commit/633a58ff6b2f20aaf80ed5f5a4c4f1bc094bd576) Thanks [@Vahor](https://github.com/Vahor)! - Keep the number of `msearch` results open for dynamic search arrays.
-
-- [#644](https://github.com/Vahor/typed-es/pull/644) [`9094795`](https://github.com/Vahor/typed-es/commit/90947958580c23ce13d09b17338c8dee69734878) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations when inferring `msearch` responses.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 64,700 | 64,531 | 169 |
-  | Library and tests | 848,305 | 847,789 | 516 |
-
-- [#563](https://github.com/Vahor/typed-es/pull/563) [`976e05c`](https://github.com/Vahor/typed-es/commit/976e05cc2ad5882795df4f679a9b9b8c02b23a4f) Thanks [@Vahor](https://github.com/Vahor)! - Keep formatted multi-term keys as strings and infer their joined labels.
-
-- [#655](https://github.com/Vahor/typed-es/pull/655) [`c9c7e87`](https://github.com/Vahor/typed-es/commit/c9c7e8745ac57c90a97d7176bf1c903159150fa2) Thanks [@Vahor](https://github.com/Vahor)! - Infer histogram keys for built-in date formats such as `year_month`,
-  including composite pagination keys and `min_bucket` and `max_bucket` results.
-
-- [#642](https://github.com/Vahor/typed-es/pull/642) [`a646231`](https://github.com/Vahor/typed-es/commit/a646231154013390e557d23992bdcf1f13bfbf23) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations when selecting nested `_source` fields.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 64,700 | 64,632 | 68 |
-  | Library and tests | 848,305 | 847,142 | 1,163 |
-
-- [#626](https://github.com/Vahor/typed-es/pull/626) [`257a8f1`](https://github.com/Vahor/typed-es/commit/257a8f181e96e22ee433d05f83cb62546e7e7712) Thanks [@Vahor](https://github.com/Vahor)! - Handle `null` for empty `avg`, `min` and `max` results, even on required fields.
-
-- [#660](https://github.com/Vahor/typed-es/pull/660) [`7707eb7`](https://github.com/Vahor/typed-es/commit/7707eb7ab31c90daf71fc1000a9abec10caeec45) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations for `fields` inside arrays of objects.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 45,705 | 44,417 | 1,288 |
-  | Library and tests | 779,937 | 777,365 | 2,572 |
-
-- [#542](https://github.com/Vahor/typed-es/pull/542) [`1bdcb4c`](https://github.com/Vahor/typed-es/commit/1bdcb4ce85a4b53d9e7802fb5429b2454405ca88) Thanks [@Vahor](https://github.com/Vahor)! - Infer unkeyed percentiles and percentile ranks in numeric order.
-
-- [#540](https://github.com/Vahor/typed-es/pull/540) [`ebc9a59`](https://github.com/Vahor/typed-es/commit/ebc9a59aec84ea329cdadc09159ae2f0d91a0efb) Thanks [@Vahor](https://github.com/Vahor)! - Allow `null` values in `derivative`, `normalize` and `moving_fn` results.
-
-- [#544](https://github.com/Vahor/typed-es/pull/544) [`27d721f`](https://github.com/Vahor/typed-es/commit/27d721f7933421a3913beeaa0e4dd8d15eec7345) Thanks [@Vahor](https://github.com/Vahor)! - Show the valid grid precision range in a single error message.
-
-- [#535](https://github.com/Vahor/typed-es/pull/535) [`bfde125`](https://github.com/Vahor/typed-es/commit/bfde125c170c2f7498c9454a1b1d0df335ad39cd) Thanks [@Vahor](https://github.com/Vahor)! - Use query interfaces without adding a string index signature.
-
-- [#648](https://github.com/Vahor/typed-es/pull/648) [`332dbb1`](https://github.com/Vahor/typed-es/commit/332dbb1fc5c3302695be50168edd24a2b48159b3) Thanks [@Vahor](https://github.com/Vahor)! - Fix `range` keys when a bound can be an integer or a decimal.
-  For example, `to: 10 | 12.5` now gives `"*-10.0" | "*-12.5"`.
-
-- [#543](https://github.com/Vahor/typed-es/pull/543) [`6b755a3`](https://github.com/Vahor/typed-es/commit/6b755a37f3c300f93556be561b8a5d79e1f7fa01) Thanks [@Vahor](https://github.com/Vahor)! - Infer range buckets in ascending order by lower and upper bounds.
-
-- [#552](https://github.com/Vahor/typed-es/pull/552) [`b193fb5`](https://github.com/Vahor/typed-es/commit/b193fb5afc96de68301afd754b1883681848a3e5) Thanks [@Vahor](https://github.com/Vahor)! - Reflect pipeline filtering and sorting in `range`, `date_range` and `ip_range`.
-
-- [#640](https://github.com/Vahor/typed-es/pull/640) [`c1a28c4`](https://github.com/Vahor/typed-es/commit/c1a28c47272a2c16fea00a33473da76fa8940f92) Thanks [@Vahor](https://github.com/Vahor)! - Remove `PipelineAggregations.BucketSelector`. Replace direct uses with `never`.
+### Upgrade notes
+
+- Handle a null `value` from `avg`, `min` or `max` when no documents match,
+  even for required fields. Empty `stats` buckets can also have `avg: null`.
+- Aggregation diagnostics now appear directly on the inferred result type.
+  Drop the final `["error"]` from `Result["aggregations"]["by_brand"]["error"]`.
+- Replace direct uses of `PipelineAggregations.BucketSelector` with `never`.
   Existing `bucket_selector` queries still filter their parent buckets.
+- With `stored_fields` or nonempty `script_fields`, hits can omit `_source`.
+  Set `_source: true` to fetch the document or select fields explicitly.
 
-- [#539](https://github.com/Vahor/typed-es/pull/539) [`2da25a4`](https://github.com/Vahor/typed-es/commit/2da25a4f41a498bcb7f8698d75b3c1474d5830c2) Thanks [@Vahor](https://github.com/Vahor)! - Preserve the requested `seed` and `probability` in `random_sampler` results.
+### New features
 
-- [#538](https://github.com/Vahor/typed-es/pull/538) [`5370411`](https://github.com/Vahor/typed-es/commit/537041139e6ccfbba94e421f95421e8ffe807e48) Thanks [@Vahor](https://github.com/Vahor)! - Allow script-only `avg`, `min` and `max` to return `null`.
+- Use `AggregationField<"products", Indexes>` for field suggestions when
+  writing aggregations. Diagnostics now identify invalid fields and types.
+- Reuse filters and aggregation arrays declared with `as const`. Pass a
+  single field or wildcard to `_source`, `includes` or `excludes`.
+- Typed ES supports versions 8.x and 9.x of `@elastic/elasticsearch` and
+  `@elastic/transport`.
 
-- [#669](https://github.com/Vahor/typed-es/pull/669) [`afdd234`](https://github.com/Vahor/typed-es/commit/afdd234135f2a0c9aaeb05e7b82c3b6f6991e1f5) Thanks [@Vahor](https://github.com/Vahor)! - Simplify how TypeScript infers search and multi-search responses.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 43,610 | 43,579 | 31 |
-  | Library and tests | 758,290 | 757,503 | 787 |
+### Search improvements
 
-- [#657](https://github.com/Vahor/typed-es/pull/657) [`88f5623`](https://github.com/Vahor/typed-es/commit/88f56237c1e54fee8651b6426b3332bc31131a02) Thanks [@Vahor](https://github.com/Vahor)! - Skip unrequested fields and aggregations when inferring search responses.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 62,632 | 60,820 | 1,812 |
-  | Library and tests | 822,882 | 794,094 | 28,788 |
+- A dynamic `_source` string infers a partial document. An empty list
+  selects the full document. Field requests also accept `include_unmapped`.
+- `msearch` preserves each successful response's status and hits. For
+  dynamically generated searches, `responses.length` is `number`.
+- With `track_total_hits: false`, `hits.total` is `undefined` by default
+  and `-1` with `rest_total_hits_as_int: true`.
+- Combine built-in sorts with mapped fields. TypeScript flags `scroll` on
+  async search submissions.
 
-- [#645](https://github.com/Vahor/typed-es/pull/645) [`fd7e364`](https://github.com/Vahor/typed-es/commit/fd7e3644a3ae931f4d8c36a07098fd65a118d441) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations when inferring search responses.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 64,422 | 64,326 | 96 |
-  | Library and tests | 846,576 | 843,650 | 2,926 |
+### Aggregation fixes
 
-- [#577](https://github.com/Vahor/typed-es/pull/577) [`d6ae53e`](https://github.com/Vahor/typed-es/commit/d6ae53e2656117dd70cad5d1f87709235c7f00e9) Thanks [@Vahor](https://github.com/Vahor)! - Allow built-in Elasticsearch sorts alongside mapped fields.
+- `terms` keeps string literal keys. `multi_terms` preserves field order.
+  Check for `after_key` before requesting the next `composite` page.
+- With `keyed: false`, `percentiles` and `percentile_ranks` infer numeric
+  order. For example, `[99, 25, 90.5]` yields `[25, 90.5, 99]`.
+- `range` orders buckets by lower bound, then upper bound. TypeScript infers
+  the exact range and percentile order for up to 16 fixed decimal entries.
+- Date histograms and ranges preserve formatted keys. `ip_prefix` infers
+  IPv4 netmasks from the prefix length.
+- `top_hits` preserves selected fields and sort order. `top_metrics` respects
+  the requested size. Conditional aggregations can be `undefined`.
+- Formatted statistics omit labels on empty input. Pipeline results can be
+  missing when there is no previous bucket or a script skips a value.
 
-- [#658](https://github.com/Vahor/typed-es/pull/658) [`926f24e`](https://github.com/Vahor/typed-es/commit/926f24ee2b120c74c0da47b70335b272bee4b14a) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations when checking `_source` filters.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 62,632 | 61,668 | 964 |
-  | Library and tests | 822,882 | 821,597 | 1,285 |
+### Performance
 
-- [#671](https://github.com/Vahor/typed-es/pull/671) [`8a308eb`](https://github.com/Vahor/typed-es/commit/8a308eb6ed8a4493e2d2e34e6c932363982f1d8b) Thanks [@Vahor](https://github.com/Vahor)! - Reuse field list inference for `_source` and its include and exclude filters.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 43,331 | 43,266 | 65 |
-  | Library and tests | 755,932 | 755,374 | 558 |
+We measured type instantiations on identical inputs with TypeScript 7.0.2
+and `@elastic/elasticsearch` 8.19.2. Both runs used `--singleThreaded`.
 
-- [#649](https://github.com/Vahor/typed-es/pull/649) [`bdfa3f1`](https://github.com/Vahor/typed-es/commit/bdfa3f1963adc7fc47658ded52860b8e08a427ea) Thanks [@Vahor](https://github.com/Vahor)! - Skip field variant lookups when inferring `_source`.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 63,580 | 63,520 | 60 |
-  | Library and tests | 823,462 | 822,910 | 552 |
+| Project | 1.0.3 | 1.1.0 | Reduction |
+| --- | ---: | ---: | ---: |
+| 1.0.3 search example | 259,190 | 40,933 | 84.21% |
+| Library and 21 unchanged test files | 330,326 | 95,630 | 71.05% |
 
-- [#548](https://github.com/Vahor/typed-es/pull/548) [`0e5da70`](https://github.com/Vahor/typed-es/commit/0e5da7036992abbeb40f7791644710d651a01a18) Thanks [@Vahor](https://github.com/Vahor)! - Infer a partial document for dynamic `_source` and a full one for `_source: []`.
+<details>
+<summary>Pull requests by topic</summary>
 
-- [#651](https://github.com/Vahor/typed-es/pull/651) [`0dcc81b`](https://github.com/Vahor/typed-es/commit/0dcc81b43a2fc6dbe99a9196b92550fea05021d2) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations when resolving index names and nested fields.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 63,580 | 62,781 | 799 |
-  | Library and tests | 823,462 | 817,825 | 5,637 |
+- Upgrade notes — [#626](https://github.com/Vahor/typed-es/pull/626), [#629](https://github.com/Vahor/typed-es/pull/629), [#640](https://github.com/Vahor/typed-es/pull/640), [#676](https://github.com/Vahor/typed-es/pull/676)
+- Client and query types — [#497](https://github.com/Vahor/typed-es/pull/497), [#509](https://github.com/Vahor/typed-es/pull/509), [#511](https://github.com/Vahor/typed-es/pull/511), [#519](https://github.com/Vahor/typed-es/pull/519), [#535](https://github.com/Vahor/typed-es/pull/535), [#544](https://github.com/Vahor/typed-es/pull/544), [#617](https://github.com/Vahor/typed-es/pull/617)
+- Search and multi-search — [#548](https://github.com/Vahor/typed-es/pull/548), [#575](https://github.com/Vahor/typed-es/pull/575), [#576](https://github.com/Vahor/typed-es/pull/576), [#577](https://github.com/Vahor/typed-es/pull/577), [#615](https://github.com/Vahor/typed-es/pull/615), [#616](https://github.com/Vahor/typed-es/pull/616)
+- Terms and filters — [#512](https://github.com/Vahor/typed-es/pull/512), [#517](https://github.com/Vahor/typed-es/pull/517), [#520](https://github.com/Vahor/typed-es/pull/520), [#521](https://github.com/Vahor/typed-es/pull/521), [#546](https://github.com/Vahor/typed-es/pull/546), [#553](https://github.com/Vahor/typed-es/pull/553), [#554](https://github.com/Vahor/typed-es/pull/554), [#556](https://github.com/Vahor/typed-es/pull/556)
+- Ranges and percentiles — [#522](https://github.com/Vahor/typed-es/pull/522), [#527](https://github.com/Vahor/typed-es/pull/527), [#542](https://github.com/Vahor/typed-es/pull/542), [#543](https://github.com/Vahor/typed-es/pull/543), [#555](https://github.com/Vahor/typed-es/pull/555), [#560](https://github.com/Vahor/typed-es/pull/560), [#648](https://github.com/Vahor/typed-es/pull/648)
+- Date formats and intervals — [#528](https://github.com/Vahor/typed-es/pull/528), [#558](https://github.com/Vahor/typed-es/pull/558), [#561](https://github.com/Vahor/typed-es/pull/561), [#586](https://github.com/Vahor/typed-es/pull/586), [#655](https://github.com/Vahor/typed-es/pull/655)
+- Bucket limits and sampling — [#513](https://github.com/Vahor/typed-es/pull/513), [#514](https://github.com/Vahor/typed-es/pull/514), [#539](https://github.com/Vahor/typed-es/pull/539), [#551](https://github.com/Vahor/typed-es/pull/551), [#591](https://github.com/Vahor/typed-es/pull/591), [#654](https://github.com/Vahor/typed-es/pull/654)
+- Metrics and statistics — [#515](https://github.com/Vahor/typed-es/pull/515), [#523](https://github.com/Vahor/typed-es/pull/523), [#524](https://github.com/Vahor/typed-es/pull/524), [#526](https://github.com/Vahor/typed-es/pull/526), [#536](https://github.com/Vahor/typed-es/pull/536), [#537](https://github.com/Vahor/typed-es/pull/537), [#538](https://github.com/Vahor/typed-es/pull/538), [#606](https://github.com/Vahor/typed-es/pull/606)
+- Top hits and metrics — [#530](https://github.com/Vahor/typed-es/pull/530), [#547](https://github.com/Vahor/typed-es/pull/547), [#557](https://github.com/Vahor/typed-es/pull/557), [#559](https://github.com/Vahor/typed-es/pull/559)
+- Conditional results and metadata — [#516](https://github.com/Vahor/typed-es/pull/516), [#541](https://github.com/Vahor/typed-es/pull/541), [#545](https://github.com/Vahor/typed-es/pull/545)
+- Pipeline results — [#525](https://github.com/Vahor/typed-es/pull/525), [#540](https://github.com/Vahor/typed-es/pull/540), [#552](https://github.com/Vahor/typed-es/pull/552), [#562](https://github.com/Vahor/typed-es/pull/562), [#607](https://github.com/Vahor/typed-es/pull/607), [#608](https://github.com/Vahor/typed-es/pull/608), [#612](https://github.com/Vahor/typed-es/pull/612), [#614](https://github.com/Vahor/typed-es/pull/614), [#652](https://github.com/Vahor/typed-es/pull/652)
+- Formatting — [#563](https://github.com/Vahor/typed-es/pull/563), [#610](https://github.com/Vahor/typed-es/pull/610), [#630](https://github.com/Vahor/typed-es/pull/630), [#631](https://github.com/Vahor/typed-es/pull/631), [#632](https://github.com/Vahor/typed-es/pull/632), [#633](https://github.com/Vahor/typed-es/pull/633), [#634](https://github.com/Vahor/typed-es/pull/634), [#635](https://github.com/Vahor/typed-es/pull/635)
+- Field inference — [#642](https://github.com/Vahor/typed-es/pull/642), [#646](https://github.com/Vahor/typed-es/pull/646), [#649](https://github.com/Vahor/typed-es/pull/649), [#651](https://github.com/Vahor/typed-es/pull/651), [#653](https://github.com/Vahor/typed-es/pull/653), [#656](https://github.com/Vahor/typed-es/pull/656), [#658](https://github.com/Vahor/typed-es/pull/658), [#660](https://github.com/Vahor/typed-es/pull/660), [#661](https://github.com/Vahor/typed-es/pull/661), [#671](https://github.com/Vahor/typed-es/pull/671)
+- Search performance — [#570](https://github.com/Vahor/typed-es/pull/570), [#644](https://github.com/Vahor/typed-es/pull/644), [#645](https://github.com/Vahor/typed-es/pull/645), [#657](https://github.com/Vahor/typed-es/pull/657), [#669](https://github.com/Vahor/typed-es/pull/669)
+- Aggregation performance — [#662](https://github.com/Vahor/typed-es/pull/662), [#664](https://github.com/Vahor/typed-es/pull/664), [#666](https://github.com/Vahor/typed-es/pull/666), [#667](https://github.com/Vahor/typed-es/pull/667), [#668](https://github.com/Vahor/typed-es/pull/668), [#670](https://github.com/Vahor/typed-es/pull/670), [#672](https://github.com/Vahor/typed-es/pull/672)
+- Development tools — [#495](https://github.com/Vahor/typed-es/pull/495)
 
-- [#553](https://github.com/Vahor/typed-es/pull/553) [`07be4aa`](https://github.com/Vahor/typed-es/commit/07be4aa55ffc6d711ce32c5bab2f3e0462869c6b) Thanks [@Vahor](https://github.com/Vahor)! - Infer a zero count error for `terms` and `multi_terms` ordered by `_key`.
-
-- [#547](https://github.com/Vahor/typed-es/pull/547) [`acff381`](https://github.com/Vahor/typed-es/commit/acff381907347b08ae788f0e56bd033169873134) Thanks [@Vahor](https://github.com/Vahor)! - Handle boolean and date keys in terms, multi-terms and composite results.
-
-- [#546](https://github.com/Vahor/typed-es/pull/546) [`173b5be`](https://github.com/Vahor/typed-es/commit/173b5be43af6c3ba88fecbb52b22d7f592ade4f0) Thanks [@Vahor](https://github.com/Vahor)! - Preserve multi-field names and allow missing `fields` and `sort` in `top_hits`.
-
-- [#570](https://github.com/Vahor/typed-es/pull/570) [`8addad4`](https://github.com/Vahor/typed-es/commit/8addad415642b0734fc70a83cf255fc2ba3cf27f) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations for field selection, filters and async search.
-  
-  We checked the same examples and tests before and after the optimizations
-  using TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project           |  Before |   After | Reduction |
-  | ----------------- | ------: | ------: | --------: |
-  | Examples          |  87,761 |  64,741 |    26.23% |
-  | Library and tests | 887,333 | 809,954 |     8.72% |
-
-- [#664](https://github.com/Vahor/typed-es/pull/664) [`b20d387`](https://github.com/Vahor/typed-es/commit/b20d38738071410a06a4be7f30ef526fb2c6f819) Thanks [@Vahor](https://github.com/Vahor)! - Reduce type instantiations when matching wildcard field names.
-  
-  Measured with TypeScript 7.0.2 and `@elastic/elasticsearch` 8.19.2.
-  
-  | Project | Before | After | Fewer |
-  | --- | ---: | ---: | ---: |
-  | Examples | 44,162 | 43,915 | 247 |
-  | Library and tests | 763,844 | 762,619 | 1,225 |
+</details>
 
 ## 1.0.3
 
