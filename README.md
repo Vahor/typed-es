@@ -5,32 +5,31 @@
 [![npm downloads](https://img.shields.io/npm/dm/%40vahor%2Ftyped-es)](https://www.npmjs.com/package/@vahor/typed-es)
 [![license](https://img.shields.io/npm/l/%40vahor%2Ftyped-es)](https://github.com/Vahor/typed-es/blob/main/LICENSE)
 
-`@vahor/typed-es` infers the TypeScript response from your Elasticsearch
-query. Change `_source` or add an aggregation and your editor shows the
-updated types. You keep using the official Elasticsearch client.
+`@vahor/typed-es` infers response types for the official Elasticsearch client.
+Change `_source` or add an aggregation to see the types update in your editor.
 
-[Install](#install) · [Usage](#usage) ·
+[Install](#install) · [Run a search](#run-a-search) · [Usage](#usage) ·
 [Supported aggregations](#supported-aggregations)
 
 ## Install
 
-Add Typed ES to a project using `@elastic/elasticsearch` 8 or 9.
+Typed ES supports `@elastic/elasticsearch` 8 and 9.
 
 ```sh
 npm install @vahor/typed-es
 ```
 
-If you only use `import type`, install with `npm install -D @vahor/typed-es`.
-The examples below call `typedEs` at runtime, so they use a regular dependency.
+Use `npm install -D @vahor/typed-es` if you only use `import type`. These
+examples call `typedEs` at runtime, so they need a regular dependency.
 
-For a new project, also install the client version matching your cluster,
-for example `npm install @elastic/elasticsearch@9` for Elasticsearch 9.
+For a new project, install the client that matches your cluster. For
+Elasticsearch 9, run `npm install @elastic/elasticsearch@9`.
 
 ## Run a search
 
-Describe each document as it appears in `_source`. For example, use `string`
-for dates stored as ISO strings and `{ x: number; y: number }` for points
-stored as objects. The examples below share one client.
+Match your types to `_source`. Use `string` for ISO date strings and
+`{ x: number; y: number }` for points stored as objects. The examples share
+one client.
 
 ```ts
 import { Client } from "@elastic/elasticsearch";
@@ -64,11 +63,11 @@ const average = result.aggregations.prices.avg;
 //    ^? number | null
 ```
 
-The query can aggregate `price` even though the hits contain only `id` and
-`name`. Add `"price"` to `_source` and hover over `first` to see it appear.
+`stats` uses `price` even though hits only include `id` and `name`.
+Add `"price"` to `_source` and hover over `first` to see the change.
 
-`typedEs` returns the request unchanged. The client cast relies on your index
-types and performs no runtime validation.
+`typedEs` returns the request unchanged. The cast trusts your index types
+without validating them at runtime.
 
 ![Source fields, diagnostics, percentiles and msearch](./assets/typed-es.webp)
 
@@ -80,9 +79,8 @@ types and performs no runtime validation.
 
 ### Fields and aggregations
 
-`typedEs` suggests index and field names. Here `"na*"` matches `name`.
-The query also requests a formatted date and groups products by category.
-Use a `keyword` field for `category`.
+`typedEs` suggests index and field names. Here `"na*"` matches `name`,
+`fields` formats the date and `terms` groups by `category` (a `keyword`).
 
 ```ts
 const byCategory = typedEs(client, {
@@ -110,28 +108,29 @@ for (const bucket of products.aggregations.categories.buckets) {
 }
 ```
 
-See [supported aggregations](#supported-aggregations) for how Typed ES infers
-bucket keys, ordering and nullable metric values.
-
 #### How the response changes
 
-- Omit `_source` or use `[]` for the full document. Use `false` to disable
-  it or a single field name to request just that field.
-- `_source.excludes` removes matching nested fields even when you select
-  their parent. A dynamic string can yield a partial document.
-- `fields` and `docvalue_fields` appear under `hit.fields`. Request
-  multi-fields such as `name.keyword` there. Script fields have `unknown`
-  values.
-- `hits.total` follows `track_total_hits` and `rest_total_hits_as_int`.
-- For `has_child` searches, `inner_hits` uses the child type or the
-  explicit `inner_hits.name` as its key.
+| Request                                         | Result                                                            |
+| ----------------------------------------------- | ----------------------------------------------------------------- |
+| Omit `_source` or use `[]`                      | Full document                                                     |
+| `_source: false`                                | `hit._source` is `undefined`                                      |
+| `_source: "name"`                               | Only the `name` field                                             |
+| A dynamic `_source` string                      | The document may be partial                                       |
+| `_source.excludes`                              | Removes nested matches under selected parents.                    |
+| `fields` or `docvalue_fields`                   | `hit.fields` supports multi-fields like `name.keyword`.           |
+| `script_fields`                                 | Each script adds an `unknown` value to `hit.fields`.              |
+| `track_total_hits` and `rest_total_hits_as_int` | Control `hits.total`.                                             |
+| `has_child`                                     | `inner_hits` uses `inner_hits.name` or the child type as its key. |
 
-When requesting `stored_fields` or nonempty `script_fields`, set
-`_source: true` to fetch the document too.
+Set `_source: true` to fetch the document alongside `stored_fields` or
+nonempty `script_fields`.
+
+See [supported aggregations](#supported-aggregations) for bucket keys,
+ordering and nullable metrics.
 
 ### Inspect errors on hover
 
-Remove each `@ts-expect-error` comment to see the diagnostic in your editor.
+Remove `@ts-expect-error` to see each diagnostic in your editor.
 
 ```ts
 // @ts-expect-error The index is missing from Indexes.
@@ -144,19 +143,20 @@ typedEs(client, { index: "products", _source: ["brand"] });
 source?.price;
 ```
 
-Some aggregation errors appear on the inferred result. In the
-[aggregation error example][errors], hover over `UnknownField` to see
-`"Unknown or non-leaf field 'brand' in 'products'."` without sending a query.
-Hover over `InvalidPrecision` to see the allowed range. Compare `WrongFieldType`
-with `AveragePrice` to see how changing the `avg` field affects the result.
+For aggregation errors, hover over the inferred results in the
+[error example][errors]. No query runs.
+
+- `UnknownField` shows `"Unknown or non-leaf field 'brand' in 'products'."`
+- `InvalidPrecision` shows the allowed range.
+- Compare `WrongFieldType` and `AveragePrice` to see which fields `avg` accepts.
 
 ### Async search
 
 [Submit](https://www.elastic.co/docs/api/elasticsearch/operation/operation-async-search-submit)
-infers the nested response from the query. A completed search may return
-without an ID. If you receive one, pass the original query type to
+infers `response` from the query. A completed search may omit `id`. If you
+get an ID, pass `typeof query` to
 [get](https://www.elastic.co/docs/api/elasticsearch/operation/operation-async-search-get)
-to recover the same response type.
+to keep the same response type.
 
 ```ts
 const submitted = await client.asyncSearch.submit(query);
@@ -174,9 +174,8 @@ const avg = data.aggregations.prices.avg;
 ### Multi-search
 
 In [msearch](https://www.elastic.co/docs/api/elasticsearch/operation/operation-msearch),
-each header precedes its request body. An empty header uses the top-level
-index. Each response can be an error and a successful search can have no
-hits, so check both before reading the first document.
+pair each header with a body. An empty header uses the top-level index.
+A search can fail or return no hits. Check each response before reading it.
 
 ```ts
 const batch = await client.msearch({
@@ -195,8 +194,8 @@ const review = batch.responses[1].hits?.hits[0]?._source;
 //    ^? { rating: number } | undefined
 ```
 
-For a dynamic list, keep each pair literal with `as const`. Iterate over
-the results because the number of searches depends on the input.
+For dynamic lists, preserve each pair with `as const`. Iterate over responses
+because the number of searches varies.
 
 ```ts
 const ids = ["p1", "p2"];
@@ -213,9 +212,8 @@ for (const match of matches.responses) {
 
 ### Use the native client
 
-For a feature Typed ES does not cover, keep the original `Client` and
-provide the document and aggregation types yourself. Without those types,
-the native client treats `_source` as `unknown`.
+For unsupported features, use the original `Client`. Its `_source` defaults to
+`unknown`. Supply the document and aggregation types yourself.
 
 ```ts
 const request = {
@@ -236,9 +234,9 @@ const buckets = manual.aggregations?.categories.buckets;
 //    ^? Array<{ key: string; doc_count: number }> | undefined
 ```
 
-Keep the manual types in sync when the request changes. For missing
-features, [open an issue](https://github.com/Vahor/typed-es/issues/new/choose)
-or see the [contributing guide](https://github.com/Vahor/typed-es/blob/main/CONTRIBUTING.md).
+Update manual types when the request changes.
+[Report missing features](https://github.com/Vahor/typed-es/issues/new/choose)
+or [contribute](https://github.com/Vahor/typed-es/blob/main/CONTRIBUTING.md).
 
 The [search example][search] combines field selection with nested aggregations.
 
@@ -247,37 +245,34 @@ The [search example][search] combines field selection with nested aggregations.
 
 ## Supported aggregations
 
-Use the names below in `aggs` or `aggregations`. Each name links to the
-Elasticsearch reference. The examples show the inferred response types in
-the test suite.
+Use these names in `aggs` or `aggregations`. Select a name for the
+Elasticsearch reference or **Examples** for the inferred types in tests.
 
-[Bucket](#bucket-aggregations) · [Metrics](#metrics-aggregations) · [Pipeline](#pipeline-aggregations)
+[Bucket](#bucket-aggregations) · [Metrics](#metrics-aggregations) ·
+[Pipeline](#pipeline-aggregations)
 
 ### How results are inferred
 
-A string field can be mapped as a keyword or a date. In `terms` and
-`composite`, a date can produce an epoch timestamp, so a `string` field
-gives a `string | number` key. Literal string unions such as
-`"pending" | "paid"` keep their exact keys.
+- **Keys** — `terms` and `composite` infer `string | number` for a `string`
+  field. It could be a keyword or a date returned as an epoch timestamp.
+  Literal unions like `"pending" | "paid"` keep their exact keys.
+- **Metrics** — With no matching values, `avg`, `min` and `max` can be `null`
+  even on required fields. `sum`, `value_count` and `cardinality` stay numeric.
+- **Statistics** — Empty `stats` and `extended_stats` buckets can have `null`
+  for `min`, `max` and `avg`. So can `sum_of_squares` in `extended_stats`
+  and `extended_stats_bucket`.
+- **Percentiles** — With `keyed: false`, `percentiles` and `percentile_ranks`
+  infer ascending keys for tuples of up to 16 fixed decimal literals.
+  For example, `[99, 25, 90.5]` gives `[25, 90.5, 99]`. `percentiles_bucket`
+  keeps request order.
+- **Ranges** — For up to 16 fixed decimal ranges, `range` infers bucket
+  order by `from`, then `to`. Open lower bounds come first. For equal lower
+  bounds, open upper bounds come last.
+- **Pipelines** — `bucket_sort` and `bucket_selector` modify parent buckets
+  without adding response entries.
 
-- **Standalone metrics** — `avg`, `min` and `max` can return `null` when
-  no values match, even for required fields. `sum`, `value_count` and
-  `cardinality` stay numeric.
-- **Statistics** — In `stats` and `extended_stats`, `min`, `max` and `avg` can
-  be `null` for empty buckets. The same applies to `sum_of_squares` in
-  `extended_stats` and `extended_stats_bucket`.
-- **Percentile order** — With `keyed: false`, `percentiles` and `percentile_ranks`
-  infer ascending keys for tuples of up to 16 fixed decimal literals. For
-  example, `[99, 25, 90.5]` gives `[25, 90.5, 99]`. Larger or dynamic lists
-  keep the possible keys at each position. `percentiles_bucket` keeps request
-  order.
-- **Range order** — With up to 16 fixed decimal ranges, `range` buckets are
-  ordered by `from`, then `to`. An open lower bound comes first. Among equal
-  lower bounds, an open upper bound comes last. For dynamic bounds or longer
-  lists, each position keeps the possible bucket types.
-
-`bucket_sort` and `bucket_selector` change the parent buckets without
-adding their own entries to the response.
+For longer or dynamic lists, each position keeps the possible percentile
+keys or range bucket types.
 
 ### Bucket aggregations
 
@@ -374,9 +369,9 @@ adding their own entries to the response.
 
 ## Limitations
 
-Use a concrete index name, a list of names or `_all`. Index wildcards are
-unsupported. TypeScript checks literal `_source` paths, but some query clauses
-and aggregation parameters still require Elasticsearch to validate them.
+Use an index name, a list of names or `_all`. Index wildcards are unsupported.
+TypeScript checks literal `_source` paths. Some query clauses and aggregation
+parameters still need validation by Elasticsearch.
 
 [Contributing](https://github.com/Vahor/typed-es/blob/main/CONTRIBUTING.md) ·
 [MIT license](https://github.com/Vahor/typed-es/blob/main/LICENSE)
