@@ -4,7 +4,7 @@ import type {
 	ExtractScriptFieldsKeys,
 	RequestedIndex,
 } from "../lib";
-import type { IsNever } from "./helpers";
+import type { ArrayItem, IsNever, KeysOfUnion } from "./helpers";
 import type { DotNotationLeaf } from "./object-to-dot-notation";
 import type { WildcardSearch } from "./wildcard-search";
 
@@ -57,6 +57,39 @@ type SourceFilterKey = "includes" | "include" | "excludes" | "exclude";
 type SourceSelection = string | readonly string[];
 type SourceFilter = Partial<Record<SourceFilterKey, SourceSelection>>;
 
+type SplitSourceList<
+	Value,
+	Fields = never,
+> = Value extends `${infer Head},${infer Rest}`
+	? SplitSourceList<Rest, Fields | Head>
+	: Exclude<Value | Fields, "">;
+
+type UrlSourceKey = "_source_includes" | "_source_excludes";
+
+type UrlSourceFields<Query, Key extends UrlSourceKey> = Query extends {
+	[K in Key]: infer Value extends SourceSelection;
+}
+	? SplitSourceList<ArrayItem<Value>>
+	: never;
+
+// NOTE: The JS client sends `_source` in the body. Elasticsearch applies
+// URL filters afterward, replacing the body's source selection.
+export type WithUrlSource<Query> =
+	Extract<UrlSourceKey, KeysOfUnion<Query>> extends never
+		? Query
+		: Query extends
+					| { _source_includes: SourceSelection }
+					| { _source_excludes: SourceSelection }
+			? Omit<Query, "_source" | UrlSourceKey> & {
+					_source: string extends UrlSourceFields<Query, "_source_excludes">
+						? string
+						: {
+								includes: UrlSourceFields<Query, "_source_includes">[];
+								excludes: UrlSourceFields<Query, "_source_excludes">[];
+							};
+				}
+			: Query;
+
 type SourceFilterValue<T, Key extends SourceFilterKey> = Key extends string
 	? T extends { [K in Key]: infer Field extends SourceSelection }
 		? Field extends readonly string[]
@@ -75,7 +108,7 @@ export type ExtractQuerySource<
 	Indexes,
 	Index extends string = RequestedIndex<Query>,
 	AllFields = Index extends keyof Indexes ? keyof Indexes[Index] : never,
-	Source = Query["_source"],
+	Source = WithUrlSource<Query>["_source"],
 > = Source extends readonly []
 	? AllFields
 	: Source extends string
@@ -116,16 +149,17 @@ type ExcludeSourceFields<
 				}
 			: Source;
 
-export type ExcludeQuerySource<Query, Source> = Query extends {
-	_source: infer Filter extends
-		| { excludes: SourceSelection }
-		| { exclude: SourceSelection };
-}
-	? ExcludeSourceFields<
-			Source,
-			SourceFilterValue<Filter, "excludes" | "exclude">
-		>
-	: Source;
+export type ExcludeQuerySource<Query, Source> =
+	WithUrlSource<Query> extends {
+		_source: infer Filter extends
+			| { excludes: SourceSelection }
+			| { exclude: SourceSelection };
+	}
+		? ExcludeSourceFields<
+				Source,
+				SourceFilterValue<Filter, "excludes" | "exclude">
+			>
+		: Source;
 
 type FieldRequestName<Field> = Field extends string
 	? Field

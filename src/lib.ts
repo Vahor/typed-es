@@ -11,6 +11,7 @@ import type {
 	IsNever,
 	IsOptional,
 	IsStringLiteral,
+	KeysOfUnion,
 	Optional,
 	RArray,
 	ReadonlyRequest,
@@ -33,6 +34,7 @@ import type {
 	ExtractQuerySource,
 	FullSource,
 	PartialSource,
+	WithUrlSource,
 } from "./types/requested-fields";
 import type {
 	InverseWildcardSearch,
@@ -265,8 +267,6 @@ export type ExtractAggsKey<Query extends SearchRequest> =
 			? K
 			: never
 		: never;
-
-type KeysOfUnion<T> = T extends unknown ? keyof T : never;
 
 type ObjectKeysWithSpecificKeys<T, TargetKeys extends string> = {
 	[k in keyof T]-?: Extract<KeysOfUnion<T[k]>, TargetKeys> extends never
@@ -642,9 +642,9 @@ export type ElasticsearchOutputFields<
 		RequestedFields
 	>,
 	OutputFields = MatchedFields | VariantFields,
-	Source = QueryWithSource["_source"],
+	Source = WithUrlSource<QueryWithSource>["_source"],
 > = Type extends "_source"
-	? "_source" extends keyof QueryWithSource
+	? "_source" extends keyof WithUrlSource<QueryWithSource>
 		? Source extends false
 			? undefined
 			: Source extends true | undefined | readonly []
@@ -712,6 +712,8 @@ export type InnerHitsQueryTotal<Query extends SearchRequest> = HitTotal<
  */
 export type OverwrittenSearchRequestFields =
 	| "_source"
+	| "_source_includes"
+	| "_source_excludes"
 	| "aggs"
 	| "aggregations"
 	| "collapse"
@@ -796,6 +798,12 @@ export type SearchRequest = SearchFiltersAndAggregations &
 	> & {
 		index?: estypes.SearchRequest["index"] | RArray<string>;
 		stored_fields?: estypes.SearchRequest["stored_fields"] | RArray<string>;
+		_source_includes?:
+			| estypes.SearchRequest["_source_includes"]
+			| RArray<string>;
+		_source_excludes?:
+			| estypes.SearchRequest["_source_excludes"]
+			| RArray<string>;
 		_source?: estypes.SearchRequest["_source"] | SearchSourceRequest<string>;
 		fields?: estypes.SearchRequest["fields"] | SearchFieldsRequest<string>;
 		docvalue_fields?:
@@ -807,6 +815,8 @@ export type SearchRequest = SearchFiltersAndAggregations &
 type ReadonlyRequestFields =
 	| "sort"
 	| "stored_fields"
+	| "_source_includes"
+	| "_source_excludes"
 	| "query"
 	| "index"
 	| "_source"
@@ -820,6 +830,8 @@ type TypedSearchRequestForIndex<
 > = {
 	index: IndexInput;
 	stored_fields?: SearchRequest["stored_fields"];
+	_source_includes?: SearchRequest["_source_includes"];
+	_source_excludes?: SearchRequest["_source_excludes"];
 	_source?: SearchSourceRequest<PossibleFieldsWithWildcards<Index, Indexes>>;
 	fields?: SearchFieldsRequest<
 		PossibleFieldsWithWildcards<Index, Indexes, true>

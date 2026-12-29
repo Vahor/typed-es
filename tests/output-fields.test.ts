@@ -3,6 +3,21 @@ import { type ElasticsearchOutputFields, typedEs } from "../src";
 import { type CustomIndexes, client } from "./shared";
 
 describe("OutputFields", () => {
+	test("excludes nested fields with no URL includes", () => {
+		type Output = ElasticsearchOutputFields<
+			{ _source_excludes: readonly ["session.*_key", "secret"] },
+			{
+				docs: {
+					session: { user: string; private_key: string };
+					secret: string;
+				};
+			},
+			"docs",
+			"_source"
+		>;
+		expectTypeOf<Output>().toEqualTypeOf<{ session: { user: string } }>();
+	});
+
 	test("selects a concrete key inside an open dictionary", () => {
 		type Output = ElasticsearchOutputFields<
 			{ _source: "labels.color" },

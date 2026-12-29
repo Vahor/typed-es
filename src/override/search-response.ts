@@ -18,7 +18,11 @@ import type {
 	Prettify,
 	UnionToIntersection,
 } from "../types/helpers";
-import type { HitSource, StoredField } from "../types/requested-fields";
+import type {
+	HitSource,
+	StoredField,
+	WithUrlSource,
+} from "../types/requested-fields";
 
 // NOTE: A mapping may not store all requested fields.
 type StoredFieldsResult<
@@ -132,7 +136,7 @@ export type TypedSearchResponse<
 	Index extends ElasticsearchIndex<E>
 		? OverrideSearchResponse<
 				Query,
-				HitSource<Query, E, Index>,
+				HitSource<WithUrlSource<Query>, E, Index>,
 				ElasticsearchOutputFields<Query, E, Index, "fields">,
 				ExtractScriptFieldsKeys<Query>,
 				StoredFieldsResult<Query, E, Index>,

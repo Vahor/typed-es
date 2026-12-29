@@ -2,11 +2,75 @@ import { describe, expectTypeOf, test } from "bun:test";
 import {
 	type ExtractQueryFields,
 	type ExtractQuerySource,
+	type SearchRequest,
 	typedEs,
 } from "../src/index";
 import { type CustomIndexes, client } from "./shared";
 
 describe("RequestedFields", () => {
+	test("splits comma-separated URL source filters and excludes matching fields", () => {
+		const query = typedEs(client, {
+			index: "orders",
+			_source_includes: "id,total,created_at,status",
+			_source_excludes: "total,*_at",
+		});
+		expectTypeOf<
+			ExtractQuerySource<typeof query, CustomIndexes>
+		>().toEqualTypeOf<"id" | "created_at" | "status">();
+		type Response = Awaited<ReturnType<typeof client.search<typeof query>>>;
+		expectTypeOf<Response["hits"]["hits"][number]["_source"]>().toEqualTypeOf<
+			Pick<CustomIndexes["orders"], "id" | "status">
+		>();
+	});
+
+	test("undefined URL filters preserve the request body selection", () => {
+		const query = {
+			index: "orders",
+			_source: ["id"],
+			_source_includes: undefined,
+			_source_excludes: undefined,
+		} as const satisfies SearchRequest;
+		type Response = Awaited<ReturnType<typeof client.search<typeof query>>>;
+		expectTypeOf<Response["hits"]["hits"][number]["_source"]>().toEqualTypeOf<{
+			id: string;
+		}>();
+	});
+
+	test("URL source filters replace the request body selection", () => {
+		const query = typedEs(client, {
+			index: "orders",
+			_source: ["id"],
+			_source_includes: ["total", "status"] as const,
+		});
+		type Response = Awaited<ReturnType<typeof client.search<typeof query>>>;
+		expectTypeOf<Response["hits"]["hits"][number]["_source"]>().toEqualTypeOf<
+			Pick<CustomIndexes["orders"], "total" | "status">
+		>();
+	});
+
+	test("URL filters explicitly fetch source alongside stored fields", () => {
+		const query = typedEs(client, {
+			index: "orders",
+			stored_fields: ["total"],
+			_source_includes: "id",
+		});
+		type Response = Awaited<ReturnType<typeof client.search<typeof query>>>;
+		expectTypeOf<Response["hits"]["hits"][number]["_source"]>().toEqualTypeOf<{
+			id: string;
+		}>();
+	});
+
+	test("dynamic URL excludes allow source fields to be absent", () => {
+		const query = typedEs(client, {
+			index: "orders",
+			_source_excludes: "total" as string,
+		});
+		type Response = Awaited<ReturnType<typeof client.search<typeof query>>>;
+		expectTypeOf<
+			Response["hits"]["hits"][number]["_source"]["total"]
+		>().toEqualTypeOf<number | undefined>();
+	});
+
 	test("a scalar choice returns one field at a time", () => {
 		const field = "price" as "price" | "version";
 		const query = typedEs(client, { index: "demo", _source: field });

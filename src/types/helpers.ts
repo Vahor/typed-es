@@ -6,6 +6,8 @@ export type Prettify<T> = {
 
 export type PrettyArray<T> = Array<Prettify<T>>;
 
+export type KeysOfUnion<T> = T extends unknown ? keyof T : never;
+
 export type RArray<T> = readonly T[] | T[];
 
 // NOTE: Elasticsearch expects mutable arrays even in nested filters.
