@@ -26,7 +26,28 @@ describe("GeoLine Aggregation", () => {
 		>().toEqualTypeOf<number[]>();
 	});
 
-	test("simple", () => {
+	test("keeps sort values optional when include_sort can be omitted", () => {
+		type Aggregations = TestAggregationOutput<
+			"orders",
+			{
+				line: {
+					geo_line: {
+						point: { field: "shipping_address.geo_point" };
+						sort: { field: "created_at" };
+						include_sort?: true;
+					};
+				};
+			}
+		>;
+		expectTypeOf<
+			Aggregations["aggregations"]["line"]["properties"]
+		>().toEqualTypeOf<{
+			complete: boolean;
+			sort_values?: number[];
+		}>();
+	});
+
+	test("returns a point for a single position and a line otherwise", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -41,10 +62,9 @@ describe("GeoLine Aggregation", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			line: {
 				type: "Feature";
-				geometry: {
-					type: "LineString";
-					coordinates: Array<[number, number]>;
-				};
+				geometry:
+					| { type: "Point"; coordinates: [number, number] }
+					| { type: "LineString"; coordinates: Array<[number, number]> };
 				properties: {
 					complete: boolean;
 				};
@@ -79,10 +99,9 @@ describe("GeoLine Aggregation", () => {
 					doc_count: number;
 					museum_tour: {
 						type: "Feature";
-						geometry: {
-							type: "LineString";
-							coordinates: Array<[number, number]>;
-						};
+						geometry:
+							| { type: "Point"; coordinates: [number, number] }
+							| { type: "LineString"; coordinates: Array<[number, number]> };
 						properties: {
 							complete: boolean;
 						};
