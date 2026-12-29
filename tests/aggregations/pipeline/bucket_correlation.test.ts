@@ -60,12 +60,12 @@ describe("Bucket Correlation Pipeline Aggregation", () => {
 		expectTypeOf<
 			Aggregations["aggregations"]["buckets"]["buckets"][number]["bucket_correlation"]
 		>().toEqualTypeOf<{
-			value: number;
+			value: number | null;
 			value_as_string?: string;
 		}>();
 	});
 
-	test("supports optional indicator fractions", () => {
+	test("allows a null correlation for constant expectations with indicator fractions", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -89,7 +89,7 @@ describe("Bucket Correlation Pipeline Aggregation", () => {
 								function: {
 									count_correlation: {
 										indicator: {
-											expectations: [0, 5, 15, 20];
+											expectations: [5, 5, 5, 5];
 											doc_count: 100;
 											fractions: [0.25, 0.25, 0.25, 0.25];
 										};
@@ -105,7 +105,7 @@ describe("Bucket Correlation Pipeline Aggregation", () => {
 		expectTypeOf<
 			Aggregations["aggregations"]["buckets"]["buckets"][number]["correlation"]
 		>().toEqualTypeOf<{
-			value: number;
+			value: number | null;
 			value_as_string?: string;
 		}>();
 	});
