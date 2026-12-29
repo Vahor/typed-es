@@ -23,19 +23,11 @@ type BuildFieldsResult<
 	Query extends SearchRequest,
 	T_Fields,
 	T_ScriptFields extends string,
-> =
-	| ("fields" extends keyof Query ? T_Fields : never)
-	| ("docvalue_fields" extends keyof Query ? T_Fields : never)
-	| ("script_fields" extends keyof Query
-			? Record<T_ScriptFields, unknown>
-			: never)
-	| ("fields" extends keyof Query
-			? never
-			: "docvalue_fields" extends keyof Query
-				? never
-				: "script_fields" extends keyof Query
-					? never
-					: undefined);
+> = "script_fields" extends keyof Query
+	? Prettify<T_Fields & Record<T_ScriptFields, unknown>>
+	: Extract<"fields" | "docvalue_fields", keyof Query> extends never
+		? undefined
+		: Prettify<T_Fields>;
 
 /**
  * Infer `hits` and `aggregations` from the request while keeping the
@@ -65,9 +57,7 @@ type OverrideSearchResponse<
 					"_source" | "fields" | "sort" | "inner_hits"
 				> & {
 					_source: Query["_source"] extends false ? undefined : T_Source;
-					fields: UnionToIntersection<
-						BuildFieldsResult<Query, T_Fields, T_ScriptFields>
-					>;
+					fields: BuildFieldsResult<Query, T_Fields, T_ScriptFields>;
 					sort: "sort" extends keyof Query ? estypes.SortResults : undefined;
 					inner_hits: IsNever<ExtractHasChildInnerHitsKeys<Query>> extends true
 						? undefined

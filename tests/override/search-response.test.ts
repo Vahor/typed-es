@@ -347,6 +347,15 @@ describe("Should return the correct type", () => {
 		});
 
 		describe("fields", () => {
+			test("returns undefined when no fields are requested", () => {
+				type Hit = TypedSearchResponse<
+					{ index: "orders" },
+					CustomIndexes
+				>["hits"]["hits"][number];
+
+				expectTypeOf<Hit["fields"]>().toEqualTypeOf<undefined>();
+			});
+
 			test("with fields", () => {
 				const query = typedEs(client, {
 					index: "orders",
