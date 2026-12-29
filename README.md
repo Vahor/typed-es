@@ -115,19 +115,24 @@ bucket keys, ordering and nullable metric values.
 
 #### How the response changes
 
-- Omit `_source` or use `[]` for the full document. Use `false` to disable
-  it or a single field name to request just that field.
+- By default, `_source` contains the full document. Set it to `false` to
+  skip it, pass field names to select part of it, or use `[]` for all fields.
 - `_source.excludes` removes matching nested fields even when you select
   their parent. A dynamic string can yield a partial document.
-- `fields` and `docvalue_fields` appear under `hit.fields`. Request
-  multi-fields such as `name.keyword` there. Script fields have `unknown`
-  values.
+- The client sends `_source_includes` and `_source_excludes` as URL
+  parameters. These replace the source selection in the request body.
+- Requesting `stored_fields` or a nonempty `script_fields` disables
+  implicit source loading. Set `_source: true` to fetch the document too.
+  With `stored_fields: "_none_"`, Elasticsearch skips the source.
+- `fields`, `docvalue_fields` and `stored_fields` return values under
+  `hit.fields`. A stored field may be absent if the mapping does not
+  store it. Script fields have `unknown` values.
+- Use `fields` to request multi-fields such as `name.keyword`. For
+  unmapped values, set `include_unmapped: true` on a field request.
+  Typed ES infers the returned fields from your index type.
 - `hits.total` follows `track_total_hits` and `rest_total_hits_as_int`.
 - For `has_child` searches, `inner_hits` uses the child type or the
   explicit `inner_hits.name` as its key.
-
-When requesting `stored_fields` or nonempty `script_fields`, set
-`_source: true` to fetch the document too.
 
 ### Inspect errors on hover
 
@@ -151,6 +156,8 @@ Hover over `InvalidPrecision` to see the allowed range. Compare `WrongFieldType`
 with `AveragePrice` to see how changing the `avg` field affects the result.
 
 ### Async search
+
+Async search does not support `scroll`. Use a regular search for scrolling.
 
 [Submit](https://www.elastic.co/docs/api/elasticsearch/operation/operation-async-search-submit)
 infers the nested response from the query. A completed search may return
@@ -176,7 +183,8 @@ const avg = data.aggregations.prices.avg;
 In [msearch](https://www.elastic.co/docs/api/elasticsearch/operation/operation-msearch),
 each header precedes its request body. An empty header uses the top-level
 index. Each response can be an error and a successful search can have no
-hits, so check both before reading the first document.
+hits, so check both before reading the first document. Successful items
+also expose `status`, which is optional in client 8.
 
 ```ts
 const batch = await client.msearch({
