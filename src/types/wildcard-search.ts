@@ -1,18 +1,17 @@
-import type { IsNever } from "./helpers";
+type ReplaceStarWithString<T> = T extends `${infer Left}*${infer Right}`
+	? `${Left}${string}${ReplaceStarWithString<Right>}`
+	: T extends string
+		? T
+		: never;
 
-type ReplaceStarWithString<T extends string> =
-	T extends `${infer Left}*${infer Right}`
-		? `${Left}${string}${ReplaceStarWithString<Right>}`
-		: T;
 export type WildcardSearch<Words, Search> = Extract<
 	Words,
-	ReplaceStarWithString<Extract<Search, string>>
+	ReplaceStarWithString<Search>
 >;
 
-// Return search if it doesn't match any words
-export type InverseWildcardSearch<Words, Search> =
-	Search extends infer S extends string
-		? IsNever<WildcardSearch<Words, S>> extends true
-			? S
-			: never
-		: never;
+// Keep each search pattern that matches no field.
+export type InverseWildcardSearch<Words, Search> = Search extends string
+	? [WildcardSearch<Words, Search>] extends [never]
+		? Search
+		: never
+	: never;
