@@ -81,19 +81,12 @@ type AggregationFieldTypeCheckResult<
 	Field extends string,
 	Expected,
 	Result,
+	//
+	Value = TypeOfField<Field, E, Index>,
 > =
-	IsCompatible<
-		NonNullable<ArrayItem<TypeOfField<Field, E, Index>>>,
-		Expected
-	> extends true
+	IsCompatible<NonNullable<ArrayItem<Value>>, Expected> extends true
 		? Result
-		: InvalidFieldTypeInAggregation<
-				Field,
-				Index,
-				Aggregation,
-				TypeOfField<Field, E, Index>,
-				Expected
-			>;
+		: InvalidFieldTypeInAggregation<Field, Index, Aggregation, Value, Expected>;
 
 export type AggregationFieldTypeResult<
 	E extends ElasticsearchIndexes,
