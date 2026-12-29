@@ -2,6 +2,38 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Random Sampler Aggregations", () => {
+	test("returns the requested shard seed alongside the generated seed", () => {
+		type Sample = TestAggregationOutput<
+			"demo",
+			{
+				sample: {
+					random_sampler: { probability: 0.1; readonly shard_seed: 42 };
+				};
+			}
+		>["aggregations"]["sample"];
+
+		expectTypeOf<Sample>().toEqualTypeOf<{
+			doc_count: number;
+			seed: number;
+			shard_seed: 42;
+			probability: 0.1;
+		}>();
+	});
+
+	test("keeps an optional shard seed optional in the response", () => {
+		type Sample = TestAggregationOutput<
+			"demo",
+			{ sample: { random_sampler: { probability: 0.1; shard_seed?: number } } }
+		>["aggregations"]["sample"];
+
+		expectTypeOf<Sample>().toEqualTypeOf<{
+			doc_count: number;
+			seed: number;
+			shard_seed?: number;
+			probability: 0.1;
+		}>();
+	});
+
 	test("keeps dynamic probabilities and generated seeds numeric", () => {
 		type Sample = TestAggregationOutput<
 			"orders",

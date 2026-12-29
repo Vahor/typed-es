@@ -12,6 +12,10 @@ type SampleBucket<Options> = BucketBase & {
 	probability: Options extends { probability: infer P extends number }
 		? P
 		: number;
+} & {
+	-readonly [K in keyof Options as K extends "shard_seed"
+		? K
+		: never]: Options[K];
 };
 
 /**
