@@ -1,3 +1,4 @@
+import type { estypes } from "@elastic/elasticsearch";
 import type {
 	ElasticsearchIndexes,
 	ElasticsearchOutputFields,
@@ -5,7 +6,34 @@ import type {
 	SearchRequest,
 	TypeOfField,
 } from "../..";
-import type { PrettyArray } from "../../types/helpers";
+import type { ArrayItem, PrettyArray } from "../../types/helpers";
+import type { RecursiveDotNotation } from "../../types/object-to-dot-notation";
+import type { NestedPath } from "../helpers";
+
+// NOTE: Elasticsearch filters the root source before extracting the nested object.
+type NestedSource<
+	Source,
+	Path extends string,
+	Value = RecursiveDotNotation<Source, Path>,
+> = Source extends undefined
+	? undefined
+	: string extends Path
+		? unknown
+		: [Value] extends [never]
+			? {}
+			: ArrayItem<Value>;
+
+type TopHitDocument<Source, Path> = Path extends string
+	? {
+			_source: NestedSource<Source, Path>;
+			// A dotted path may include both ordinary objects and nested levels.
+			_nested: string extends Path
+				? estypes.SearchNestedIdentity
+				: Path extends `${string}.${string}`
+					? estypes.SearchNestedIdentity
+					: { field: Path; offset: number };
+		}
+	: { _source: Source };
 
 // NOTE: Each index can map the same field to a different type.
 type TopHitFields<
@@ -101,12 +129,13 @@ export type TopHits<
 					{
 						_index: Index;
 						_id: string;
-						_source: T extends { _source: false }
-							? undefined
-							: ElasticsearchOutputFields<T, E, Index, "_source">;
 						sort: TopHitSort<E, Index, T>;
 						_score: number | null;
-					} & TopHitFields<T, E, Index>
+					} & TopHitFields<T, E, Index> &
+						TopHitDocument<
+							ElasticsearchOutputFields<T, E, Index, "_source">,
+							NestedPath<BaseQuery>
+						>
 				>;
 			};
 		}

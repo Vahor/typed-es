@@ -1,7 +1,76 @@
 import { describe, expectTypeOf, test } from "bun:test";
-import type { TestAggregationOutput } from "../../shared";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
+import type { CustomIndexes, TestAggregationOutput } from "../../shared";
 
 describe("Top Hits Aggregations", () => {
+	test("returns the nested comment and its identity through a terms bucket", () => {
+		type Comment = { username: string; comment: string };
+		type Sale = { tags: string[]; comments: Comment[] };
+		type Results = TypedSearchResponse<
+			{
+				index: "sales";
+				aggs: {
+					by_sale: {
+						nested: { path: "comments" };
+						aggs: {
+							by_user: {
+								terms: { field: "comments.username"; size: 1 };
+								aggs: { by_nested: { top_hits: {} } };
+							};
+						};
+					};
+					root: { top_hits: {} };
+				};
+			},
+			{ sales: Sale }
+		>["aggregations"];
+		type Bucket = Results["by_sale"]["by_user"]["buckets"][number];
+		type Hit = Bucket["by_nested"]["hits"]["hits"][number];
+		expectTypeOf<Hit["_source"]>().toEqualTypeOf<Comment>();
+		expectTypeOf<Hit["_nested"]>().toEqualTypeOf<{
+			field: "comments";
+			offset: number;
+		}>();
+		type Root = Results["root"]["hits"]["hits"][number];
+		expectTypeOf<Root["_source"]>().toEqualTypeOf<Sale>();
+		expectTypeOf<Root>().not.toHaveProperty("_nested");
+	});
+
+	test("filters the nested source and returns to the parent or root with reverse_nested", () => {
+		type Results = TestAggregationOutput<
+			"orders",
+			{
+				child: {
+					nested: { path: "shipping_address.again" };
+					aggregations: {
+						docs: { top_hits: { _source: false } };
+						parent: {
+							reverse_nested: { path: "shipping_address" };
+							aggs: {
+								docs: { top_hits: { _source: ["shipping_address.city"] } };
+							};
+						};
+						root: {
+							reverse_nested: {};
+							aggs: { docs: { top_hits: {} } };
+						};
+					};
+				};
+			}
+		>["aggregations"]["child"];
+		type Child = Results["docs"]["hits"]["hits"][number];
+		expectTypeOf<Child["_source"]>().toEqualTypeOf<undefined>();
+		expectTypeOf<Child["_nested"]["offset"]>().toEqualTypeOf<number>();
+		type Parent = Results["parent"]["docs"]["hits"]["hits"][number];
+		expectTypeOf<Parent["_source"]>().toEqualTypeOf<{ city: string }>();
+		expectTypeOf<
+			Parent["_nested"]["field"]
+		>().toEqualTypeOf<"shipping_address">();
+		type Root = Results["root"]["docs"]["hits"]["hits"][number];
+		expectTypeOf<Root["_source"]>().toEqualTypeOf<CustomIndexes["orders"]>();
+		expectTypeOf<Root>().not.toHaveProperty("_nested");
+	});
+
 	test("allows a single sort object to expand into several sort values", () => {
 		type Entry = TestAggregationOutput<
 			"orders",

@@ -8,6 +8,25 @@ import type {
 } from "../lib";
 import type { ArrayItem, IsSomeSortOf, ToString } from "../types/helpers";
 
+declare const nestedPath: unique symbol;
+
+// NOTE: Only `nested` and `reverse_nested` change the scope of child hits.
+// An omitted `reverse_nested.path` returns to the root document.
+export type SubAggregationQuery<Query, Agg> = Agg extends
+	| { nested: infer Options }
+	| { reverse_nested: infer Options }
+	? Omit<Query, typeof nestedPath> &
+			(Options extends { path: infer Path extends string }
+				? { [nestedPath]: Path }
+				: {})
+	: Query;
+
+export type NestedPath<Query> = Query extends {
+	[nestedPath]: infer Path extends string;
+}
+	? Path
+	: undefined;
+
 export type BucketBase = {
 	doc_count: number;
 };

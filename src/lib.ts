@@ -1,5 +1,6 @@
 import type { estypes } from "@elastic/elasticsearch";
 import type * as Bucket from "./aggregations/bucket";
+import type { SubAggregationQuery } from "./aggregations/helpers";
 import type * as Metric from "./aggregations/metrics";
 import type * as Pipeline from "./aggregations/pipeline";
 import type { BucketPathKey } from "./types/bucket-path-key";
@@ -444,7 +445,7 @@ export type AppendSubAggs<
 	Index extends string,
 	Agg extends Record<string, unknown>,
 > = Agg extends { aggs: unknown } | { aggregations: unknown }
-	? AggregationOutputs<BaseQuery, Agg, E, Index>
+	? AggregationOutputs<SubAggregationQuery<BaseQuery, Agg>, Agg, E, Index>
 	: {};
 
 /**
