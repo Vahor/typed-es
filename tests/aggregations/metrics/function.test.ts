@@ -61,6 +61,45 @@ describe("Leaf Function Aggregations", () => {
 		>();
 	});
 
+	test("formatted sums include a label for both fields and scripts", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				price: { sum: { field: "price"; format: "#.00"; missing: 100 } };
+				computed: { sum: { script: { source: "return 1" }; format: "#.00" } };
+				dynamic: { sum: { field: "price"; format?: string } };
+			}
+		>["aggregations"];
+		expectTypeOf<Result["price"]["value_as_string"]>().toEqualTypeOf<string>();
+		expectTypeOf<
+			Result["computed"]["value_as_string"]
+		>().toEqualTypeOf<string>();
+		expectTypeOf<Result["dynamic"]["value_as_string"]>().toEqualTypeOf<
+			string | undefined
+		>();
+	});
+
+	test("counts only return a numeric value", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				unique: {
+					cardinality: {
+						field: "entity_id";
+						precision_threshold: 100;
+						execution_hint: "direct";
+						missing: "N/A";
+					};
+				};
+				total: { value_count: { script: { source: "return 1" } } };
+			}
+		>["aggregations"];
+		expectTypeOf<Result>().toEqualTypeOf<{
+			unique: { value: number };
+			total: { value: number };
+		}>();
+	});
+
 	test("script-only extrema can be null while sums remain numeric", () => {
 		type Script = { script: { source: "return 1" } };
 		type Result = TestAggregationOutput<
@@ -400,27 +439,21 @@ describe("Leaf Function Aggregations", () => {
 			>;
 			str_value_count: {
 				value: number;
-				value_as_string?: string;
 			};
 			num_value_count: {
 				value: number;
-				value_as_string?: string;
 			};
 			date_value_count: {
 				value: number;
-				value_as_string?: string;
 			};
 			str_cardinality: {
 				value: number;
-				value_as_string?: string;
 			};
 			num_cardinality: {
 				value: number;
-				value_as_string?: string;
 			};
 			date_cardinality: {
 				value: number;
-				value_as_string?: string;
 			};
 		}>();
 	});
@@ -438,5 +471,22 @@ describe("Leaf Function Aggregations", () => {
 		expectTypeOf<
 			Aggregations["invalid"]
 		>().toEqualTypeOf<"Field 'entity_id' on index 'demo' has type 'string' but aggregation requires 'number'">();
+	});
+
+	test("formatted averages and extrema omit the label for empty inputs", () => {
+		type Results = TestAggregationOutput<
+			"demo",
+			{
+				mean: { avg: { field: "score"; format: "0.0" } };
+				earliest: { min: { field: "date"; format: "yyyy-MM-dd" } };
+				highest: { max: { script: { source: "return 1" }; format: "0.00" } };
+			}
+		>["aggregations"];
+		type Expected =
+			| { value: number; value_as_string: string }
+			| { value: null; value_as_string?: never };
+		expectTypeOf<Results["mean"]>().toEqualTypeOf<Expected>();
+		expectTypeOf<Results["earliest"]>().toEqualTypeOf<Expected>();
+		expectTypeOf<Results["highest"]>().toEqualTypeOf<Expected>();
 	});
 });

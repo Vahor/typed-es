@@ -16,7 +16,6 @@ describe("Value Count Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			"my-agg-name": {
 				value: number;
-				value_as_string?: string;
 			};
 		}>();
 	});

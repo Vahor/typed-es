@@ -24,7 +24,7 @@ describe("Cumulative Cardinality Pipeline Aggregation", () => {
 					key_as_string: string;
 					key: number;
 					doc_count: number;
-					distinct_users: { value: number; value_as_string?: string };
+					distinct_users: { value: number };
 					total_new_users: { value: number; value_as_string?: string };
 				}>;
 			};

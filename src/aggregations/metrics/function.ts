@@ -1,5 +1,6 @@
 import type { ElasticsearchIndexes, TypeOfField } from "../..";
 import type { HistogramFieldResult } from "../../types/histogram-field";
+import type { MetricResult } from "../../types/metric-result";
 import type {
 	AggregationFieldResult,
 	AggregationFieldTypeResult,
@@ -24,10 +25,11 @@ type AggFunctionsNumericOrDateField = "max" | "min";
 export type AggFunction =
 	AggFunctionsCount | AggFunctionsNumericField | AggFunctionsNumericOrDateField;
 
-type MetricValue<Fn extends AggFunction> = {
-	value_as_string?: string;
-	value: number | (Fn extends "avg" | "min" | "max" ? null : never);
-};
+type MetricValue<Fn extends AggFunction, Agg> = Fn extends AggFunctionsCount
+	? { value: number }
+	: Agg extends Record<Fn, infer Options>
+		? MetricResult<Options, Fn extends "sum" ? number : number | null>
+		: never;
 
 type FunctionOutput<
 	E extends ElasticsearchIndexes,
@@ -35,7 +37,7 @@ type FunctionOutput<
 	Agg,
 	Fn extends AggFunction,
 	Field extends string,
-	Result = MetricValue<Fn>,
+	Result = MetricValue<Fn, Agg>,
 	Fallback = Fn extends AggFunctionsNumericField
 		? AggregationFieldTypeResult<E, Index, Agg, number, Result, Field>
 		: AggregationFieldResult<E, Index, Agg, Result, Field>,
@@ -63,5 +65,5 @@ export type Function<
 }
 	? Field extends string
 		? FunctionOutput<E, Index, Agg, Fn, Field>
-		: MetricValue<Fn>
+		: MetricValue<Fn, Agg>
 	: never;
