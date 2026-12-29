@@ -3,7 +3,8 @@ import type {
 	PossibleFields,
 	RequestedIndex,
 } from "../lib";
-import type { IsNever, IsStringLiteral } from "./helpers";
+import type { IsNever } from "./helpers";
+import type { SourceFilterKey } from "./requested-fields";
 import type { WildcardSearch } from "./wildcard-search";
 
 export type InvalidSourceField<
@@ -18,7 +19,7 @@ type ValidateSourceField<
 	Index extends string,
 	Indexes extends ElasticsearchIndexes,
 > = Field extends string
-	? IsStringLiteral<Field> extends false
+	? string extends Field
 		? Field
 		: Field extends PossibleFields<Index, Indexes, false, true>
 			? Field
@@ -31,49 +32,29 @@ type ValidateSourceField<
 				: InvalidSourceField<Field, Index>
 	: Field;
 
-type ValidateSourceFieldList<
-	Fields,
-	Index extends string,
-	Indexes extends ElasticsearchIndexes,
-> = Fields extends readonly unknown[]
-	? {
-			[K in keyof Fields]: K extends number | `${number}`
-				? ValidateSourceField<Fields[K], Index, Indexes>
-				: Fields[K];
-		}
-	: ValidateSourceField<Fields, Index, Indexes>;
-
-type ValidateSourceObject<
-	Source,
-	Index extends string,
-	Indexes extends ElasticsearchIndexes,
-> = {
-	[K in keyof Source]: K extends "includes" | "include" | "excludes" | "exclude"
-		? ValidateSourceFieldList<Source[K], Index, Indexes>
-		: Source[K];
-};
-
 type ValidateSource<
 	Source,
 	Index extends string,
 	Indexes extends ElasticsearchIndexes,
-> = Source extends false
-	? Source
-	: Source extends readonly unknown[]
-		? ValidateSourceFieldList<Source, Index, Indexes>
-		: Source extends object
-			? ValidateSourceObject<Source, Index, Indexes>
-			: ValidateSourceField<Source, Index, Indexes>;
+> = Source extends readonly unknown[]
+	? {
+			[K in keyof Source]: K extends number | `${number}`
+				? ValidateSourceField<Source[K], Index, Indexes>
+				: Source[K];
+		}
+	: Source extends object
+		? {
+				[K in keyof Source]: K extends SourceFilterKey
+					? ValidateSource<Source[K], Index, Indexes>
+					: Source[K];
+			}
+		: ValidateSourceField<Source, Index, Indexes>;
 
 export type ValidateTypedSearchRequest<
 	Indexes extends ElasticsearchIndexes,
 	Query,
 > = Query extends { _source: infer Source }
 	? {
-			_source: ValidateSource<
-				Source,
-				Extract<RequestedIndex<Query>, string>,
-				Indexes
-			>;
+			_source: ValidateSource<Source, RequestedIndex<Query>, Indexes>;
 		}
 	: unknown;

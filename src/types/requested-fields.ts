@@ -9,7 +9,7 @@ export type PartialSource<T> = T extends DotNotationLeaf
 		? { [K in keyof T]: PartialSource<T[K]> }
 		: { [K in keyof T]?: PartialSource<T[K]> };
 
-type SourceFilterKey = "includes" | "include" | "excludes" | "exclude";
+export type SourceFilterKey = "includes" | "include" | "excludes" | "exclude";
 type SourceSelection = string | readonly string[];
 type SourceFilter = Partial<Record<SourceFilterKey, SourceSelection>>;
 
