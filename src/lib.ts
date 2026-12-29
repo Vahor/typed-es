@@ -395,7 +395,7 @@ export type AggregationOutput<
 	Index extends string = RequestedIndex<Query>,
 	Agg = ExtractAggs<Query>[CurrentAggregationKey],
 	// NOTE: Only distribute the output map when a branch adds metadata or is absent.
-	Outputs = IsNever<Extract<Agg, { meta: unknown } | undefined>> extends true
+	Outputs = [Extract<Agg, { meta: unknown } | undefined>] extends [never]
 		? AggregationOutputMap<BaseQuery, Query, E, Index, Agg>
 		: Agg extends unknown
 			? AggregationResults<
@@ -404,25 +404,24 @@ export type AggregationOutput<
 				>
 			: never,
 	Key extends keyof Outputs = Extract<KeysOfUnion<Agg>, keyof Outputs>,
-> = IsNever<CurrentAggregationKey> extends true ? never : Outputs[Key];
+> = [CurrentAggregationKey] extends [never] ? never : Outputs[Key];
 
 export type AggregationOutputs<
 	BaseQuery extends SearchRequest,
 	Query extends Record<string, unknown>,
 	E extends ElasticsearchIndexes,
 	Index extends string = RequestedIndex<Query>,
-> =
-	IsNever<ExtractAggs<Query>> extends true
-		? never
-		: {
-				[K in NextAggsParentKey<Query> & string]: AggregationOutput<
-					BaseQuery,
-					Query,
-					E,
-					K,
-					Index
-				>;
-			};
+> = [ExtractAggs<Query>] extends [never]
+	? never
+	: {
+			[K in NextAggsParentKey<Query> & string]: AggregationOutput<
+				BaseQuery,
+				Query,
+				E,
+				K,
+				Index
+			>;
+		};
 
 export type AppendSubAggs<
 	BaseQuery extends SearchRequest,
