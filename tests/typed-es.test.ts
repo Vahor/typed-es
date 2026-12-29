@@ -15,6 +15,35 @@ describe("typedEs Function", () => {
 		expectTypeOf(request.query).toEqualTypeOf<StatusQuery>();
 	});
 
+	describe("sort", () => {
+		test("combines special sort keys with mapped fields", () => {
+			const sort = [
+				"_score",
+				{ _doc: "asc" },
+				{ total: "desc" },
+				"_shard_doc",
+			] as const;
+			const query = typedEs(client, { index: "orders", sort });
+			expectTypeOf(query.sort).toEqualTypeOf<typeof sort>();
+		});
+
+		test("accepts a script sort without a mapped sort field", () => {
+			const query = typedEs(client, {
+				index: "orders",
+				sort: { _script: { type: "number", script: "doc['total'].value" } },
+			});
+			expectTypeOf(query.sort._script.type).toEqualTypeOf<"number">();
+		});
+
+		test("rejects unknown sort field names", () => {
+			typedEs(client, {
+				index: "orders",
+				// @ts-expect-error The orders index has no quantity field.
+				sort: "quantity",
+			});
+		});
+	});
+
 	describe("Should enforce correct index", () => {
 		test("with valid index", () => {
 			const query = typedEs(client, {
