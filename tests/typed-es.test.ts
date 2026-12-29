@@ -1,5 +1,10 @@
 import { describe, expectTypeOf, test } from "bun:test";
-import { type RequestedIndex, typedEs } from "../src/index";
+import {
+	type RequestedIndex,
+	type TypedSearchRequest,
+	typedEs,
+} from "../src/index";
+import type { TypedSearchResponse } from "../src/override/search-response";
 import { client } from "./shared";
 
 describe("typedEs Function", () => {
@@ -123,6 +128,31 @@ describe("typedEs Function", () => {
 	});
 
 	describe("should enforce correct fields", () => {
+		test("accepts include_unmapped for wildcard field requests", () => {
+			type Indexes = {
+				logs: { session_data: { object: { some_field: string } } };
+			};
+			const request = {
+				index: "logs",
+				fields: [{ field: "session_data.object.*", include_unmapped: true }],
+				_source: false,
+			} as const satisfies TypedSearchRequest<Indexes>;
+			type Hit = TypedSearchResponse<
+				typeof request,
+				Indexes
+			>["hits"]["hits"][number];
+			expectTypeOf<Hit["fields"]>().toEqualTypeOf<{
+				"session_data.object.some_field": string[];
+			}>();
+		});
+
+		test("requires a boolean include_unmapped option", () => {
+			typedEs(client, {
+				index: "demo",
+				// @ts-expect-error `include_unmapped` requires a boolean.
+				fields: [{ field: "score", include_unmapped: "yes" }],
+			});
+		});
 		test("with valid fields", () => {
 			const query = typedEs(client, {
 				index: "demo",
