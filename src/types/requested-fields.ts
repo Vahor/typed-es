@@ -11,13 +11,12 @@ export type PartialSource<T> = T extends DotNotationLeaf
 
 export type SourceFilterKey = "includes" | "include" | "excludes" | "exclude";
 type SourceSelection = string | readonly string[];
+type SelectedFields<T> = T extends readonly string[] ? T[number] : T;
 type SourceFilter = Partial<Record<SourceFilterKey, SourceSelection>>;
 
 type SourceFilterValue<T, Key extends SourceFilterKey> = Key extends string
 	? T extends { [K in Key]: infer Field extends SourceSelection }
-		? Field extends readonly string[]
-			? Field[number]
-			: Field
+		? SelectedFields<Field>
 		: never
 	: never;
 
@@ -34,18 +33,16 @@ export type ExtractQuerySource<
 	Source = Query["_source"],
 > = Source extends readonly []
 	? AllFields
-	: Source extends string
-		? Source
-		: Source extends readonly (infer Fields extends string)[]
-			? Fields
-			: Source extends SourceFilter
-				? Exclude<
-						SourceIncludeFields<Source, AllFields>,
-						SourceFilterValue<Source, "excludes" | "exclude">
-					>
-				: Source extends false
-					? never
-					: AllFields;
+	: Source extends SourceSelection
+		? SelectedFields<Source>
+		: Source extends SourceFilter
+			? Exclude<
+					SourceIncludeFields<Source, AllFields>,
+					SourceFilterValue<Source, "excludes" | "exclude">
+				>
+			: Source extends false
+				? never
+				: AllFields;
 
 // Exclude fields before picking them so an included parent cannot restore excluded children.
 type ExcludeSourceFields<
