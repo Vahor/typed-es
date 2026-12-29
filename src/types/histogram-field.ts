@@ -5,18 +5,37 @@ import type { ArrayItem, AtLeastOneOf } from "./helpers";
 type Bound = "gt" | "gte" | "lt" | "lte";
 type RangeValue<T> = AtLeastOneOf<Record<Bound, T>, Bound>;
 
+type ExponentialBuckets = {
+	indices: readonly number[];
+	counts: readonly number[];
+};
+
+type ExponentialHistogram = {
+	scale: number;
+	positive?: ExponentialBuckets;
+	negative?: ExponentialBuckets;
+	zero?: { threshold?: number; count?: number };
+	sum?: number;
+	min?: number | null;
+	max?: number | null;
+};
+
 // NOTE: Pre-aggregated histograms provide counts only.
-type HistogramValue<Agg> = Agg extends
+export type HistogramValue<Agg> = Agg extends
 	| { date_histogram: unknown }
 	| { histogram: { missing: unknown } }
 	| { aggs: unknown }
 	| { aggregations: unknown }
 	? never
-	: { values: readonly number[]; counts: readonly number[] };
+	:
+			| { values: readonly number[]; counts: readonly number[] }
+			| ExponentialHistogram;
 
 type ObjectField<Agg, Expected> =
 	| HistogramValue<Agg>
-	| (Agg extends { range: unknown } ? never : RangeValue<Expected>);
+	| (Agg extends { histogram: unknown } | { date_histogram: unknown }
+			? RangeValue<Expected>
+			: never);
 
 export type HistogramFieldResult<
 	E extends ElasticsearchIndexes,

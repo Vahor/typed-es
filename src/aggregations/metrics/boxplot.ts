@@ -1,5 +1,19 @@
 import type { ElasticsearchIndexes } from "../..";
-import type { AggregationFieldTypeResult } from "../helpers";
+import type { HistogramFieldResult } from "../../types/histogram-field";
+
+type BoxplotValues = {
+	min: number | "Infinity";
+	max: number | "-Infinity";
+	q1: number | "NaN";
+	q2: number | "NaN";
+	q3: number | "NaN";
+	lower: number | "NaN";
+	upper: number | "-Infinity";
+};
+
+type BoxplotResult<Options> = Options extends { format: string }
+	? BoxplotValues & { [K in keyof BoxplotValues as `${K}_as_string`]: string }
+	: BoxplotValues;
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-boxplot-aggregation
@@ -14,20 +28,12 @@ export type Boxplot<
 		script?: unknown;
 	};
 }
-	? AggregationFieldTypeResult<
+	? HistogramFieldResult<
 			E,
 			Index,
 			Agg,
 			number,
-			{
-				min: number | "Infinity";
-				max: number | "-Infinity";
-				q1: number | "NaN";
-				q2: number | "NaN";
-				q3: number | "NaN";
-				lower: number | "NaN";
-				upper: number | "-Infinity";
-			},
+			BoxplotResult<Agg["boxplot"]>,
 			Field
 		>
 	: never;

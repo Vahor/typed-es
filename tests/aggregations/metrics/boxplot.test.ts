@@ -3,9 +3,38 @@ import type {
 	InvalidFieldInAggregation,
 	InvalidFieldTypeInAggregation,
 } from "../../../src/index";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("BoxPlot Aggregations", () => {
+	test("accepts histogram and exponential histogram fields", () => {
+		type Result = TypedSearchResponse<
+			{
+				index: "latency";
+				aggs: {
+					ordinary: { boxplot: { field: "load_time" } };
+					exponential: { boxplot: { field: "duration" } };
+					range: { boxplot: { field: "bounds" } };
+				};
+			},
+			{
+				latency: {
+					load_time: { values: readonly number[]; counts: readonly number[] };
+					duration: {
+						scale: number;
+						positive: { indices: number[]; counts: number[] };
+					};
+					bounds: { gte: number; lt: number };
+				};
+			}
+		>["aggregations"];
+		expectTypeOf<Result["ordinary"]["q2"]>().toEqualTypeOf<number | "NaN">();
+		expectTypeOf<Result["exponential"]>().toEqualTypeOf<Result["ordinary"]>();
+		expectTypeOf<Result["range"]>().toMatchTypeOf<
+			InvalidFieldInAggregation<"bounds", "latency", unknown>
+		>();
+	});
+
 	test("allows non-finite strings for empty input", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
@@ -70,5 +99,17 @@ describe("BoxPlot Aggregations", () => {
 				Aggregations["input"]["invalid_stats"]
 			>;
 		}>();
+	});
+
+	test("includes labels for all seven box plot values even on empty input", () => {
+		type Plot = TestAggregationOutput<
+			"demo",
+			{
+				prices: { boxplot: { field: "price"; format: "0.00" } };
+			}
+		>["aggregations"]["prices"];
+		type Labels = "min" | "max" | "q1" | "q2" | "q3" | "lower" | "upper";
+		expectTypeOf<Plot[`${Labels}_as_string`]>().toEqualTypeOf<string>();
+		expectTypeOf<Plot["q2"]>().toEqualTypeOf<number | "NaN">();
 	});
 });
