@@ -2,14 +2,12 @@ import type {
 	AppendSubAggs,
 	ElasticsearchIndexes,
 	SearchRequest,
+	TypeOfField,
 } from "../../";
 import type { Prettify, PrettyArray } from "../../types/helpers";
+import type { TermBucket } from "../../types/term-bucket";
 import type { TermKey } from "../../types/term-key";
-import type {
-	AggregationFieldTypeResult,
-	BucketBase,
-	KeyedBucketBase,
-} from "../helpers";
+import type { AggregationFieldTypeResult, BucketBase } from "../helpers";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-significantterms-aggregation
@@ -24,12 +22,17 @@ export type SignificantTerms<
 			E,
 			Index,
 			Agg,
-			string | number,
+			string | number | boolean | Date,
 			Prettify<
 				BucketBase & {
 					bg_count: number;
 					buckets: PrettyArray<
-						KeyedBucketBase<TermKey<E, Index, Agg["significant_terms"]>> & {
+						TermBucket<
+							TermKey<E, Index, Agg["significant_terms"]>,
+							TypeOfField<Field, E, Index>,
+							"significant_terms",
+							Agg["significant_terms"]
+						> & {
 							score: number;
 							bg_count: number;
 						} & AppendSubAggs<BaseQuery, E, Index, Agg>

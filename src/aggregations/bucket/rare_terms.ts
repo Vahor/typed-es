@@ -1,7 +1,13 @@
-import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
+import type {
+	AppendSubAggs,
+	ElasticsearchIndexes,
+	SearchRequest,
+	TypeOfField,
+} from "../..";
 import type { PrettyArray } from "../../types/helpers";
+import type { TermBucket } from "../../types/term-bucket";
 import type { TermKey } from "../../types/term-key";
-import type { AggregationFieldResult, KeyedBucketBase } from "../helpers";
+import type { AggregationFieldResult } from "../helpers";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-rare-terms-aggregation
@@ -20,7 +26,12 @@ export type RareTerms<
 			Agg,
 			{
 				buckets: PrettyArray<
-					KeyedBucketBase<TermKey<E, Index, Agg["rare_terms"]>> &
+					TermBucket<
+						TermKey<E, Index, Agg["rare_terms"]>,
+						TypeOfField<Field, E, Index>,
+						"rare_terms",
+						Agg["rare_terms"]
+					> &
 						AppendSubAggs<BaseQuery, E, Index, Agg>
 				>;
 			},

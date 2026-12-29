@@ -5,23 +5,9 @@ import type {
 	TypeOfField,
 } from "../..";
 import type { PrettyArray } from "../../types/helpers";
+import type { TermBucket } from "../../types/term-bucket";
 import type { TermError, TermErrorBound, TermKey } from "../../types/term-key";
-import type { AggregationFieldResult, KeyedBucketBase } from "../helpers";
-
-type BooleanBucket<Key> = Key extends 1
-	? KeyedBucketBase<1> & { key_as_string: "true" }
-	: KeyedBucketBase<0> & { key_as_string: "false" };
-
-type TermBucket<Key, Value> = [NonNullable<Value>] extends [
-	boolean | readonly boolean[],
-]
-	? [Key] extends [0 | 1]
-		? BooleanBucket<Key>
-		: NumericOrTextBucket<Key>
-	: NumericOrTextBucket<Key>;
-
-type NumericOrTextBucket<Key> = KeyedBucketBase<Key> &
-	([Extract<Key, number>] extends [never] ? {} : { key_as_string?: string });
+import type { AggregationFieldResult } from "../helpers";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation
@@ -44,7 +30,9 @@ export type Terms<
 				buckets: PrettyArray<
 					TermBucket<
 						TermKey<E, Index, Agg["terms"]>,
-						TypeOfField<Field, E, Index>
+						TypeOfField<Field, E, Index>,
+						"terms",
+						Agg["terms"]
 					> &
 						TermError<Agg["terms"]> &
 						AppendSubAggs<BaseQuery, E, Index, Agg>

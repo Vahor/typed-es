@@ -1,5 +1,6 @@
 import { describe, expectTypeOf, test } from "bun:test";
 import type { InvalidFieldInAggregation } from "../../../src/index";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Rare Terms Aggregations", () => {
@@ -30,12 +31,14 @@ describe("Rare Terms Aggregations", () => {
 			number_agg: {
 				buckets: Array<{
 					key: number;
+					key_as_string?: string;
 					doc_count: number;
 				}>;
 			};
 			string_agg: {
 				buckets: Array<{
 					key: string | number;
+					key_as_string?: string;
 					doc_count: number;
 				}>;
 			};
@@ -46,6 +49,31 @@ describe("Rare Terms Aggregations", () => {
 				}>;
 			};
 		}>();
+	});
+
+	test("pairs numeric boolean keys with their formatted labels", () => {
+		type Bucket = TypedSearchResponse<
+			{
+				index: "docs";
+				aggs: { states: { rare_terms: { field: "active" } } };
+			},
+			{ docs: { active: readonly boolean[] } }
+		>["aggregations"]["states"]["buckets"][number];
+		expectTypeOf<
+			Extract<Bucket, { key: 0 }>["key_as_string"]
+		>().toEqualTypeOf<"false">();
+		expectTypeOf<
+			Extract<Bucket, { key: 1 }>["key_as_string"]
+		>().toEqualTypeOf<"true">();
+	});
+
+	test("returns epoch keys and formatted labels for dates", () => {
+		type Bucket = TestAggregationOutput<
+			"test_types",
+			{ dates: { rare_terms: { field: "timestamp" } } }
+		>["aggregations"]["dates"]["buckets"][number];
+		expectTypeOf<Bucket["key"]>().toEqualTypeOf<number>();
+		expectTypeOf<Bucket["key_as_string"]>().toEqualTypeOf<string>();
 	});
 
 	test("fails when using an invalid field", () => {
@@ -66,5 +94,16 @@ describe("Rare Terms Aggregations", () => {
 				Aggregations["input"]["rare_terms_agg"]
 			>;
 		}>();
+	});
+
+	test("includes a label for each formatted numeric rare_terms key", () => {
+		type Bucket = TestAggregationOutput<
+			"demo",
+			{
+				scores: { rare_terms: { field: "score"; format: "000" } };
+			}
+		>["aggregations"]["scores"]["buckets"][number];
+		expectTypeOf<Bucket["key"]>().toEqualTypeOf<number>();
+		expectTypeOf<Bucket["key_as_string"]>().toEqualTypeOf<string>();
 	});
 });

@@ -144,6 +144,15 @@ describe("Terms Aggregations", () => {
 		}>();
 	});
 
+	test("returns epoch keys and formatted labels for dates", () => {
+		type Bucket = TestAggregationOutput<
+			"test_types",
+			{ dates: { terms: { field: "timestamp" } } }
+		>["aggregations"]["dates"]["buckets"][number];
+		expectTypeOf<Bucket["key"]>().toEqualTypeOf<number>();
+		expectTypeOf<Bucket["key_as_string"]>().toEqualTypeOf<string>();
+	});
+
 	test("fails when using an invalid field", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
@@ -208,5 +217,16 @@ describe("Terms Aggregations", () => {
 		expectTypeOf<
 			Result["buckets"][number]["doc_count_error_upper_bound"]
 		>().toEqualTypeOf<0>();
+	});
+
+	test("includes a label for each formatted numeric terms key", () => {
+		type Bucket = TestAggregationOutput<
+			"demo",
+			{
+				scores: { terms: { field: "score"; format: "000" } };
+			}
+		>["aggregations"]["scores"]["buckets"][number];
+		expectTypeOf<Bucket["key"]>().toEqualTypeOf<number>();
+		expectTypeOf<Bucket["key_as_string"]>().toEqualTypeOf<string>();
 	});
 });
