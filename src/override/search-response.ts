@@ -12,12 +12,7 @@ import type {
 	RequestedIndex,
 	SearchRequest,
 } from "../lib";
-import type {
-	IsNever,
-	Optional,
-	Prettify,
-	UnionToIntersection,
-} from "../types/helpers";
+import type { Optional, Prettify, UnionToIntersection } from "../types/helpers";
 
 type HitFieldKeys<Query> = Extract<"fields" | "docvalue_fields", keyof Query>;
 
@@ -64,7 +59,7 @@ type OverrideSearchResponse<
 					_source: T_Source;
 					fields: BuildFieldsResult<Query, T_Fields>;
 					sort: "sort" extends keyof Query ? estypes.SortResults : undefined;
-					inner_hits: IsNever<ExtractHasChildInnerHitsKeys<Query>> extends true
+					inner_hits: [ExtractHasChildInnerHitsKeys<Query>] extends [never]
 						? undefined
 						: {
 								[K in ExtractHasChildInnerHitsKeys<Query> as K["name"]]: Optional<
@@ -80,7 +75,7 @@ type OverrideSearchResponse<
 				}
 			>;
 		};
-		aggregations: IsNever<ExtractAggs<Query>> extends true
+		aggregations: [ExtractAggs<Query>] extends [never]
 			? undefined
 			: AggregationOutputs<Query, Query, E, Index>;
 		"~type": "TypedSearchResponse";

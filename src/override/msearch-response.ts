@@ -8,7 +8,6 @@ import type {
 } from "../lib";
 import type {
 	AlternatingPair,
-	IsNever,
 	Prettify,
 	RArray,
 	UnionToIntersection,
@@ -39,7 +38,7 @@ type ExtractAllPairs<Data> = Data extends readonly [
 			>,
 		]
 	: Data extends readonly (infer T)[]
-		? IsNever<T> extends true
+		? [T] extends [never]
 			? []
 			: Array<PairFromSearchItem<UnionToIntersection<T>>>
 		: [];
@@ -61,11 +60,11 @@ type ParsedSearches<
 	E extends ElasticsearchIndexes,
 	P = ExtractAllPairs<Query["searches"]>,
 > = {
-	[index in keyof P]: IsNever<P[index]> extends true
+	[index in keyof P]: [P[index]] extends [never]
 		? never
 		: P[index] extends PairType<E>
 			? {
-					Index: IsNever<RequestedIndex<P[index]["header"]>> extends true
+					Index: [RequestedIndex<P[index]["header"]>] extends [never]
 						? RequestedIndex<Query>
 						: RequestedIndex<P[index]["header"]>;
 					Query: P[index]["request"];
