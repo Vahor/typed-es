@@ -6,7 +6,7 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Matrix Stats Aggregations", () => {
-	test("default", () => {
+	test("allows omitted fields and rows in any order with literal self-correlations", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -21,34 +21,34 @@ describe("Matrix Stats Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			statistics: {
 				doc_count: number;
-				fields: [
-					{
-						name: "price";
-						count: number;
-						mean: number;
-						variance: number;
-						skewness: number;
-						kurtosis: number;
-						covariance: Record<"price" | "score", number>;
-						correlation: {
-							price: 1.0;
-							score: number;
-						};
-					},
-					{
-						name: "score";
-						count: number;
-						mean: number;
-						variance: number;
-						skewness: number;
-						kurtosis: number;
-						covariance: Record<"price" | "score", number>;
-						correlation: {
-							price: number;
-							score: 1.0;
-						};
-					},
-				];
+				fields?: Array<
+					| {
+							name: "price";
+							count: number;
+							mean: number;
+							variance: number | "NaN";
+							skewness: number | "NaN";
+							kurtosis: number | "NaN";
+							covariance: Record<"price" | "score", number | "NaN">;
+							correlation: {
+								price: 1.0;
+								score: number | "NaN";
+							};
+					  }
+					| {
+							name: "score";
+							count: number;
+							mean: number;
+							variance: number | "NaN";
+							skewness: number | "NaN";
+							kurtosis: number | "NaN";
+							covariance: Record<"price" | "score", number | "NaN">;
+							correlation: {
+								price: number | "NaN";
+								score: 1.0;
+							};
+					  }
+				>;
 			};
 		}>();
 	});
@@ -68,15 +68,15 @@ describe("Matrix Stats Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			statistics: {
 				doc_count: number;
-				fields: Array<{
+				fields?: Array<{
 					name: string;
 					count: number;
 					mean: number;
-					variance: number;
-					skewness: number;
-					kurtosis: number;
-					covariance: Record<string, number>;
-					correlation: Record<string, number>;
+					variance: number | "NaN";
+					skewness: number | "NaN";
+					kurtosis: number | "NaN";
+					covariance: Record<string, number | "NaN">;
+					correlation: Record<string, number | "NaN">;
 				}>;
 			};
 		}>();
@@ -96,28 +96,28 @@ describe("Matrix Stats Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			invalid_stats: {
 				doc_count: number;
-				fields: [
-					InvalidFieldTypeInAggregation<
-						"entity_id",
-						"demo",
-						Aggregations["input"]["invalid_stats"],
-						string,
-						number
-					>,
-					{
-						name: "score";
-						count: number;
-						mean: number;
-						variance: number;
-						skewness: number;
-						kurtosis: number;
-						covariance: Record<"entity_id" | "score", number>;
-						correlation: {
-							entity_id: number;
-							score: 1.0;
-						};
-					},
-				];
+				fields?: Array<
+					| InvalidFieldTypeInAggregation<
+							"entity_id",
+							"demo",
+							Aggregations["input"]["invalid_stats"],
+							string,
+							number
+					  >
+					| {
+							name: "score";
+							count: number;
+							mean: number;
+							variance: number | "NaN";
+							skewness: number | "NaN";
+							kurtosis: number | "NaN";
+							covariance: Record<"entity_id" | "score", number | "NaN">;
+							correlation: {
+								entity_id: number | "NaN";
+								score: 1.0;
+							};
+					  }
+				>;
 			};
 		}>();
 	});
@@ -136,26 +136,26 @@ describe("Matrix Stats Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			invalid_stats: {
 				doc_count: number;
-				fields: [
-					InvalidFieldInAggregation<
-						"invalid",
-						"demo",
-						Aggregations["input"]["invalid_stats"]
-					>,
-					{
-						name: "score";
-						count: number;
-						mean: number;
-						variance: number;
-						skewness: number;
-						kurtosis: number;
-						covariance: Record<"invalid" | "score", number>;
-						correlation: {
-							invalid: number;
-							score: 1.0;
-						};
-					},
-				];
+				fields?: Array<
+					| InvalidFieldInAggregation<
+							"invalid",
+							"demo",
+							Aggregations["input"]["invalid_stats"]
+					  >
+					| {
+							name: "score";
+							count: number;
+							mean: number;
+							variance: number | "NaN";
+							skewness: number | "NaN";
+							kurtosis: number | "NaN";
+							covariance: Record<"invalid" | "score", number | "NaN">;
+							correlation: {
+								invalid: number | "NaN";
+								score: 1.0;
+							};
+					  }
+				>;
 			};
 		}>();
 	});
