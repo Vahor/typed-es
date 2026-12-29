@@ -32,6 +32,8 @@ EOF
 - **Naming**: camelCase for variables/functions, PascalCase for types/interfaces
 - **Comments**: Explain non-obvious constraints with a short `// NOTE`.
   Skip comments that repeat the type or test name.
+  Keep standalone `//` separators. Use them to separate groups of related
+  type parameters in long generic declarations.
 - **Documentation**: Wrap prose near 80 columns. Keep commands and URLs intact.
 - **Error handling**: Use TypeScript's type system for compile-time safety
 - **File structure**: Code in src/, tests in tests/ directory
