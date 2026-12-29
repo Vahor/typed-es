@@ -788,9 +788,13 @@ type SearchAggregationContainer = Omit<
 	| "categorize_text"
 	| "top_metrics"
 	| "percentiles_bucket"
+	| "moving_fn"
 > & {
 	aggs?: Record<string, SearchAggregationContainer>;
 	aggregations?: Record<string, SearchAggregationContainer>;
+	moving_fn?: Omit<estypes.AggregationsMovingFunctionAggregation, "script"> & {
+		script?: string | estypes.Script;
+	};
 	percentiles_bucket?: estypes.AggregationsPercentilesBucketAggregation & {
 		keyed?: boolean;
 	};
