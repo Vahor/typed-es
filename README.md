@@ -70,16 +70,7 @@ The query can aggregate `price` even though the hits contain only `id` and
 `typedEs` returns the request unchanged. The client cast relies on your index
 types and performs no runtime validation.
 
-<details>
-<summary>Watch four examples of type inference (36 seconds)</summary>
-
-![Source fields, diagnostics, percentiles and msearch results][preview]
-
-[Watch the MP4](./assets/typed-es.mp4)
-
-[preview]: ./assets/typed-es.webp
-
-</details>
+![Source fields, diagnostics, percentiles and msearch](./assets/typed-es.webp)
 
 ## Usage
 
