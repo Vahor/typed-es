@@ -112,7 +112,8 @@ for (const bucket of products.aggregations.categories.buckets) {
 
 | Request                                         | Result                                                            |
 | ----------------------------------------------- | ----------------------------------------------------------------- |
-| Omit `_source` or use `[]`                      | Full document                                                     |
+| Omit `_source`                                  | Full document unless stored or script fields disable it           |
+| `_source: true` or `_source: []`                | Full document                                                     |
 | `_source: false`                                | `hit._source` is `undefined`                                      |
 | `_source: "name"`                               | Only the `name` field                                             |
 | A dynamic `_source` string                      | The document may be partial                                       |
@@ -122,8 +123,10 @@ for (const bucket of products.aggregations.categories.buckets) {
 | `track_total_hits` and `rest_total_hits_as_int` | Control `hits.total`.                                             |
 | `has_child`                                     | `inner_hits` uses `inner_hits.name` or the child type as its key. |
 
-Set `_source: true` to fetch the document alongside `stored_fields` or
-nonempty `script_fields`.
+With `stored_fields` or nonempty `script_fields`, Elasticsearch skips
+`_source` by default. Set `_source: true` to fetch the full document or
+`_source: ["id"]` to fetch just the ID field. Typed ES does not infer stored
+values in `hit.fields`.
 
 See [supported aggregations](#supported-aggregations) for bucket keys,
 ordering and nullable metrics.

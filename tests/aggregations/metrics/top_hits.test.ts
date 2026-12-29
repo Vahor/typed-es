@@ -2,6 +2,14 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Top Hits Aggregations", () => {
+	test("requesting stored fields alone leaves the hit source out", () => {
+		type Docs = TestAggregationOutput<
+			"orders",
+			{ docs: { top_hits: { stored_fields: ["status"] } } }
+		>["aggregations"]["docs"];
+		expectTypeOf<Docs["hits"]["hits"][number]["_source"]>().toBeUndefined();
+	});
+
 	test("allows a single sort object to expand into several sort values", () => {
 		type Entry = TestAggregationOutput<
 			"orders",
