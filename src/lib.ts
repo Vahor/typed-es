@@ -626,12 +626,9 @@ export type ElasticsearchOutputFields<
 	>,
 	MatchedFields = WildcardSearch<PossibleFieldPaths, RequestedFields>,
 	// NOTE: Keep variants like `field.keyword` when `field` is a leaf.
-	VariantFields = FieldVariantFields<
-		E,
-		Index,
-		PossibleFieldPaths,
-		RequestedFields
-	>,
+	VariantFields = Type extends "fields"
+		? FieldVariantFields<E, Index, PossibleFieldPaths, RequestedFields>
+		: never,
 	OutputFields = MatchedFields | VariantFields,
 	Source = QueryWithSource["_source"],
 > = Type extends "_source"
