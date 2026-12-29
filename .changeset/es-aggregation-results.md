@@ -2,4 +2,4 @@
 "@vahor/typed-es": patch
 ---
 
-Preserve `meta` and the possible results of conditional aggregations.
+Infer all possible results when an aggregation name is reused across branches.

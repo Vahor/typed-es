@@ -2,4 +2,4 @@
 "@vahor/typed-es": patch
 ---
 
-Expose `seed` and `probability` in `random_sampler` results.
+Preserve the requested `seed` and `probability` in `random_sampler` results.

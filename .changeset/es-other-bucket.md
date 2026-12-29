@@ -2,4 +2,4 @@
 "@vahor/typed-es": patch
 ---
 
-Include the extra bucket in `filters` results when requested.
+Infer the default or custom key for the extra bucket in named `filters`.
