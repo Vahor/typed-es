@@ -45,6 +45,7 @@ describe("Sampler Aggregations", () => {
 				doc_count: number;
 				significant_products: {
 					doc_count: number;
+					bg_count?: number;
 					buckets: Array<{
 						key: string;
 						doc_count: number;

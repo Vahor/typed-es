@@ -171,6 +171,7 @@ describe("Random Sampler Aggregations", () => {
 				probability: 0.1;
 				significant_products: {
 					doc_count: number;
+					bg_count?: number;
 					buckets: Array<{
 						key: string;
 						doc_count: number;

@@ -47,6 +47,7 @@ describe("Diversified Sampler Aggregations", () => {
 				doc_count: number;
 				keywords: {
 					doc_count: number;
+					bg_count?: number;
 					buckets: Array<{
 						key: string;
 						doc_count: number;
@@ -84,6 +85,7 @@ describe("Diversified Sampler Aggregations", () => {
 				doc_count: number;
 				keywords: {
 					doc_count: number;
+					bg_count?: number;
 					buckets: Array<{
 						key: string;
 						doc_count: number;
