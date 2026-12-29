@@ -752,11 +752,7 @@ type SearchSourceRequest<Field extends string> =
 	  };
 
 type SearchFieldsRequest<Field extends string> = RArray<
-	| Field
-	| {
-			field: Field;
-			format?: string;
-	  }
+	Field | (Omit<estypes.QueryDslFieldAndFormat, "field"> & { field: Field })
 >;
 
 type SearchInnerHitsWithCollapse<Field extends string> = Omit<
