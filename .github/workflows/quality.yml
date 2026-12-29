@@ -55,6 +55,8 @@ jobs:
       - name: Check TypeScript 6 compatibility
         if: matrix.typescript == 'typescript-v6'
         run: bun run tsc --noEmit --declaration --extendedDiagnostics
+      - name: Check examples
+        run: bun run tsc -p examples
       - name: Run tests
         run: bun test
       - name: Build package
