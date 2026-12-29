@@ -3,9 +3,39 @@ import type {
 	InvalidFieldInAggregation,
 	InvalidFieldTypeInAggregation,
 } from "../../../src/index";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Percentiles Aggregation", () => {
+	test("accepts histogram and exponential histogram fields", () => {
+		type Result = TypedSearchResponse<
+			{
+				index: "latency";
+				aggs: {
+					ordinary: {
+						percentiles: { field: "load_time"; percents: [95, 99.9] };
+					};
+					exponential: {
+						percentiles: { field: "duration"; percents: [95, 99.9] };
+					};
+				};
+			},
+			{
+				latency: {
+					load_time: { values: readonly number[]; counts: readonly number[] };
+					duration: {
+						scale: number;
+						positive: { indices: number[]; counts: number[] };
+					};
+				};
+			}
+		>["aggregations"];
+		expectTypeOf<Result["ordinary"]["values"]>().toEqualTypeOf<
+			Record<"95.0" | "99.9", number | null>
+		>();
+		expectTypeOf<Result["exponential"]>().toEqualTypeOf<Result["ordinary"]>();
+	});
+
 	test("sorts unkeyed percentile keys numerically", () => {
 		type Values = TestAggregationOutput<
 			"demo",

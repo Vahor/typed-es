@@ -1,6 +1,6 @@
 import type { ElasticsearchIndexes } from "../..";
+import type { HistogramFieldResult } from "../../types/histogram-field";
 import type { PercentileValues } from "../../types/percentile-values";
-import type { AggregationFieldTypeResult } from "../helpers";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-percentile-aggregation
@@ -17,7 +17,7 @@ export type Percentiles<
 		keyed?: infer Keyed;
 	};
 }
-	? AggregationFieldTypeResult<
+	? HistogramFieldResult<
 			E,
 			Index,
 			Agg,
