@@ -191,6 +191,24 @@ describe("Terms Aggregations", () => {
 		});
 	});
 
+	test("makes the per-bucket error optional for a dynamic `show_term_doc_count_error`", () => {
+		type Bucket = TestAggregationOutput<
+			"orders",
+			{
+				result: {
+					terms: {
+						field: "status";
+						order: { _key: "asc" };
+						show_term_doc_count_error: boolean;
+					};
+				};
+			}
+		>["aggregations"]["result"]["buckets"][number];
+		expectTypeOf<Pick<Bucket, "doc_count_error_upper_bound">>().toEqualTypeOf<{
+			doc_count_error_upper_bound?: 0;
+		}>();
+	});
+
 	test("reports zero error for the aggregation and each bucket ordered by key", () => {
 		type Result = TestAggregationOutput<
 			"orders",

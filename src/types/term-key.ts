@@ -48,4 +48,6 @@ export type TermError<Options> = Options extends {
 	show_term_doc_count_error: true;
 }
 	? { doc_count_error_upper_bound: TermErrorBound<Options> }
-	: {};
+	: true extends Options[keyof Options & "show_term_doc_count_error"]
+		? { doc_count_error_upper_bound?: TermErrorBound<Options> }
+		: {};

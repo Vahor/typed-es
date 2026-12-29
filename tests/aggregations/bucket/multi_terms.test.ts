@@ -178,6 +178,23 @@ describe("Multi Terms Aggregations", () => {
 		expectTypeOf<Error>().toEqualTypeOf<"Unknown or non-leaf field 'typo' in 'orders'.">();
 	});
 
+	test("makes the per-bucket error optional for a dynamic `show_term_doc_count_error`", () => {
+		type Bucket = TestAggregationOutput<
+			"orders",
+			{
+				result: {
+					multi_terms: {
+						terms: [{ field: "status" }, { field: "total" }];
+						show_term_doc_count_error?: boolean;
+					};
+				};
+			}
+		>["aggregations"]["result"]["buckets"][number];
+		expectTypeOf<Pick<Bucket, "doc_count_error_upper_bound">>().toEqualTypeOf<{
+			doc_count_error_upper_bound?: number;
+		}>();
+	});
+
 	test("reports zero error for the aggregation and each bucket ordered by key", () => {
 		type Result = TestAggregationOutput<
 			"orders",
