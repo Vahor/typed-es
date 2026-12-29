@@ -3,6 +3,25 @@ import type { InvalidFieldTypeInAggregation } from "../../../src/index";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Auto Date Histogram Aggregations", () => {
+	test("keeps both possible labels when the format is a year or a month", () => {
+		type Bucket = TestAggregationOutput<
+			"demo",
+			{
+				dates: {
+					auto_date_histogram: {
+						field: "date";
+						buckets: 5;
+						format: "year" | "year_month";
+					};
+				};
+			}
+		>["aggregations"]["dates"]["buckets"][number];
+
+		expectTypeOf<Bucket["key_as_string"]>().toEqualTypeOf<
+			`${number}` | `${number}-${number}`
+		>();
+	});
+
 	test("returns a numeric string for epoch milliseconds", () => {
 		type Bucket = TestAggregationOutput<
 			"demo",

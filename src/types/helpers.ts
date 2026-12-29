@@ -89,15 +89,21 @@ export type AtLeastOneOf<
 	? Required<Pick<T, Keys>> & Partial<Omit<T, Keys>>
 	: never;
 
-export type DateKey<Options> = Options extends {
-	format: "epoch_millis" | "epoch_second" | "yyyy";
-}
-	? `${number}`
-	: Options extends { format: "yyyy-MM" }
-		? `${number}-${number}`
-		: Options extends { format: "yyyy-MM-dd" | "strict_date" }
-			? `${number}-${number}-${number}`
-			: string;
+type NamedDateFormat<Name extends string> = Name | `strict_${Name}`;
+
+export type DateKey<Options> = Options extends { format: infer Format }
+	? Format extends
+			| "epoch_millis"
+			| "epoch_second"
+			| "yyyy"
+			| NamedDateFormat<"year">
+		? `${number}`
+		: Format extends "yyyy-MM" | NamedDateFormat<"year_month">
+			? `${number}-${number}`
+			: Format extends "yyyy-MM-dd" | NamedDateFormat<"date" | "year_month_day">
+				? `${number}-${number}-${number}`
+				: string
+	: string;
 
 export type Ipv4 = `${number}.${number}.${number}.${number}`;
 export type CidrIpv4<T extends number = number> = `${Ipv4}/${T}`;
