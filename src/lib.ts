@@ -29,6 +29,7 @@ import type {
 	ExcludeQuerySource,
 	ExtractQueryFields,
 	ExtractQuerySource,
+	ImplicitSource,
 	PartialSource,
 } from "./types/requested-fields";
 import type {
@@ -605,12 +606,18 @@ export type ElasticsearchOutputFields<
 		? FieldVariantFields<E, Index, PossibleFieldPaths, RequestedFields>
 		: never,
 	OutputFields = MatchedFields | VariantFields,
-	Source = QueryWithSource["_source"],
+	Source = "_source" extends keyof QueryWithSource
+		? QueryWithSource["_source"]
+		: undefined,
 > = Type extends "_source"
-	? "_source" extends keyof QueryWithSource
-		? Source extends false
+	? Source extends undefined
+		? ImplicitSource<
+				QueryWithSource,
+				Index extends AllIndex ? E[keyof E] : E[Index]
+			>
+		: Source extends false
 			? undefined
-			: Source extends true | undefined | readonly []
+			: Source extends true | readonly []
 				? Index extends AllIndex
 					? E[keyof E]
 					: E[Index]
@@ -630,9 +637,6 @@ export type ElasticsearchOutputFields<
 							RequestedFields,
 							MatchedFields | Extract<RequestedFields, PossibleFieldPaths>
 						>
-		: Index extends AllIndex
-			? E[keyof E]
-			: E[Index]
 	: Extract<"fields" | "docvalue_fields", keyof QueryWithSource> extends never
 		? {}
 		: ElasticsearchFieldsResult<E, Index, OutputFields, VariantFields>;

@@ -14,6 +14,32 @@ type SourceSelection = string | readonly string[];
 type SelectedFields<T> = T extends readonly string[] ? T[number] : T;
 type SourceFilter = Partial<Record<SourceFilterKey, SourceSelection>>;
 
+type StoredSource<
+	Fields extends SourceSelection,
+	Document,
+> = Fields extends readonly [string, ...string[]]
+	? "_source" extends Fields[number]
+		? Document
+		: undefined
+	: Fields extends "_source"
+		? Document
+		: "_source" extends (Fields extends string ? Fields : Fields[number])
+			? Document | undefined
+			: undefined;
+
+// NOTE: Stored fields and nonempty script fields disable implicit `_source`.
+export type ImplicitSource<Query, Document> = Query extends {
+	stored_fields: infer Fields extends SourceSelection;
+}
+	? StoredSource<Fields, Document>
+	: Query extends { script_fields: infer Scripts }
+		? keyof Scripts extends never
+			? Document
+			: {} extends Scripts
+				? Document | undefined
+				: undefined
+		: Document;
+
 type SourceFilterValue<T, Key extends SourceFilterKey> = Key extends string
 	? T extends { [K in Key]: infer Field extends SourceSelection }
 		? SelectedFields<Field>

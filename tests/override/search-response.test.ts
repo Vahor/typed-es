@@ -24,6 +24,86 @@ describe("Should return the correct type", () => {
 				expectTypeOf<Output>().toEqualTypeOf<CustomIndexes["demo"]>();
 			});
 
+			describe("implicit source selection", () => {
+				type Source<Options> = TypedSearchResponse<
+					{ index: "orders" } & Options,
+					CustomIndexes
+				>["hits"]["hits"][number]["_source"];
+
+				test("stored fields disable implicit source loading", () => {
+					const request = typedEs(client, {
+						index: "orders",
+						stored_fields: ["status"],
+					});
+					expectTypeOf<Source<typeof request>>().toBeUndefined();
+					expectTypeOf<Source<{ stored_fields: [] }>>().toBeUndefined();
+				});
+
+				test("a single stored field can request the source by name", () => {
+					const request = typedEs(client, {
+						index: "orders",
+						stored_fields: "_source",
+					});
+					expectTypeOf<Source<typeof request>>().toEqualTypeOf<
+						CustomIndexes["orders"]
+					>();
+				});
+
+				test("one stored field leaves out the source", () => {
+					const request = typedEs(client, {
+						index: "orders",
+						stored_fields: "status",
+					});
+					expectTypeOf<Source<typeof request>>().toBeUndefined();
+				});
+
+				test("stored fields with _source keep the document", () => {
+					const request = typedEs(client, {
+						index: "orders",
+						stored_fields: ["_source", "status"],
+					});
+					expectTypeOf<Source<typeof request>>().toEqualTypeOf<
+						CustomIndexes["orders"]
+					>();
+				});
+
+				test("a dynamic list of stored fields can include the source", () => {
+					expectTypeOf<Source<{ stored_fields: string[] }>>().toEqualTypeOf<
+						CustomIndexes["orders"] | undefined
+					>();
+				});
+
+				test("a list of known stored fields can be empty", () => {
+					expectTypeOf<
+						Source<{ stored_fields: ("status" | "_source")[] }>
+					>().toEqualTypeOf<CustomIndexes["orders"] | undefined>();
+				});
+
+				test("a choice between a stored field and the source can omit the document", () => {
+					expectTypeOf<
+						Source<{ stored_fields: "status" | "_source" }>
+					>().toEqualTypeOf<CustomIndexes["orders"] | undefined>();
+				});
+
+				test("a source filter still applies alongside stored fields", () => {
+					expectTypeOf<
+						Source<{ stored_fields: "status"; _source: ["id"] }>
+					>().toEqualTypeOf<{ id: string }>();
+				});
+
+				test("an empty script map keeps the full document", () => {
+					expectTypeOf<Source<{ script_fields: {} }>>().toEqualTypeOf<
+						CustomIndexes["orders"]
+					>();
+				});
+
+				test("a dynamic script map may be empty", () => {
+					expectTypeOf<
+						Source<{ script_fields: Record<string, { script: string }> }>
+					>().toEqualTypeOf<CustomIndexes["orders"] | undefined>();
+				});
+			});
+
 			test("with _all index", () => {
 				const query = typedEs(client, {
 					index: "_all",
@@ -474,6 +554,16 @@ describe("Should return the correct type", () => {
 					},
 				},
 			};
+			test("nonempty scripts disable implicit source loading", () => {
+				const query = typedEs(client, { index: "orders", script_fields });
+				type Hit = TypedSearchResponse<
+					typeof query,
+					CustomIndexes
+				>["hits"]["hits"][number];
+
+				expectTypeOf<Hit["_source"]>().toBeUndefined();
+			});
+
 			test("with script_fields", () => {
 				const query = typedEs(client, {
 					index: "orders",
