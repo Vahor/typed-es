@@ -1,5 +1,6 @@
 import { describe, expectTypeOf, test } from "bun:test";
 import { typedEs } from "../../../src/index";
+import type { RangeInclusive } from "../../../src/types/helpers";
 import { client, type TestAggregationOutput } from "../../shared";
 
 describe("Filters Aggregations", () => {
@@ -299,5 +300,19 @@ describe("Filters Aggregations", () => {
 		expectTypeOf<A["list"]["buckets"][number]["key"]>().toEqualTypeOf<
 			"a" | "_other_"
 		>();
+	});
+
+	test("keeps numeric filter names as strings above the tuple limit", () => {
+		type Name = RangeInclusive<1, 17>;
+		type Buckets = TestAggregationOutput<
+			"orders",
+			{
+				groups: {
+					filters: { keyed: false; filters: Record<Name, { match_all: {} }> };
+				};
+			}
+		>["aggregations"]["groups"]["buckets"];
+
+		expectTypeOf<Buckets[number]["key"]>().toEqualTypeOf<`${Name}`>();
 	});
 });

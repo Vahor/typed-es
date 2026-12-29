@@ -247,6 +247,9 @@ export type ComesBefore<
 		: false
 	: true;
 
+// NOTE: JSON object keys reach Elasticsearch as strings.
+export type FilterName<Key> = `${Key & (string | number)}`;
+
 export type SortedPairs<
 	A extends string,
 	Sep extends string,

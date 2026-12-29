@@ -80,4 +80,22 @@ describe("Max Bucket Pipeline Aggregation", () => {
 			};
 		}>();
 	});
+
+	test("returns numeric filter names as strings while keeping buckets indexable", () => {
+		type Result = TestAggregationOutput<
+			"orders",
+			{
+				groups: {
+					filters: { filters: Record<1 | 2, { match_all: {} }> };
+					aggs: { sales: { sum: { field: "total" } } };
+				};
+				largest: { max_bucket: { buckets_path: "groups>sales" } };
+			}
+		>["aggregations"];
+
+		expectTypeOf<
+			Result["groups"]["buckets"][1]["doc_count"]
+		>().toEqualTypeOf<number>();
+		expectTypeOf<Result["largest"]["keys"]>().toEqualTypeOf<("1" | "2")[]>();
+	});
 });

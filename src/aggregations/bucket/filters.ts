@@ -1,6 +1,7 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type {
 	ComesBefore,
+	FilterName,
 	PipelineBuckets,
 	Prettify,
 } from "../../types/helpers";
@@ -87,8 +88,8 @@ type FilterBuckets<Agg, Filters, Keyed, Bucket> =
 		: Filters extends Record<infer Keys, unknown>
 			? Keyed extends false
 				? SmallKeySet<Keys> extends true
-					? OrderedBuckets<`${Extract<Keys, string | number>}`, Agg, Bucket>
-					: KeyedBucket<Keys | OtherKey<Agg>, Bucket>[]
+					? OrderedBuckets<FilterName<Keys>, Agg, Bucket>
+					: KeyedBucket<FilterName<Keys> | OtherKey<Agg>, Bucket>[]
 				: NamedBuckets<Keys, Agg, Bucket>
 			: never;
 

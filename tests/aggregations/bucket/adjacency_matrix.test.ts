@@ -107,4 +107,34 @@ describe("adjacency_matrix aggregation", () => {
 			| "ab&b"
 		>();
 	});
+
+	test("sorts numeric filter names as strings when joining a pair", () => {
+		type Key = TestAggregationOutput<
+			"demo",
+			{
+				pairs: {
+					adjacency_matrix: {
+						filters: Record<2 | 10, { match_all: {} }>;
+					};
+				};
+			}
+		>["aggregations"]["pairs"]["buckets"][number]["key"];
+
+		expectTypeOf<Key>().toEqualTypeOf<"2" | "10" | "10&2">();
+	});
+
+	test("allows intersections of dynamic numeric filter names", () => {
+		type Key = TestAggregationOutput<
+			"demo",
+			{
+				pairs: {
+					adjacency_matrix: {
+						filters: Record<number, { match_all: {} }>;
+					};
+				};
+			}
+		>["aggregations"]["pairs"]["buckets"][number]["key"];
+
+		expectTypeOf<Key>().toEqualTypeOf<`${number}` | `${number}&${number}`>();
+	});
 });

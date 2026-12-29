@@ -1,13 +1,13 @@
 import type { Filters } from "../aggregations/bucket/filters";
 import type { ElasticsearchIndexes } from "../lib";
-import type { DateKey } from "./helpers";
+import type { DateKey, FilterName } from "./helpers";
 import type { TermKey } from "./term-key";
 
 type FilterKey<Buckets> = Buckets extends readonly (infer Bucket)[]
 	? Bucket extends { key: infer Key extends string }
 		? Key
 		: string
-	: Extract<keyof Buckets, string>;
+	: FilterName<keyof Buckets>;
 
 type PathSource<Agg> = Agg extends
 	| { min_bucket: infer Options }
