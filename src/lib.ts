@@ -785,10 +785,13 @@ type SearchSortField<Field extends string> = {
 	};
 }[Field];
 
-type SearchSortOptions<Field extends string> = estypes.SortOptionsKeys &
-	SearchSortField<Field>;
+type SearchSortRequest<Field extends string> =
+	Field | SearchSortField<Field> | ReadonlyRequest<estypes.SortOptionsKeys>;
 
-type SearchSortRequest<Field extends string> = Field | SearchSortOptions<Field>;
+type SearchSort<
+	Fields extends string,
+	Sort = SearchSortRequest<Fields | "_score" | "_doc" | "_shard_doc">,
+> = Sort | RArray<Sort>;
 
 type SearchAggregations = Partial<
 	ReadonlyRequest<NonNullable<estypes.SearchRequest["aggs"]>>
@@ -834,9 +837,7 @@ type TypedSearchRequestForIndex<
 		PossibleFieldsWithWildcards<Index, Indexes, true>
 	>;
 	collapse?: SearchCollapseRequest<PossibleFields<Index, Indexes, true, true>>;
-	sort?:
-		| SearchSortRequest<PossibleFields<Index, Indexes, true, false>>
-		| RArray<SearchSortRequest<PossibleFields<Index, Indexes, true, false>>>;
+	sort?: SearchSort<PossibleFields<Index, Indexes, true>>;
 };
 
 /**
