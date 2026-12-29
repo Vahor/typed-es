@@ -470,12 +470,19 @@ export type AppendSubAggs<
  */
 export type ElasticsearchIndexes = Record<string, Record<string, unknown>>;
 
-export type QueryTotal<Query extends SearchRequest> =
-	HasOption<Query, "track_total_hits", false> extends true
-		? never
-		: HasOption<Query, "rest_total_hits_as_int", true> extends true
-			? number
-			: estypes.SearchTotalHits;
+// NOTE: Integer totals use `-1` when Elasticsearch skips hit counting.
+type HitTotal<Track, AsInt> = AsInt extends true
+	? Track extends false
+		? -1
+		: number
+	: Track extends false
+		? undefined
+		: estypes.SearchTotalHits;
+
+export type QueryTotal<Query extends SearchRequest> = HitTotal<
+	Query["track_total_hits"],
+	Query["rest_total_hits_as_int"]
+>;
 
 type LeafFieldValue = DotNotationLeaf | ReadonlyArray<DotNotationLeaf>;
 
@@ -697,10 +704,10 @@ type RecursiveExtractHasChild<Q> =
 export type ExtractHasChildInnerHitsKeys<Query extends SearchRequest> =
 	Query extends { query: infer Q } ? RecursiveExtractHasChild<Q> : never;
 
-export type InnerHitsQueryTotal<Query extends SearchRequest> =
-	HasOption<Query, "rest_total_hits_as_int", true> extends true
-		? number
-		: estypes.SearchTotalHits;
+export type InnerHitsQueryTotal<Query extends SearchRequest> = HitTotal<
+	true,
+	Query["rest_total_hits_as_int"]
+>;
 
 /**
  * Fields that are updated by this lib.

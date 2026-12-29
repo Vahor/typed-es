@@ -17,14 +17,24 @@ describe("Query Options", () => {
 				Output["hits"]["total"]
 			>().toEqualTypeOf<estypes.SearchTotalHits>();
 		});
-		test("set to false", () => {
+		test("omits the total when tracking is disabled", () => {
 			const query = typedEs(client, {
 				index: "demo",
 				track_total_hits: false,
 				_source: false,
 			});
 			type Output = TypedSearchResponse<typeof query, CustomIndexes>;
-			expectTypeOf<Output["hits"]["total"]>().toEqualTypeOf<never>();
+			expectTypeOf<Output["hits"]["total"]>().toEqualTypeOf<undefined>();
+		});
+
+		test("allows an omitted total for a dynamic tracking flag", () => {
+			type Output = TypedSearchResponse<
+				{ index: "demo"; track_total_hits: boolean },
+				CustomIndexes
+			>;
+			expectTypeOf<Output["hits"]["total"]>().toEqualTypeOf<
+				estypes.SearchTotalHits | undefined
+			>();
 		});
 
 		test("set to undefined", () => {
@@ -62,6 +72,16 @@ describe("Query Options", () => {
 			>().toEqualTypeOf<estypes.SearchTotalHits>();
 		});
 
+		test("allows either total format for a dynamic integer flag", () => {
+			type Output = TypedSearchResponse<
+				{ index: "demo"; rest_total_hits_as_int: boolean },
+				CustomIndexes
+			>;
+			expectTypeOf<Output["hits"]["total"]>().toEqualTypeOf<
+				number | estypes.SearchTotalHits
+			>();
+		});
+
 		test("set to undefined (defaults to false)", () => {
 			const query = typedEs(client, {
 				index: "demo",
@@ -73,7 +93,7 @@ describe("Query Options", () => {
 			>().toEqualTypeOf<estypes.SearchTotalHits>();
 		});
 
-		test("combined with track_total_hits: false", () => {
+		test("returns -1 for an integer total when tracking is disabled", () => {
 			const query = typedEs(client, {
 				index: "demo",
 				track_total_hits: false,
@@ -81,7 +101,7 @@ describe("Query Options", () => {
 				_source: false,
 			});
 			type Output = TypedSearchResponse<typeof query, CustomIndexes>;
-			expectTypeOf<Output["hits"]["total"]>().toEqualTypeOf<never>();
+			expectTypeOf<Output["hits"]["total"]>().toEqualTypeOf<-1>();
 		});
 		test("combined with track_total_hits: true", () => {
 			const query = typedEs(client, {
