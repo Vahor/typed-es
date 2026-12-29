@@ -783,10 +783,17 @@ type TopMetricsValue = estypes.AggregationsTopMetricsValue & {
 
 type SearchAggregationContainer = Omit<
 	estypes.AggregationsAggregationContainer,
-	"aggs" | "aggregations" | "categorize_text" | "top_metrics"
+	| "aggs"
+	| "aggregations"
+	| "categorize_text"
+	| "top_metrics"
+	| "percentiles_bucket"
 > & {
 	aggs?: Record<string, SearchAggregationContainer>;
 	aggregations?: Record<string, SearchAggregationContainer>;
+	percentiles_bucket?: estypes.AggregationsPercentilesBucketAggregation & {
+		keyed?: boolean;
+	};
 	top_metrics?: Omit<estypes.AggregationsTopMetricsAggregation, "metrics"> & {
 		metrics?: TopMetricsValue | TopMetricsValue[];
 	};

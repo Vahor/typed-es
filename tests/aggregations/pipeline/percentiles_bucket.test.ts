@@ -1,4 +1,5 @@
 import { describe, expectTypeOf, test } from "bun:test";
+import type { SearchRequest } from "../../../src";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Percentiles Bucket Pipeline Aggregation", () => {
@@ -90,5 +91,53 @@ describe("Percentiles Bucket Pipeline Aggregation", () => {
 				};
 			};
 		}>();
+	});
+
+	test("omits formatted bucket percentile labels for empty input", () => {
+		type Values = TestAggregationOutput<
+			"demo",
+			{
+				scores: {
+					percentiles_bucket: {
+						buckets_path: "sales>total";
+						percents: [50, 99.5];
+						format: "0.00";
+					};
+				};
+			}
+		>["aggregations"]["scores"]["values"];
+		expectTypeOf<
+			Extract<Values, { "50.0": number }>["50.0_as_string"]
+		>().toEqualTypeOf<string>();
+		expectTypeOf<
+			Extract<Values, { "99.5": null }>["99.5_as_string"]
+		>().toEqualTypeOf<undefined>();
+	});
+
+	test("uses each percentile's own formatted field in unkeyed results", () => {
+		const request = {
+			aggs: {
+				scores: {
+					percentiles_bucket: {
+						buckets_path: "sales>total",
+						percents: [99.5, 50],
+						keyed: false,
+						format: "0.00",
+					},
+				},
+			},
+		} as const satisfies SearchRequest;
+		type Values = TestAggregationOutput<
+			"demo",
+			typeof request.aggs
+		>["aggregations"]["scores"]["values"];
+		expectTypeOf<Values[0]>().toEqualTypeOf<
+			| { key: 99.5; value: number; "99.5_as_string": string }
+			| { key: 99.5; value: null; "99.5_as_string"?: never }
+		>();
+		expectTypeOf<Values[1]["key"]>().toEqualTypeOf<50>();
+		expectTypeOf<Values[1]["50.0_as_string"]>().toEqualTypeOf<
+			string | undefined
+		>();
 	});
 });

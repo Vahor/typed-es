@@ -11,6 +11,11 @@ export type PercentilesBucket<Agg> = Agg extends {
 	};
 }
 	? {
-			values: PercentileValues<Percents, Keyed, "requested">;
+			values: PercentileValues<
+				Percents,
+				Keyed,
+				Agg["percentiles_bucket"],
+				"requested"
+			>;
 		}
 	: never;

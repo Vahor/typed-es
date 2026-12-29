@@ -22,7 +22,7 @@ export type PercentileRanks<
 			Index,
 			Agg,
 			number,
-			{ values: PercentileValues<Percents, Keyed> },
+			{ values: PercentileValues<Percents, Keyed, Agg["percentile_ranks"]> },
 			Field
 		>
 	: never;

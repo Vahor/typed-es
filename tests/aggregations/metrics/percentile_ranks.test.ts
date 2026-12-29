@@ -102,4 +102,38 @@ describe("PercentileRanks Aggregation", () => {
 			>;
 		}>();
 	});
+
+	test("narrows formatted percentile_ranks labels for keyed and array results", () => {
+		type Results = TestAggregationOutput<
+			"demo",
+			{
+				keyed: {
+					percentile_ranks: {
+						field: "score";
+						values: [50, 99.5];
+						format: "0.0";
+					};
+				};
+				array: {
+					percentile_ranks: {
+						field: "score";
+						values: [50];
+						format: "0.0";
+						keyed: false;
+					};
+				};
+			}
+		>["aggregations"];
+		type Values = Results["keyed"]["values"];
+		expectTypeOf<
+			Extract<Values, { "50.0": number }>["50.0_as_string"]
+		>().toEqualTypeOf<string>();
+		expectTypeOf<
+			Extract<Values, { "99.5": null }>["99.5_as_string"]
+		>().toEqualTypeOf<undefined>();
+		expectTypeOf<Results["array"]["values"][0]>().toEqualTypeOf<
+			| { key: 50; value: number; value_as_string: string }
+			| { key: 50; value: null; value_as_string?: never }
+		>();
+	});
 });
