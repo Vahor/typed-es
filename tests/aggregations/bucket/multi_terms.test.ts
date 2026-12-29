@@ -175,7 +175,7 @@ describe("Multi Terms Aggregations", () => {
 				};
 			}
 		>["aggregations"]["bad"];
-		expectTypeOf<Error["field"]>().toEqualTypeOf<"typo">();
+		expectTypeOf<Error>().toEqualTypeOf<"Unknown or non-leaf field 'typo' in 'orders'.">();
 	});
 
 	test("reports zero error for the aggregation and each bucket ordered by key", () => {

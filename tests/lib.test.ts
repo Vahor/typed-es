@@ -18,6 +18,21 @@ describe("AggregationOutput", () => {
 		}>();
 	});
 
+	test("keeps a diagnostic readable when the aggregation requests metadata", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				prices: { stats: { field: "cost" }; meta: { unit: "EUR" } };
+				revenue: { sum: { field: "price" }; meta: { unit: "EUR" } };
+			}
+		>["aggregations"];
+
+		expectTypeOf<
+			Result["prices"]
+		>().toEqualTypeOf<"Unknown or non-leaf field 'cost' in 'demo'.">();
+		expectTypeOf<Result["revenue"]["meta"]>().toEqualTypeOf<{ unit: "EUR" }>();
+	});
+
 	test("keeps each metadata tag paired with its aggregation", () => {
 		type Result = TestAggregationOutput<
 			"demo",
