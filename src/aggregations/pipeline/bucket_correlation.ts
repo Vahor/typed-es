@@ -7,7 +7,7 @@ export type BucketCorrelation<Agg> = Agg extends {
 	bucket_correlation: unknown;
 }
 	? Prettify<{
-			value: number;
+			value: number | null;
 			value_as_string?: string;
 		}>
 	: never;
