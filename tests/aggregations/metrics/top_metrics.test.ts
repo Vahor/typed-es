@@ -1,8 +1,67 @@
 import { describe, expectTypeOf, test } from "bun:test";
-import type { MetricAggregations } from "../../../src";
+import type { MetricAggregations, SearchRequest } from "../../../src";
 import type { CustomIndexes, TestAggregationOutput } from "../../shared";
 
 describe("top_metrics Aggregations", () => {
+	test("keeps each field's type when the metric name is a union", () => {
+		type Entry = TestAggregationOutput<
+			"orders",
+			{
+				latest: {
+					top_metrics: {
+						sort: "_score";
+						metrics: { field: "status" | "total" };
+					};
+				};
+			}
+		>["aggregations"]["latest"]["top"][number];
+		expectTypeOf<Entry["metrics"]>().toEqualTypeOf<{
+			status: CustomIndexes["orders"]["status"];
+			total: number;
+		}>();
+	});
+
+	test("returns the configured missing value for a keyword metric", () => {
+		const query = {
+			index: "orders",
+			aggs: {
+				latest: {
+					top_metrics: {
+						metrics: { field: "status", missing: "N/A" },
+						sort: { total: "desc" },
+					},
+				},
+			},
+		} as const satisfies SearchRequest;
+		type Entry = TestAggregationOutput<
+			"orders",
+			typeof query.aggs
+		>["aggregations"]["latest"]["top"][number];
+		expectTypeOf<Entry["metrics"]["status"]>().toEqualTypeOf<
+			CustomIndexes["orders"]["status"] | "N/A"
+		>();
+	});
+
+	test("uses each metric's own fallback in a list", () => {
+		type Entry = MetricAggregations.TopMetrics<
+			{ logs: { state?: "started" | "stopped"; count?: number } },
+			"logs",
+			{
+				top_metrics: {
+					sort: "_score";
+					metrics: readonly [
+						{ field: "state"; missing: "N/A" },
+						{ field: "count" },
+					];
+				};
+			}
+		>["top"][number];
+		expectTypeOf<Entry["metrics"]>().toEqualTypeOf<{
+			state: "started" | "stopped" | "N/A";
+			count: number | null;
+		}>();
+	});
+
 	test("returns scalar array values, formatted dates and booleans, and null for a missing metric", () => {
 		type Entry = MetricAggregations.TopMetrics<
 			{ logs: { active: boolean; at: Date; prices: number[]; note?: string } },

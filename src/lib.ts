@@ -777,12 +777,19 @@ type SearchSort<
 	Sort = SearchSortRequest<Fields | "_score" | "_doc" | "_shard_doc">,
 > = Sort | RArray<Sort>;
 
+type TopMetricsValue = estypes.AggregationsTopMetricsValue & {
+	missing?: estypes.AggregationsMissing;
+};
+
 type SearchAggregationContainer = Omit<
 	estypes.AggregationsAggregationContainer,
-	"aggs" | "aggregations" | "categorize_text"
+	"aggs" | "aggregations" | "categorize_text" | "top_metrics"
 > & {
 	aggs?: Record<string, SearchAggregationContainer>;
 	aggregations?: Record<string, SearchAggregationContainer>;
+	top_metrics?: Omit<estypes.AggregationsTopMetricsAggregation, "metrics"> & {
+		metrics?: TopMetricsValue | TopMetricsValue[];
+	};
 	// NOTE: The ML analyzer type includes inline tokenizer and filter definitions.
 	categorize_text?: Omit<
 		estypes.AggregationsCategorizeTextAggregation,

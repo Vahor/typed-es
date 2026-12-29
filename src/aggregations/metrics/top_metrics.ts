@@ -13,6 +13,16 @@ type MetricValue<Value> = [Value] extends [never]
 					? null
 					: Value;
 
+type MetricForField<Metrics, Field> = Metrics extends { field: infer Name }
+	? Field extends Name
+		? Metrics
+		: never
+	: never;
+
+type MetricResult<Value, Metric> = Metric extends { missing: infer Missing }
+	? Exclude<MetricValue<Value>, null> | MetricValue<Missing>
+	: MetricValue<Value>;
+
 type SortField<Sort> = Sort extends string ? Sort : keyof Sort & string;
 
 type SortValue<
@@ -36,8 +46,8 @@ export type TopMetrics<
 > = Agg extends {
 	top_metrics: { metrics: infer M; size?: infer Size };
 }
-	? (M extends unknown ? ArrayItem<M> : never) extends {
-			field: infer Field extends string;
+	? (M extends unknown ? ArrayItem<M> : never) extends infer Metrics extends {
+			field: string;
 		}
 		? {
 				top: AtMostN<
@@ -46,7 +56,10 @@ export type TopMetrics<
 							? [SortValue<E, Index, Sort>]
 							: unknown[];
 						metrics: {
-							[k in Field]: MetricValue<TypeOfField<k, E, Index>>;
+							[Field in Metrics["field"]]: MetricResult<
+								TypeOfField<Field, E, Index>,
+								MetricForField<Metrics, Field>
+							>;
 						};
 					},
 					Size extends number ? Size : DefaultSize
