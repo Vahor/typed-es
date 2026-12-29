@@ -70,3 +70,54 @@ describe("AggregationOutput", () => {
 		>();
 	});
 });
+
+describe("SearchRequest", () => {
+	type SearchRequest = import("../src").SearchRequest;
+
+	test("accepts format on metric and bucket options missing from the client types", () => {
+		const query = {
+			aggs: {
+				route: {
+					geo_line: {
+						point: { field: "point" },
+						sort: { field: "date" },
+						format: "0.0",
+					},
+				},
+				covariance: {
+					matrix_stats: { fields: ["score", "price"], format: "0.0" },
+				},
+				absent: { missing: { field: "score", format: "0.0" } },
+				lengths: { string_stats: { script: "return 'hello'", format: "0.0" } },
+				plot: { boxplot: { field: "score", format: "0.0" } },
+				comparison: {
+					t_test: {
+						a: { field: "price" },
+						b: { field: "score" },
+						type: "paired",
+						format: "0.00",
+					},
+				},
+				prices: {
+					variable_width_histogram: {
+						field: "price",
+						buckets: 5,
+						format: "0.00",
+					},
+				},
+				grouped: {
+					multi_terms: {
+						terms: [{ field: "score", format: "000" }, { field: "entity_id" }],
+					},
+					aggs: {
+						rare: { rare_terms: { field: "score", format: "000" } },
+						significant: {
+							significant_terms: { field: "score", format: "000" },
+						},
+					},
+				},
+			},
+		} as const satisfies SearchRequest;
+		expectTypeOf(query).toMatchTypeOf<SearchRequest>();
+	});
+});

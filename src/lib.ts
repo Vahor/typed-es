@@ -781,6 +781,21 @@ type TopMetricsValue = estypes.AggregationsTopMetricsValue & {
 	missing?: estypes.AggregationsMissing;
 };
 
+type FormattableAggregations = {
+	[K in
+		| "boxplot"
+		| "geo_line"
+		| "matrix_stats"
+		| "missing"
+		| "rare_terms"
+		| "significant_terms"
+		| "string_stats"
+		| "t_test"
+		| "variable_width_histogram"]?: estypes.AggregationsAggregationContainer[K] & {
+		format?: string;
+	};
+};
+
 type SearchAggregationContainer = Omit<
 	estypes.AggregationsAggregationContainer,
 	| "aggs"
@@ -789,30 +804,39 @@ type SearchAggregationContainer = Omit<
 	| "top_metrics"
 	| "percentiles_bucket"
 	| "moving_fn"
-> & {
-	aggs?: Record<string, SearchAggregationContainer>;
-	aggregations?: Record<string, SearchAggregationContainer>;
-	moving_fn?: Omit<estypes.AggregationsMovingFunctionAggregation, "script"> & {
-		script?: string | estypes.Script;
+	| "multi_terms"
+	| keyof FormattableAggregations
+> &
+	FormattableAggregations & {
+		multi_terms?: Omit<estypes.AggregationsMultiTermsAggregation, "terms"> & {
+			terms: (estypes.AggregationsMultiTermLookup & { format?: string })[];
+		};
+		aggs?: Record<string, SearchAggregationContainer>;
+		aggregations?: Record<string, SearchAggregationContainer>;
+		moving_fn?: Omit<
+			estypes.AggregationsMovingFunctionAggregation,
+			"script"
+		> & {
+			script?: string | estypes.Script;
+		};
+		percentiles_bucket?: estypes.AggregationsPercentilesBucketAggregation & {
+			keyed?: boolean;
+		};
+		top_metrics?: Omit<estypes.AggregationsTopMetricsAggregation, "metrics"> & {
+			metrics?: TopMetricsValue | TopMetricsValue[];
+		};
+		// NOTE: The ML analyzer type includes inline tokenizer and filter definitions.
+		categorize_text?: Omit<
+			estypes.AggregationsCategorizeTextAggregation,
+			"categorization_analyzer"
+		> & {
+			categorization_analyzer?:
+				| estypes.AggregationsCategorizeTextAnalyzer
+				| (estypes.MlCategorizationAnalyzerDefinition & {
+						tokenizer: estypes.AnalysisTokenizer;
+				  });
+		};
 	};
-	percentiles_bucket?: estypes.AggregationsPercentilesBucketAggregation & {
-		keyed?: boolean;
-	};
-	top_metrics?: Omit<estypes.AggregationsTopMetricsAggregation, "metrics"> & {
-		metrics?: TopMetricsValue | TopMetricsValue[];
-	};
-	// NOTE: The ML analyzer type includes inline tokenizer and filter definitions.
-	categorize_text?: Omit<
-		estypes.AggregationsCategorizeTextAggregation,
-		"categorization_analyzer"
-	> & {
-		categorization_analyzer?:
-			| estypes.AggregationsCategorizeTextAnalyzer
-			| (estypes.MlCategorizationAnalyzerDefinition & {
-					tokenizer: estypes.AnalysisTokenizer;
-			  });
-	};
-};
 
 type SearchAggregations = Partial<
 	ReadonlyRequest<Record<string, SearchAggregationContainer>>
