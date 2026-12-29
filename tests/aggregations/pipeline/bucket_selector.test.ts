@@ -1,20 +1,8 @@
 import { describe, expectTypeOf, test } from "bun:test";
-import type { BucketSelector } from "../../../src/aggregations/pipeline/bucket_selector";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Bucket Selector Pipeline Aggregation", () => {
-	test("bucket_selector does not add an output entry", () => {
-		type Output = BucketSelector<{
-			bucket_selector: {
-				buckets_path: { totalSales: "total_sales" };
-				script: "params.totalSales > 200";
-			};
-		}>;
-
-		expectTypeOf<Output>().toEqualTypeOf<never>();
-	});
-
-	test("docs example: retain months with total_sales > 200", () => {
+	test("keeps `total_sales` without adding a selector field to each month", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -25,7 +13,7 @@ describe("Bucket Selector Pipeline Aggregation", () => {
 						sales_bucket_filter: {
 							bucket_selector: {
 								buckets_path: { totalSales: "total_sales" };
-								script: string;
+								script: "params.totalSales > 200";
 							};
 						};
 					};
