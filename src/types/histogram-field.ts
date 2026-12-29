@@ -29,7 +29,7 @@ export type HistogramValue<Agg> = Agg extends
 	? never
 	:
 			| { values: readonly number[]; counts: readonly number[] }
-			| ExponentialHistogram;
+			| (Agg extends { rate: unknown } ? never : ExponentialHistogram);
 
 type ObjectField<Agg, Expected> =
 	| HistogramValue<Agg>

@@ -3,9 +3,63 @@ import type {
 	InvalidFieldInAggregation,
 	InvalidFieldTypeInAggregation,
 } from "../../../src/index";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Rate Aggregations", () => {
+	test("defaults to the date histogram interval when unit is omitted", () => {
+		type Bucket = TestAggregationOutput<
+			"demo",
+			{
+				by_date: {
+					date_histogram: { field: "date"; calendar_interval: "month" };
+					aggs: {
+						sales: { rate: {} };
+						revenue: { rate: { field: "price" } };
+					};
+				};
+			}
+		>["aggregations"]["by_date"]["buckets"][number];
+		expectTypeOf<Bucket["sales"]>().toEqualTypeOf<{
+			value: number;
+			value_as_string?: string;
+		}>();
+		expectTypeOf<Bucket["revenue"]>().toEqualTypeOf<Bucket["sales"]>();
+	});
+
+	test("supports ordinary histogram fields for value counts", () => {
+		type Bucket = TypedSearchResponse<
+			{
+				index: "latency";
+				aggs: {
+					by_date: {
+						date_histogram: { field: "date"; calendar_interval: "day" };
+						aggs: {
+							hits: {
+								rate: { field: "load_time"; mode: "value_count"; unit: "hour" };
+							};
+							invalid: { rate: { field: "duration" } };
+						};
+					};
+				};
+			},
+			{
+				latency: {
+					date: Date;
+					load_time: { values: number[]; counts: number[] };
+					duration: {
+						scale: number;
+						positive: { indices: number[]; counts: number[] };
+					};
+				};
+			}
+		>["aggregations"]["by_date"]["buckets"][number];
+		expectTypeOf<Bucket["hits"]["value"]>().toEqualTypeOf<number>();
+		expectTypeOf<Bucket["invalid"]>().toMatchTypeOf<
+			InvalidFieldInAggregation<"duration", "latency", unknown>
+		>();
+	});
+
 	test("default", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
@@ -167,5 +221,22 @@ describe("Rate Aggregations", () => {
 				Aggregations["input"]["invalid_stats"]
 			>;
 		}>();
+	});
+
+	test("formats field and script rates but leaves document counts numeric", () => {
+		type Rates = TestAggregationOutput<
+			"demo",
+			{
+				sales: { rate: { field: "price"; format: "0.00" } };
+				computed: { rate: { script: "1.0"; format: "0.00" } };
+				documents: { rate: { format: "0.00" } };
+			}
+		>["aggregations"];
+		expectTypeOf<Rates["sales"]>().toEqualTypeOf<{
+			value: number;
+			value_as_string: string;
+		}>();
+		expectTypeOf<Rates["computed"]>().toEqualTypeOf<Rates["sales"]>();
+		expectTypeOf<Rates["documents"]>().toEqualTypeOf<{ value: number }>();
 	});
 });
