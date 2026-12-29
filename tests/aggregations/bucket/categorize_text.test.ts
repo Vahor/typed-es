@@ -2,6 +2,7 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type {
 	InvalidFieldInAggregation,
 	InvalidFieldTypeInAggregation,
+	SearchRequest,
 } from "../../../src/index";
 import type { TestAggregationOutput } from "../../shared";
 
@@ -28,6 +29,56 @@ describe("Categorize Text Aggregations", () => {
 				}>;
 			};
 		}>();
+	});
+
+	test("accepts inline filters and a tokenizer in a nested categorization analyzer", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				sample: {
+					sampler: {};
+					aggs: {
+						categories: {
+							categorize_text: {
+								field: "entity_id";
+								categorization_analyzer: {
+									char_filter: readonly [
+										{ type: "pattern_replace"; pattern: "[0-9]+" },
+									];
+									tokenizer: { type: "pattern"; pattern: " +" };
+									filter: readonly ["trim", { type: "lowercase" }];
+								};
+							};
+						};
+					};
+				};
+			}
+		>["aggregations"];
+
+		expectTypeOf<
+			Aggregations["sample"]["categories"]["buckets"]
+		>().toEqualTypeOf<
+			Array<{
+				key: string;
+				doc_count: number;
+				max_matching_length: number;
+				regex: string;
+			}>
+		>();
+	});
+
+	test("requires a tokenizer when specifying inline filters", () => {
+		type Request = {
+			categories: {
+				categorize_text: {
+					field: "entity_id";
+					categorization_analyzer: { filter: [{ type: "lowercase" }] };
+				};
+			};
+		};
+		expectTypeOf<Request>().not.toMatchTypeOf<
+			NonNullable<SearchRequest["aggs"]>
+		>();
 	});
 
 	test("with sub-aggregations", () => {

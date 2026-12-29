@@ -777,8 +777,27 @@ type SearchSort<
 	Sort = SearchSortRequest<Fields | "_score" | "_doc" | "_shard_doc">,
 > = Sort | RArray<Sort>;
 
+type SearchAggregationContainer = Omit<
+	estypes.AggregationsAggregationContainer,
+	"aggs" | "aggregations" | "categorize_text"
+> & {
+	aggs?: Record<string, SearchAggregationContainer>;
+	aggregations?: Record<string, SearchAggregationContainer>;
+	// NOTE: The ML analyzer type includes inline tokenizer and filter definitions.
+	categorize_text?: Omit<
+		estypes.AggregationsCategorizeTextAggregation,
+		"categorization_analyzer"
+	> & {
+		categorization_analyzer?:
+			| estypes.AggregationsCategorizeTextAnalyzer
+			| (estypes.MlCategorizationAnalyzerDefinition & {
+					tokenizer: estypes.AnalysisTokenizer;
+			  });
+	};
+};
+
 type SearchAggregations = Partial<
-	ReadonlyRequest<NonNullable<estypes.SearchRequest["aggs"]>>
+	ReadonlyRequest<Record<string, SearchAggregationContainer>>
 >;
 
 type SearchFiltersAndAggregations = {
