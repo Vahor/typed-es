@@ -21,26 +21,19 @@ type PairType<E extends ElasticsearchIndexes> = {
 	};
 	request: Omit<TypedSearchRequest<E>, "index">;
 };
-type PopPair<Data> = Data extends [infer H, infer T, ...infer Rest]
-	? { header: H; request: T; rest: Rest }
-	: never;
 
-type PairFromSearchItem<T> = PopPair<
-	[
-		"index" extends keyof UnionToIntersection<T>
-			? Pick<UnionToIntersection<T>, "index">
-			: {},
-		Prettify<Omit<UnionToIntersection<T>, "index">>,
-	]
->;
+type PairFromSearchItem<Item> = {
+	header: "index" extends keyof Item ? Pick<Item, "index"> : {};
+	request: Prettify<Omit<Item, "index">>;
+};
 
 type ExtractAllPairs<Data> = Data extends readonly [
-	infer H,
-	infer T,
+	infer Header,
+	infer Request,
 	...infer Rest,
 ]
 	? [
-			{ data: PopPair<[H, T, ...Rest]> },
+			{ header: Header; request: Request },
 			...ExtractAllPairs<
 				Rest extends readonly [unknown, unknown, ...unknown[]] ? Rest : []
 			>,
@@ -48,7 +41,7 @@ type ExtractAllPairs<Data> = Data extends readonly [
 	: Data extends readonly (infer T)[]
 		? IsNever<T> extends true
 			? []
-			: Array<{ data: PairFromSearchItem<T> }>
+			: Array<PairFromSearchItem<UnionToIntersection<T>>>
 		: [];
 
 export type TypedMsearchRequest<Indexes extends ElasticsearchIndexes> = Omit<
@@ -70,14 +63,12 @@ type ParsedSearches<
 > = {
 	[index in keyof P]: IsNever<P[index]> extends true
 		? never
-		: P[index] extends { data: PairType<E> }
+		: P[index] extends PairType<E>
 			? {
-					Index: IsNever<
-						RequestedIndex<P[index]["data"]["header"]>
-					> extends true
+					Index: IsNever<RequestedIndex<P[index]["header"]>> extends true
 						? RequestedIndex<Query>
-						: RequestedIndex<P[index]["data"]["header"]>;
-					Query: P[index]["data"]["request"];
+						: RequestedIndex<P[index]["header"]>;
+					Query: P[index]["request"];
 				}
 			: never;
 };
