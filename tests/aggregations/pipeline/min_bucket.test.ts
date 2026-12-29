@@ -2,6 +2,27 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Min Bucket Pipeline Aggregation", () => {
+	test("keeps adjacency matrix keys with the default separator", () => {
+		type Result = TestAggregationOutput<
+			"orders",
+			{
+				groups: {
+					adjacency_matrix: {
+						filters: {
+							paid: { term: { status: "completed" } };
+							large: { range: { total: { gte: 100 } } };
+						};
+					};
+				};
+				result: { min_bucket: { buckets_path: "groups>_count" } };
+			}
+		>["aggregations"]["result"];
+
+		expectTypeOf<Result["keys"]>().toEqualTypeOf<
+			("paid" | "large" | "large&paid")[]
+		>();
+	});
+
 	test("uses the formatted date from the histogram in the bucket path", () => {
 		type Result = TestAggregationOutput<
 			"orders",

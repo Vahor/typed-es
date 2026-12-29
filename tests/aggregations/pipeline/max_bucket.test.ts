@@ -2,6 +2,28 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Max Bucket Pipeline Aggregation", () => {
+	test("keeps the custom separator in adjacency matrix keys", () => {
+		type Result = TestAggregationOutput<
+			"orders",
+			{
+				groups: {
+					adjacency_matrix: {
+						separator: "|";
+						filters: {
+							paid: { term: { status: "completed" } };
+							large: { range: { total: { gte: 100 } } };
+						};
+					};
+				};
+				result: { max_bucket: { buckets_path: "groups>_count" } };
+			}
+		>["aggregations"]["result"];
+
+		expectTypeOf<Result["keys"]>().toEqualTypeOf<
+			("paid" | "large" | "large|paid")[]
+		>();
+	});
+
 	test("omits the max_bucket label when there are no values", () => {
 		type Result = TestAggregationOutput<
 			"demo",
