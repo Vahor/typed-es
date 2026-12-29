@@ -34,7 +34,7 @@ describe("Frequent Item Sets Aggregations", () => {
 		}>();
 	});
 
-	test("with two fields", () => {
+	test("allows either field alone at the default minimum", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
@@ -49,10 +49,15 @@ describe("Frequent Item Sets Aggregations", () => {
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			item_sets: {
 				buckets: Array<{
-					key: {
-						status: Array<"pending" | "completed" | "cancelled">;
-						user_id: number[];
-					};
+					key:
+						| {
+								status: Array<"pending" | "completed" | "cancelled">;
+								user_id?: number[];
+						  }
+						| {
+								status?: Array<"pending" | "completed" | "cancelled">;
+								user_id: number[];
+						  };
 					doc_count: number;
 					support: number;
 				}>;
@@ -60,12 +65,13 @@ describe("Frequent Item Sets Aggregations", () => {
 		}>();
 	});
 
-	test("with string array field", () => {
+	test("counts multiple items in one array field toward the minimum", () => {
 		type Aggregations = TestAggregationOutput<
 			"orders",
 			{
 				product_sets: {
 					frequent_item_sets: {
+						minimum_set_size: 3;
 						fields: [{ field: "product_ids" }, { field: "status" }];
 					};
 				};
@@ -77,7 +83,7 @@ describe("Frequent Item Sets Aggregations", () => {
 				buckets: Array<{
 					key: {
 						product_ids: string[];
-						status: Array<"pending" | "completed" | "cancelled">;
+						status?: Array<"pending" | "completed" | "cancelled">;
 					};
 					doc_count: number;
 					support: number;
