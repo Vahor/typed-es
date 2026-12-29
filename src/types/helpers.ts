@@ -226,8 +226,8 @@ type DeepPickOne<
 		? Pick<T, Path>
 		: unknown;
 
-export type DeepPickPaths<T, Paths extends string> = Prettify<
-	UnionToIntersection<Paths extends any ? DeepPickOne<T, Paths> : never>
+export type DeepPickPaths<T, Paths extends string> = UnionToIntersection<
+	Paths extends unknown ? DeepPickOne<T, Paths> : never
 >;
 
 // NOTE: Allow either order for characters outside printable ASCII.
