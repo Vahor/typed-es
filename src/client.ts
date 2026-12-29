@@ -107,7 +107,8 @@ export type TypedClient<E extends ElasticsearchIndexes> = Omit<
 			Query extends TypedSearchRequest<E>,
 			O extends TransportOptions = TransportRequestOptionsWithOutMeta,
 		>(
-			params: Query,
+			// NOTE: `typedEs` also exposes `scroll` as an optional search setting.
+			params: Query extends { scroll: unknown } ? never : Query,
 			options?: O,
 		): WithTransport<O, TypedAsyncSearchSubmitResponse<Query, E>>;
 	};

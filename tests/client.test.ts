@@ -8,6 +8,35 @@ const query = typedEs(client, {
 });
 
 describe("Client", () => {
+	test("async submit rejects scroll while regular search supports it", () => {
+		const scrollQuery = typedEs(client, { index: "demo", scroll: "1m" });
+		const search = () => client.search(scrollQuery);
+		expectTypeOf(search).returns.resolves.toHaveProperty("hits");
+
+		const _invalid = () => {
+			// @ts-expect-error Async search does not support scrolling.
+			client.asyncSearch.submit(scrollQuery);
+			// @ts-expect-error Reject `scroll` on inline requests as well.
+			client.asyncSearch.submit({ index: "demo", scroll: "1m" });
+		};
+	});
+
+	test("async submit accepts regular requests and async options", () => {
+		const submit = () => client.asyncSearch.submit(query);
+		expectTypeOf(submit).returns.resolves.toHaveProperty("response");
+		const inline = () =>
+			client.asyncSearch.submit({
+				index: "demo",
+				wait_for_completion_timeout: "1s",
+				keep_on_completion: true,
+				_source: ["price"],
+			} as const);
+		type Result = Awaited<ReturnType<typeof inline>>;
+		expectTypeOf<
+			Result["response"]["hits"]["hits"][number]["_source"]
+		>().toEqualTypeOf<{ price: number }>();
+	});
+
 	describe("transport options are respected", () => {
 		describe("search", () => {
 			test("with meta", () => {
