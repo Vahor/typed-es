@@ -41,9 +41,9 @@ describe("Bucket Count K-S Test Pipeline Aggregation", () => {
 		expectTypeOf<
 			Aggregations["aggregations"]["buckets"]["buckets"][number]["ks_test"]
 		>().toEqualTypeOf<{
-			less: number;
-			greater: number;
-			two_sided: number;
+			less: number | "NaN";
+			greater: number | "NaN";
+			two_sided: number | "NaN";
 		}>();
 	});
 
@@ -80,13 +80,13 @@ describe("Bucket Count K-S Test Pipeline Aggregation", () => {
 		expectTypeOf<
 			Aggregations["aggregations"]["buckets"]["buckets"][number]["ks_test"]
 		>().toEqualTypeOf<{
-			greater: number;
-			less: number;
-			two_sided: number;
+			greater: number | "NaN";
+			less: number | "NaN";
+			two_sided: number | "NaN";
 		}>();
 	});
 
-	test("limits output keys to requested alternatives", () => {
+	test("allows NaN for insufficient samples only on requested alternatives", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
 			{
@@ -118,7 +118,7 @@ describe("Bucket Count K-S Test Pipeline Aggregation", () => {
 		expectTypeOf<
 			Aggregations["aggregations"]["buckets"]["buckets"][number]["ks_test"]
 		>().toEqualTypeOf<{
-			greater: number;
+			greater: number | "NaN";
 		}>();
 	});
 });
