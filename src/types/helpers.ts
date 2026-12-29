@@ -27,16 +27,6 @@ export type ArrayObjectItem<T> =
 			: never
 		: never;
 
-export type MergeProperties<
-	A,
-	B,
-	Properties extends keyof A & keyof B,
-> = Prettify<
-	Omit<A, Properties> & {
-		[K in Properties]: A[K] & B[K];
-	}
->;
-
 // https://stackoverflow.com/a/73641837/12903953
 export type UnionToIntersection<U> = (
 	U extends any
@@ -70,8 +60,6 @@ export type IsStringLiteral<T> = T extends string
 	: false;
 
 export type AnyString = string & {};
-
-export type OrLowercase<T extends string> = Lowercase<T> | T;
 
 export type ToString<T> = T extends string | number | boolean | undefined | null
 	? `${T}`
@@ -176,14 +164,6 @@ export type KeyedArrayToObject<O> = O extends readonly { key: string }[]
 			[K in O[number] as K["key"]]: Omit<K, "key">;
 		}
 	: never;
-
-export type And<A, B> = A extends true
-	? B extends true
-		? true
-		: false
-	: false;
-
-export type Not<A> = A extends true ? false : true;
 
 // NOTE: Large tuples can exceed the compiler’s recursion limit.
 export type AtMostN<
