@@ -23,7 +23,7 @@ describe("Min Bucket Pipeline Aggregation", () => {
 		>();
 	});
 
-	test("uses the formatted date from the histogram in the bucket path", () => {
+	test("keeps year-month keys for both yyyy-MM and strict_year_month", () => {
 		type Result = TestAggregationOutput<
 			"orders",
 			{
@@ -31,7 +31,7 @@ describe("Min Bucket Pipeline Aggregation", () => {
 					date_histogram: {
 						field: "created_at";
 						calendar_interval: "month";
-						format: "yyyy-MM";
+						format: "yyyy-MM" | "strict_year_month";
 					};
 					aggs: { sales: { sum: { field: "total" } } };
 				};

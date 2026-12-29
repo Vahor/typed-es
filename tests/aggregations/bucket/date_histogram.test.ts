@@ -6,6 +6,26 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Date Histogram Aggregations", () => {
+	test("uses calendar dates as keys for built-in day formats", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				days: {
+					date_histogram: {
+						field: "date";
+						calendar_interval: "day";
+						format: "date" | "year_month_day" | "strict_year_month_day";
+						keyed: true;
+					};
+				};
+			}
+		>["aggregations"]["days"]["buckets"];
+
+		expectTypeOf<
+			keyof Buckets
+		>().toEqualTypeOf<`${number}-${number}-${number}`>();
+	});
+
 	test("returns a numeric string for epoch milliseconds", () => {
 		type Bucket = TestAggregationOutput<
 			"demo",

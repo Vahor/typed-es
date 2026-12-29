@@ -207,7 +207,7 @@ describe("Composite Aggregations", () => {
 									date_histogram: {
 										field: "created_at";
 										calendar_interval: "month";
-										format: "yyyy-MM";
+										format: "yyyy-MM" | "year_month";
 									};
 								};
 							},

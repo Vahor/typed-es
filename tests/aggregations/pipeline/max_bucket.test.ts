@@ -2,6 +2,24 @@ import { describe, expectTypeOf, test } from "bun:test";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Max Bucket Pipeline Aggregation", () => {
+	test("keeps year keys from a histogram formatted with strict_year", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				years: {
+					date_histogram: {
+						field: "date";
+						calendar_interval: "year";
+						format: "strict_year";
+					};
+				};
+				highest: { max_bucket: { buckets_path: "years>_count" } };
+			}
+		>["aggregations"]["highest"];
+
+		expectTypeOf<Result["keys"]>().toEqualTypeOf<`${number}`[]>();
+	});
+
 	test("keeps the custom separator in adjacency matrix keys", () => {
 		type Result = TestAggregationOutput<
 			"orders",
