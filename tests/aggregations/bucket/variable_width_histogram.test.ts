@@ -18,6 +18,28 @@ describe("VariableWidthHistogram Aggregations", () => {
 		>().toEqualTypeOf<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10>();
 	});
 
+	test("allows every bucket count up to either target", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				prices: {
+					variable_width_histogram: { field: "price"; buckets: 2 | 4 };
+				};
+			}
+		>["aggregations"]["prices"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<0 | 1 | 2 | 3 | 4>();
+	});
+
+	test("includes the default when an optional target is omitted", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{ prices: { variable_width_histogram: { field: "price"; buckets?: 2 } } }
+		>["aggregations"]["prices"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<
+			0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+		>();
+	});
+
 	test("respect an explicit bucket limit", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
@@ -156,5 +178,29 @@ describe("VariableWidthHistogram Aggregations", () => {
 		expectTypeOf<
 			Aggregations["dynamic"]["buckets"][number]["min"]
 		>().toEqualTypeOf<number>();
+	});
+
+	test("formats the minimum, center and maximum of each bucket", () => {
+		type Bucket = TestAggregationOutput<
+			"demo",
+			{
+				prices: {
+					variable_width_histogram: {
+						field: "price";
+						buckets: 2;
+						format: "0.00";
+					};
+				};
+			}
+		>["aggregations"]["prices"]["buckets"][number];
+		expectTypeOf<Bucket>().toEqualTypeOf<{
+			key: number;
+			min: number;
+			max: number;
+			doc_count: number;
+			key_as_string: string;
+			min_as_string: string;
+			max_as_string: string;
+		}>();
 	});
 });

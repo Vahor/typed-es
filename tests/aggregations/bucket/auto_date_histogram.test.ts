@@ -1,8 +1,39 @@
 import { describe, expectTypeOf, test } from "bun:test";
 import type { InvalidFieldTypeInAggregation } from "../../../src/index";
+import type { AtMostN } from "../../../src/types/helpers";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Auto Date Histogram Aggregations", () => {
+	test("defaults to at most ten buckets", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{ dates: { auto_date_histogram: { field: "date" } } }
+		>["aggregations"]["dates"]["buckets"];
+		expectTypeOf<Buckets["length"]>().toEqualTypeOf<
+			0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+		>();
+	});
+
+	test("respects literal targets and falls back to arrays for large or runtime counts", () => {
+		type Results = TestAggregationOutput<
+			"demo",
+			{
+				dates: { auto_date_histogram: { field: "date"; buckets: 2 | 3 } };
+				many: { auto_date_histogram: { field: "date"; buckets: 1000 } };
+				dynamic: { auto_date_histogram: { field: "date"; buckets: number } };
+			}
+		>["aggregations"];
+		expectTypeOf<Results["dates"]["buckets"]["length"]>().toEqualTypeOf<
+			0 | 1 | 2 | 3
+		>();
+		expectTypeOf<
+			Results["many"]["buckets"]["length"]
+		>().toEqualTypeOf<number>();
+		expectTypeOf<
+			Results["dynamic"]["buckets"]["length"]
+		>().toEqualTypeOf<number>();
+	});
+
 	test("returns a numeric string for epoch milliseconds", () => {
 		type Bucket = TestAggregationOutput<
 			"demo",
@@ -59,11 +90,14 @@ describe("Auto Date Histogram Aggregations", () => {
 
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			sales_over_time: {
-				buckets: Array<{
-					key_as_string: string;
-					key: number;
-					doc_count: number;
-				}>;
+				buckets: AtMostN<
+					{
+						key_as_string: string;
+						key: number;
+						doc_count: number;
+					},
+					10
+				>;
 				interval: Intervals;
 			};
 		}>();
@@ -111,15 +145,18 @@ describe("Auto Date Histogram Aggregations", () => {
 
 		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
 			sales_over_time: {
-				buckets: Array<{
-					key_as_string: string;
-					key: number;
-					doc_count: number;
-					total_sales: {
-						value: number;
-						value_as_string?: string;
-					};
-				}>;
+				buckets: AtMostN<
+					{
+						key_as_string: string;
+						key: number;
+						doc_count: number;
+						total_sales: {
+							value: number;
+							value_as_string?: string;
+						};
+					},
+					5
+				>;
 				interval: Intervals;
 			};
 		}>();

@@ -1,5 +1,5 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
-import type { AtMostN, Prettify } from "../../types/helpers";
+import type { HistogramBuckets, Prettify } from "../../types/helpers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 
 /**
@@ -14,7 +14,7 @@ export type VariableWidthHistogram<
 	variable_width_histogram: {
 		field?: infer Field extends string;
 		script?: unknown;
-		buckets?: infer Buckets;
+		buckets?: number;
 	};
 }
 	? AggregationFieldTypeResult<
@@ -23,14 +23,21 @@ export type VariableWidthHistogram<
 			Agg,
 			number,
 			{
-				buckets: AtMostN<
+				buckets: HistogramBuckets<
 					Prettify<
 						KeyedBucketBase<number> & {
 							min: number;
 							max: number;
-						} & AppendSubAggs<BaseQuery, E, Index, Agg>
+						} & (Agg["variable_width_histogram"] extends { format: string }
+								? {
+										min_as_string: string;
+										key_as_string: string;
+										max_as_string: string;
+									}
+								: {}) &
+							AppendSubAggs<BaseQuery, E, Index, Agg>
 					>,
-					Buckets extends number ? Buckets : 10
+					Agg["variable_width_histogram"]["buckets"]
 				>;
 			},
 			Field

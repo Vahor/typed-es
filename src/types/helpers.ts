@@ -199,6 +199,11 @@ export type AtMostN<
 			? T[]
 			: AtMostN<T, N, [T, ...R], Result | R>;
 
+// NOTE: Distribute over target counts before building each bounded tuple.
+export type HistogramBuckets<Bucket, Target> = Target extends number
+	? AtMostN<Bucket, Target>
+	: AtMostN<Bucket, 10>;
+
 export type SeparatedString<
 	Sep extends string,
 	Amount extends number,
