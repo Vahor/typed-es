@@ -2,4 +2,4 @@
 "@vahor/typed-es": patch
 ---
 
-Reflect dynamic `_source` selections and empty field lists in search hits.
+Infer a partial document for dynamic `_source` and a full one for `_source: []`.

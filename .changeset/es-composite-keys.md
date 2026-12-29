@@ -2,4 +2,4 @@
 "@vahor/typed-es": patch
 ---
 
-Check for a missing `after_key` before requesting the next `composite` page.
+Mark `after_key` as optional in `composite` results.

@@ -2,4 +2,4 @@
 "@vahor/typed-es": patch
 ---
 
-Infer the possible results of conditional aggregation maps.
+Allow `undefined` for aggregations omitted by a conditional query.

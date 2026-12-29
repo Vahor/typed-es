@@ -2,4 +2,4 @@
 "@vahor/typed-es": patch
 ---
 
-Check for omitted `_source` and `sort` in `top_hits` results.
+Allow `_source` to be absent in `top_hits` when disabled.
