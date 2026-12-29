@@ -30,6 +30,10 @@ type Netmask<Length extends number> = number extends Length
 	? Ipv4
 	: Netmasks[Length];
 
+type IpPrefixBuckets<Keyed, Buckets> = Keyed extends true
+	? { buckets: KeyedArrayToObject<Buckets> }
+	: { buckets: Buckets };
+
 type IpPrefixOutput<
 	BaseQuery extends SearchRequest,
 	E extends ElasticsearchIndexes,
@@ -78,32 +82,18 @@ export type IpPrefix<
 			Index,
 			Agg,
 			string,
-			Keyed extends true
-				? {
-						buckets: KeyedArrayToObject<
-							IpPrefixOutput<
-								BaseQuery,
-								E,
-								Index,
-								Agg,
-								AppendPrefixLength,
-								PrefixLength,
-								IsIpv6
-							>
-						>;
-					}
-				: {
-						// array default (keyed: false)
-						buckets: IpPrefixOutput<
-							BaseQuery,
-							E,
-							Index,
-							Agg,
-							AppendPrefixLength,
-							PrefixLength,
-							IsIpv6
-						>;
-					},
+			IpPrefixBuckets<
+				Keyed,
+				IpPrefixOutput<
+					BaseQuery,
+					E,
+					Index,
+					Agg,
+					AppendPrefixLength,
+					PrefixLength,
+					IsIpv6
+				>
+			>,
 			Field
 		>
 	: never;
