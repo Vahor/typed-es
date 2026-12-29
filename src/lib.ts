@@ -506,15 +506,14 @@ type DeepPickPathsForIndex<
 			: never
 	: never;
 
+// NOTE: For `_all`, reuse full documents only when the path sets match exactly.
 type DeepPickFieldsForIndex<
 	E extends ElasticsearchIndexes,
 	Index extends string,
 	Paths extends string,
 > = Index extends AllIndex
-	? [Paths] extends [PossibleFields<Index, E>]
-		? [PossibleFields<Index, E>] extends [Paths]
-			? E[keyof E & string]
-			: DeepPickFieldsForAllIndex<E, Paths>
+	? [PossibleFields<Index, E>, Paths] extends [Paths, PossibleFields<Index, E>]
+		? E[keyof E & string]
 		: DeepPickFieldsForAllIndex<E, Paths>
 	: Index extends keyof E
 		? DeepPickPaths<E[Index], DeepPickPathsForIndex<E, Index, Paths>>
