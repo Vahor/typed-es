@@ -1,21 +1,14 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type {
-	IsNever,
 	KeyedArrayToObject,
 	PipelineBuckets,
 	Prettify,
 	ToDecimal,
-	ToString,
 } from "../../types/helpers";
 import type { NumericRange, SortNumbers } from "../../types/sort-numbers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 
-type RangeEndpoint<N> =
-	IsNever<ToDecimal<N>> extends false
-		? ToDecimal<N>
-		: null extends N
-			? "*"
-			: ToString<N>;
+type RangeEndpoint<N> = N extends number ? ToDecimal<N> : "*";
 
 type RangeKey<Agg, Key, From, To> = Key extends string
 	? Key
