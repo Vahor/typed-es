@@ -27,7 +27,5 @@ export type PercentileValues<
 					: DefaultPercents
 		>
 	: {
-			[N in Values[number] as number extends N ? `${number}` : ToDecimal<N>]:
-				| number
-				| null;
+			[N in Values[number] as ToDecimal<N>]: number | null;
 		};

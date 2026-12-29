@@ -38,21 +38,6 @@ export type UnionToIntersection<U> = (
 
 export type IsNever<T> = [T] extends [never] ? true : false;
 
-export type IsNumericLiteral<T> = T extends number
-	? number extends T
-		? false // it's just "number"
-		: true // it's a literal
-	: false;
-
-export type IsFloatLiteral<T> =
-	IsNumericLiteral<T> extends true
-		? T extends number // only here to make type narrowing work
-			? `${T}` extends `${string}.${string}`
-				? true
-				: false
-			: false
-		: false;
-
 export type IsStringLiteral<T> = T extends string
 	? string extends T
 		? false // it's just "string"
@@ -82,12 +67,11 @@ export type IsCompatible<Actual, Expected> =
 				? true
 				: false;
 
-export type ToDecimal<N> =
-	IsFloatLiteral<N> extends true
-		? ToString<N>
-		: IsNumericLiteral<N> extends true
-			? `${ToString<N>}.0`
-			: never;
+export type ToDecimal<N extends number> = number extends N
+	? `${number}`
+	: `${N}` extends `${string}.${string}`
+		? `${N}`
+		: `${N}.0`;
 
 export type Enumerate<T extends number, Acc extends number[] = []> = T extends 0
 	? Acc

@@ -176,6 +176,19 @@ describe("Range Aggregations", () => {
 		>();
 	});
 
+	test("formats each possible integer or decimal bound in the range key", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				prices: {
+					range: { field: "price"; ranges: [{ to: 10 | 12.5 }] };
+				};
+			}
+		>["aggregations"]["prices"]["buckets"];
+
+		expectTypeOf<Buckets[0]["key"]>().toEqualTypeOf<"*-10.0" | "*-12.5">();
+	});
+
 	test("infers an ordered bucket tuple for literal bounds", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
