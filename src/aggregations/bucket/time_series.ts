@@ -17,6 +17,10 @@ type TimeSeriesBucket<
 	} & AppendSubAggs<BaseQuery, E, Index, Agg>
 >;
 
+type TimeSeriesBuckets<Bucket, Keyed> = Keyed extends false
+	? PrettyArray<Bucket>
+	: Record<string, Bucket>;
+
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-time-series-aggregation
  */
@@ -25,18 +29,11 @@ export type TimeSeries<
 	E extends ElasticsearchIndexes,
 	Index extends string,
 	Agg,
-> = Agg extends {
-	time_series: {
-		keyed?: infer Keyed;
-	};
-}
-	? Agg extends Record<string, unknown>
-		? Keyed extends true
-			? {
-					buckets: Record<string, TimeSeriesBucket<BaseQuery, E, Index, Agg>>;
-				}
-			: {
-					buckets: PrettyArray<TimeSeriesBucket<BaseQuery, E, Index, Agg>>;
-				}
-		: never
+> = Agg extends { time_series: infer Options extends object }
+	? {
+			buckets: TimeSeriesBuckets<
+				TimeSeriesBucket<BaseQuery, E, Index, Agg>,
+				"keyed" extends keyof Options ? Options["keyed"] : true
+			>;
+		}
 	: never;
