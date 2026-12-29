@@ -1,3 +1,4 @@
+import type { AdjacencyMatrix } from "../aggregations/bucket/adjacency_matrix";
 import type { Filters } from "../aggregations/bucket/filters";
 import type { ElasticsearchIndexes } from "../lib";
 import type { DateKey } from "./helpers";
@@ -40,7 +41,16 @@ type SourceKey<
 					}
 					? Key
 					: string
-				: string;
+				: Source extends { adjacency_matrix: infer Options }
+					? FilterKey<
+							AdjacencyMatrix<
+								{},
+								E,
+								Index,
+								{ adjacency_matrix: Options }
+							>["buckets"]
+						>
+					: string;
 
 export type BucketPathKey<
 	Siblings,
