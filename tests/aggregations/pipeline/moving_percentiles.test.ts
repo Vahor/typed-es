@@ -89,4 +89,60 @@ describe("Moving Percentiles Pipeline Aggregation", () => {
 			};
 		}>();
 	});
+
+	test("inherits percentile keys through a filter bucket", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				days: {
+					date_histogram: { field: "date"; calendar_interval: "day" };
+					aggs: {
+						selected: {
+							filter: { range: { score: { gt: 0 } } };
+							aggregations: {
+								prices: { percentiles: { field: "price"; percents: [90] } };
+							};
+						};
+						moving: {
+							moving_percentiles: {
+								buckets_path: "selected>prices";
+								window: 3;
+							};
+						};
+					};
+				};
+			}
+		>;
+
+		expectTypeOf<
+			Aggregations["aggregations"]["days"]["buckets"][number]["moving"]
+		>().toEqualTypeOf<{ values: { "90.0": number | null } } | undefined>();
+	});
+
+	test("inherits labels from the source percentiles and skips missing windows", () => {
+		type Moving = TestAggregationOutput<
+			"demo",
+			{
+				days: {
+					date_histogram: { field: "date"; calendar_interval: "day" };
+					aggs: {
+						prices: {
+							percentiles: { field: "price"; percents: [90]; format: "0.0" };
+						};
+						moving: {
+							moving_percentiles: { buckets_path: "prices"; window: 3 };
+						};
+					};
+				};
+			}
+		>["aggregations"]["days"]["buckets"][number]["moving"];
+		type Values = NonNullable<Moving>["values"];
+		expectTypeOf<
+			Extract<Values, { "90.0": number }>["90.0_as_string"]
+		>().toEqualTypeOf<string>();
+		expectTypeOf<
+			Extract<Values, { "90.0": null }>["90.0_as_string"]
+		>().toEqualTypeOf<undefined>();
+		expectTypeOf<undefined>().toMatchTypeOf<Moving>();
+	});
 });

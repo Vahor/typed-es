@@ -1,5 +1,18 @@
-import type { ElasticsearchIndexes } from "../../lib";
+import type { ElasticsearchIndexes, ExtractAggs } from "../../lib";
 import type { Percentiles } from "../metrics/percentiles";
+
+type PercentileOutput<
+	Siblings,
+	Path,
+	E extends ElasticsearchIndexes,
+	Index extends string,
+> = Path extends keyof Siblings
+	? Percentiles<E, Index, Siblings[Path]> | undefined
+	: Path extends `${infer Name}>${infer Rest}`
+		? Name extends keyof Siblings
+			? PercentileOutput<ExtractAggs<Siblings[Name]>, Rest, E, Index>
+			: never
+		: never;
 
 /**
  * `moving_percentiles` inherits the output format of the referenced
@@ -15,7 +28,5 @@ export type MovingPercentiles<
 > = Agg extends {
 	moving_percentiles: { buckets_path: infer BucketPath };
 }
-	? BucketPath extends keyof SiblingAggregations
-		? Percentiles<E, Index, SiblingAggregations[BucketPath]> | undefined
-		: never
+	? PercentileOutput<SiblingAggregations, BucketPath, E, Index>
 	: never;
