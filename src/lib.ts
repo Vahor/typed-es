@@ -709,23 +709,24 @@ export type InnerHitsQueryTotal<Query extends SearchRequest> = HitTotal<
 	Query["rest_total_hits_as_int"]
 >;
 
+type ReadonlyRequestFields =
+	| keyof SearchFiltersAndAggregations
+	| "sort"
+	| "query"
+	| "index"
+	| "_source"
+	| "fields"
+	| "docvalue_fields";
+
 /**
  * Fields that are updated by this lib.
  */
 export type OverwrittenSearchRequestFields =
-	| "_source"
-	| "aggs"
-	| "aggregations"
+	| ReadonlyRequestFields
 	| "collapse"
-	| "docvalue_fields"
 	| "script_fields"
-	| "fields"
-	| "index"
 	| "track_total_hits"
-	| "rest_total_hits_as_int"
-	| "sort"
-	| "query"
-	| "post_filter";
+	| "rest_total_hits_as_int";
 
 type SearchSourceRequest<Field extends string> =
 	| Field
@@ -790,10 +791,7 @@ type SearchFiltersAndAggregations = {
 export type SearchRequest = SearchFiltersAndAggregations &
 	Pick<
 		estypes.SearchRequest,
-		Exclude<
-			OverwrittenSearchRequestFields,
-			ReadonlyRequestFields | keyof SearchFiltersAndAggregations
-		>
+		Exclude<OverwrittenSearchRequestFields, ReadonlyRequestFields>
 	> & {
 		index?: estypes.SearchRequest["index"] | RArray<string>;
 		_source?: estypes.SearchRequest["_source"] | SearchSourceRequest<string>;
@@ -803,9 +801,6 @@ export type SearchRequest = SearchFiltersAndAggregations &
 			| SearchFieldsRequest<string>;
 		collapse?: SearchCollapseRequest<string>;
 	};
-
-type ReadonlyRequestFields =
-	"sort" | "query" | "index" | "_source" | "fields" | "docvalue_fields";
 
 type TypedSearchRequestForIndex<
 	Indexes extends ElasticsearchIndexes,
@@ -857,16 +852,7 @@ type TypedSearchRequestForIndex<
 export type TypedSearchRequest<Indexes extends ElasticsearchIndexes> =
 	SearchFiltersAndAggregations & {
 		query?: ReadonlyRequest<estypes.SearchRequest["query"]> | object;
-	} & Omit<
-			estypes.SearchRequest,
-			| keyof SearchFiltersAndAggregations
-			| "index"
-			| "_source"
-			| "fields"
-			| "docvalue_fields"
-			| "collapse"
-			| ReadonlyRequestFields
-		> &
+	} & Omit<estypes.SearchRequest, ReadonlyRequestFields | "collapse"> &
 		(
 			| {
 					[K in Extract<keyof Indexes, string>]: TypedSearchRequestForIndex<

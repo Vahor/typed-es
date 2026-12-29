@@ -78,6 +78,5 @@ export function typedEs<
 	_client: TypedClient<Indexes>,
 	query: Query & ValidateTypedSearchRequest<Indexes, Query>,
 ): Query & Omit<estypes.SearchRequest, OverwrittenSearchRequestFields> {
-	return query as Query &
-		Omit<estypes.SearchRequest, OverwrittenSearchRequestFields>;
+	return query;
 }
