@@ -818,12 +818,7 @@ export type SearchRequest = SearchFiltersAndAggregations &
 	};
 
 type ReadonlyRequestFields =
-	| "sort"
-	| "query"
-	| "index"
-	| "_source"
-	| "fields"
-	| "docvalue_fields";
+	"sort" | "query" | "index" | "_source" | "fields" | "docvalue_fields";
 
 type TypedSearchRequestForIndex<
 	Indexes extends ElasticsearchIndexes,
