@@ -67,4 +67,38 @@ describe("Derivative Pipeline Aggregation", () => {
 			};
 		}>();
 	});
+
+	test("returns a formatted normalized value when unit and format are set", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				monthly: {
+					date_histogram: { field: "date"; calendar_interval: "month" };
+					aggs: {
+						sales: { sum: { field: "price" } };
+						change: {
+							derivative: {
+								buckets_path: "sales";
+								unit: "day";
+								format: "0.00";
+							};
+						};
+					};
+				};
+			}
+		>["aggregations"]["monthly"]["buckets"][number]["change"];
+		expectTypeOf<
+			Extract<Result, { value: number }>["value_as_string"]
+		>().toEqualTypeOf<string>();
+		expectTypeOf<
+			Extract<
+				Result,
+				{ normalized_value: number }
+			>["normalized_value_as_string"]
+		>().toEqualTypeOf<string>();
+		expectTypeOf<
+			Extract<Result, { normalized_value: null }>["normalized_value_as_string"]
+		>().toEqualTypeOf<undefined>();
+		expectTypeOf<undefined>().toMatchTypeOf<Result>();
+	});
 });
