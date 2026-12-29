@@ -1,13 +1,15 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type { PrettyArray, RangeInclusive } from "../../types/helpers";
-import type { SpatialFieldResult } from "../../types/spatial-field";
+import type {
+	SpatialFieldResult,
+	TileKey,
+	TilePrecision,
+} from "../../types/spatial-field";
 import type {
 	AggregationPropertyTypeResult,
 	KeyedBucketBase,
 } from "../helpers";
 
-type DefaultPrecision = 7;
-type GetPrecision<P> = P extends number ? P : DefaultPrecision;
 type Range_0_29 = RangeInclusive<0, 29>;
 
 /**
@@ -35,11 +37,11 @@ export type GeoTileGrid<
 				Range_0_29,
 				{
 					buckets: PrettyArray<
-						KeyedBucketBase<`${GetPrecision<Precision>}/${number}/${number}`> &
+						KeyedBucketBase<TileKey<Agg["geotile_grid"]>> &
 							AppendSubAggs<BaseQuery, E, Index, Agg>
 					>;
 				},
-				GetPrecision<Precision>,
+				TilePrecision<Precision>,
 				"an integer from 0 to 29"
 			>,
 			Field

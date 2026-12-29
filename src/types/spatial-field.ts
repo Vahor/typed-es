@@ -32,3 +32,10 @@ export type SpatialFieldResult<
 					Result,
 					Field
 				>;
+
+type DefaultTilePrecision = 7;
+
+export type TilePrecision<P> = P extends number ? P : DefaultTilePrecision;
+
+export type TileKey<Options> =
+	`${TilePrecision<"precision" extends keyof Options ? Options["precision"] : undefined>}/${number}/${number}`;

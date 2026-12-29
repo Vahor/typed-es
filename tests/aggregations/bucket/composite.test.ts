@@ -8,6 +8,40 @@ import {
 } from "../../shared";
 
 describe("Composite Aggregations", () => {
+	test("keeps the tile zoom and missing values in both keys and cursors", () => {
+		type Page = TestAggregationOutput<
+			"orders",
+			{
+				page: {
+					composite: {
+						sources: [
+							{
+								tile: {
+									geotile_grid: {
+										field: "shipping_address.geo_point";
+										precision: 8;
+										missing_bucket?: true;
+									};
+								};
+							},
+							{
+								overview: {
+									geotile_grid: { field: "shipping_address.geo_point" };
+								};
+							},
+						];
+					};
+				};
+			}
+		>["aggregations"]["page"];
+		type Key = {
+			tile: `8/${number}/${number}` | null;
+			overview: `7/${number}/${number}`;
+		};
+		expectTypeOf<Page["buckets"][number]["key"]>().toEqualTypeOf<Key>();
+		expectTypeOf<Page["after_key"]>().toEqualTypeOf<Key | undefined>();
+	});
+
 	test("keeps boolean cursors and allows null for dynamic missing buckets", () => {
 		type Page = TypedSearchResponse<
 			{

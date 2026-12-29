@@ -8,6 +8,20 @@ import type { RangeInclusive } from "../../../src/types/helpers";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Geotile Aggregations", () => {
+	test("allows the default zoom when precision is optional", () => {
+		type Bucket = TestAggregationOutput<
+			"orders",
+			{
+				grid: {
+					geotile_grid: { field: "shipping_address.geo_point"; precision?: 8 };
+				};
+			}
+		>["aggregations"]["grid"]["buckets"][number];
+		expectTypeOf<
+			Bucket["key"]
+		>().toEqualTypeOf<`${7 | 8}/${number}/${number}`>();
+	});
+
 	test("infers tile keys at the requested precision for lat/lon objects", () => {
 		type Aggregations = TypedSearchResponse<
 			{
