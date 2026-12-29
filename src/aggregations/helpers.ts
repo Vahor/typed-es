@@ -6,7 +6,7 @@ import type {
 	InvalidPropertyTypeInAggregation,
 	TypeOfField,
 } from "../lib";
-import type { ArrayItem, IsCompatible, ToString } from "../types/helpers";
+import type { ArrayItem, IsCompatible } from "../types/helpers";
 
 export type BucketBase = {
 	doc_count: number;
@@ -28,8 +28,8 @@ export type AggregationPropertyTypeResult<
 	Got,
 	Expected,
 	Result,
-	Check = Got,
-	ExpectedLabel extends string = ToString<Expected>,
+	Check,
+	ExpectedLabel extends string,
 > =
 	IsCompatible<Check, Expected> extends true
 		? Result
@@ -40,14 +40,6 @@ export type AggregationPropertyTypeResult<
 				Expected,
 				ExpectedLabel
 			>;
-
-type ExtractAggregationField<Aggregation> = {
-	[K in keyof Aggregation]: Aggregation[K] extends {
-		field?: infer Field extends string;
-	}
-		? Field
-		: never;
-}[keyof Aggregation];
 
 type InvalidFields<
 	Field extends string,
@@ -64,7 +56,7 @@ export type AggregationFieldResult<
 	Index extends string,
 	Aggregation,
 	Result,
-	Field extends string = ExtractAggregationField<Aggregation>,
+	Field extends string,
 > =
 	CanBeUsedInAggregation<Field, Index, E> extends true
 		? Result
@@ -94,7 +86,7 @@ export type AggregationFieldTypeResult<
 	Aggregation,
 	Expected,
 	Result,
-	Field extends string = ExtractAggregationField<Aggregation>,
+	Field extends string,
 > = AggregationFieldResult<
 	E,
 	Index,
