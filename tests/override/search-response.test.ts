@@ -6,6 +6,86 @@ import { type CustomIndexes, client, type testQueries } from "../shared";
 describe("Should return the correct type", () => {
 	describe("hits", () => {
 		describe("_source", () => {
+			test("returns only available stored fields by default", () => {
+				const query = typedEs(client, {
+					index: "orders",
+					stored_fields: ["status", "created_at"],
+					query: { term: { status: "pending" } },
+				});
+				type Hit = TypedSearchResponse<
+					typeof query,
+					CustomIndexes
+				>["hits"]["hits"][number];
+				expectTypeOf<Hit["_source"]>().toBeUndefined();
+				expectTypeOf<Hit["fields"]>().toEqualTypeOf<
+					| {
+							status?: CustomIndexes["orders"]["status"][];
+							created_at?: string[];
+					  }
+					| undefined
+				>();
+			});
+			test("keeps explicitly selected source fields alongside stored fields", () => {
+				const query = typedEs(client, {
+					index: "orders",
+					stored_fields: "total",
+					_source: ["id"],
+					fields: ["status"],
+				});
+				type Hit = TypedSearchResponse<
+					typeof query,
+					CustomIndexes
+				>["hits"]["hits"][number];
+				expectTypeOf<Hit["_source"]>().toEqualTypeOf<{ id: string }>();
+				expectTypeOf<Hit["fields"]>().toEqualTypeOf<{
+					status: CustomIndexes["orders"]["status"][];
+					total?: number[];
+				}>();
+			});
+			test("loads the source when named in stored_fields", () => {
+				const query = typedEs(client, {
+					index: "demo",
+					stored_fields: ["_source", "price"],
+				});
+				type Hit = TypedSearchResponse<
+					typeof query,
+					CustomIndexes
+				>["hits"]["hits"][number];
+				expectTypeOf<Hit["_source"]>().toEqualTypeOf<CustomIndexes["demo"]>();
+				expectTypeOf<Hit["fields"]>().toEqualTypeOf<
+					{ price?: number[] } | undefined
+				>();
+			});
+			test("stored _source loads full documents across all indices", () => {
+				type Hit = TypedSearchResponse<
+					{ index: "_all"; stored_fields: "_source"; _source: false },
+					CustomIndexes
+				>["hits"]["hits"][number];
+				expectTypeOf<Hit["_source"]>().toEqualTypeOf<
+					CustomIndexes[keyof CustomIndexes]
+				>();
+			});
+			test("loads the full source when stored_fields is undefined", () => {
+				const query = {
+					index: "orders",
+					stored_fields: undefined,
+				} as const satisfies SearchRequest;
+				type Hit = TypedSearchResponse<
+					typeof query,
+					CustomIndexes
+				>["hits"]["hits"][number];
+				expectTypeOf<Hit["_source"]>().toEqualTypeOf<CustomIndexes["orders"]>();
+				expectTypeOf<Hit["fields"]>().toBeUndefined();
+			});
+			test("disables implicit source with an empty stored_fields array", () => {
+				const query = typedEs(client, { index: "orders", stored_fields: [] });
+				type Hit = TypedSearchResponse<
+					typeof query,
+					CustomIndexes
+				>["hits"]["hits"][number];
+				expectTypeOf<Hit["_source"]>().toBeUndefined();
+				expectTypeOf<Hit["fields"]>().toBeUndefined();
+			});
 			test("with _source", () => {
 				expectTypeOf<
 					TypedSearchResponse<
@@ -465,6 +545,22 @@ describe("Should return the correct type", () => {
 					},
 				},
 			};
+			test("disables implicit source only for nonempty script fields", () => {
+				const query = typedEs(client, { index: "demo", script_fields });
+				const empty = typedEs(client, { index: "demo", script_fields: {} });
+				type Hit = TypedSearchResponse<
+					typeof query,
+					CustomIndexes
+				>["hits"]["hits"][number];
+				type EmptyHit = TypedSearchResponse<
+					typeof empty,
+					CustomIndexes
+				>["hits"]["hits"][number];
+				expectTypeOf<Hit["_source"]>().toBeUndefined();
+				expectTypeOf<EmptyHit["_source"]>().toEqualTypeOf<
+					CustomIndexes["demo"]
+				>();
+			});
 			test("with script_fields", () => {
 				const query = typedEs(client, {
 					index: "orders",

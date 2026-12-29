@@ -18,24 +18,42 @@ import type {
 	Prettify,
 	UnionToIntersection,
 } from "../types/helpers";
+import type { HitSource, StoredField } from "../types/requested-fields";
+
+// NOTE: A mapping may not store all requested fields.
+type StoredFieldsResult<
+	Query,
+	E extends ElasticsearchIndexes,
+	Index extends string,
+	Requested extends string = Exclude<StoredField<Query>, "_source" | "_none_">,
+> = [Requested] extends [never]
+	? never
+	: Partial<
+			ElasticsearchOutputFields<{ fields: Requested[] }, E, Index, "fields">
+		>;
 
 type BuildFieldsResult<
 	Query extends SearchRequest,
 	T_Fields,
 	T_ScriptFields extends string,
-> =
-	| ("fields" extends keyof Query ? T_Fields : never)
-	| ("docvalue_fields" extends keyof Query ? T_Fields : never)
-	| ("script_fields" extends keyof Query
-			? Record<T_ScriptFields, unknown>
-			: never)
-	| ("fields" extends keyof Query
-			? never
-			: "docvalue_fields" extends keyof Query
+	T_StoredFields,
+	Selected = UnionToIntersection<
+		| (Extract<"fields" | "docvalue_fields", keyof Query> extends never
 				? never
-				: "script_fields" extends keyof Query
-					? never
-					: undefined);
+				: T_Fields)
+		| ("script_fields" extends keyof Query
+				? Record<T_ScriptFields, unknown>
+				: never)
+	>,
+> =
+	Extract<
+		"fields" | "docvalue_fields" | "script_fields",
+		keyof Query
+	> extends never
+		? T_StoredFields | undefined
+		: [T_StoredFields] extends [never]
+			? Selected
+			: Prettify<Selected & T_StoredFields>;
 
 /**
  * Infer `hits` and `aggregations` from the request while keeping the
@@ -53,6 +71,7 @@ type OverrideSearchResponse<
 	T_Source,
 	T_Fields,
 	T_ScriptFields extends string,
+	T_StoredFields,
 	T_Aggs,
 	T_Doc = UnionToIntersection<T_Source | T_Fields>,
 > = Prettify<
@@ -64,9 +83,12 @@ type OverrideSearchResponse<
 					estypes.SearchHit,
 					"_source" | "fields" | "sort" | "inner_hits"
 				> & {
-					_source: Query["_source"] extends false ? undefined : T_Source;
-					fields: UnionToIntersection<
-						BuildFieldsResult<Query, T_Fields, T_ScriptFields>
+					_source: T_Source;
+					fields: BuildFieldsResult<
+						Query,
+						T_Fields,
+						T_ScriptFields,
+						T_StoredFields
 					>;
 					sort: "sort" extends keyof Query ? estypes.SortResults : undefined;
 					inner_hits: IsNever<ExtractHasChildInnerHitsKeys<Query>> extends true
@@ -110,9 +132,10 @@ export type TypedSearchResponse<
 	Index extends ElasticsearchIndex<E>
 		? OverrideSearchResponse<
 				Query,
-				ElasticsearchOutputFields<Query, E, Index, "_source">,
+				HitSource<Query, E, Index>,
 				ElasticsearchOutputFields<Query, E, Index, "fields">,
 				ExtractScriptFieldsKeys<Query>,
+				StoredFieldsResult<Query, E, Index>,
 				AggregationOutputs<Query, Query, E, Index>
 			>
 		: `Index '${Index}' not found`;

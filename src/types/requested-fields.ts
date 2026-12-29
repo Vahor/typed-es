@@ -1,13 +1,57 @@
-import type { RequestedIndex } from "../lib";
+import type {
+	ElasticsearchIndexes,
+	ElasticsearchOutputFields,
+	ExtractScriptFieldsKeys,
+	RequestedIndex,
+} from "../lib";
 import type { IsNever } from "./helpers";
 import type { DotNotationLeaf } from "./object-to-dot-notation";
 import type { WildcardSearch } from "./wildcard-search";
+
+export type AllIndex = "_all";
+
+export type FullSource<
+	E extends ElasticsearchIndexes,
+	Index extends string,
+> = Index extends AllIndex ? E[keyof E] : E[Index];
 
 export type PartialSource<T> = T extends DotNotationLeaf
 	? T
 	: T extends readonly unknown[]
 		? { [K in keyof T]: PartialSource<T[K]> }
 		: { [K in keyof T]?: PartialSource<T[K]> };
+
+export type StoredField<T> = T extends { stored_fields: infer Fields }
+	? Fields extends readonly string[]
+		? Fields[number]
+		: Fields & string
+	: never;
+
+// NOTE: Stored fields and non-empty script fields disable implicit source loading.
+type ImplicitSource<T extends Record<string, unknown>, Source> = T extends {
+	stored_fields: SourceSelection;
+}
+	? undefined
+	: [ExtractScriptFieldsKeys<T>] extends [never]
+		? Source
+		: undefined;
+
+export type HitSource<
+	T extends Record<string, unknown>,
+	E extends ElasticsearchIndexes,
+	Index extends string,
+	Source = ElasticsearchOutputFields<T, E, Index, "_source">,
+> = T extends { stored_fields: "_none_" | readonly ["_none_"] }
+	? undefined
+	: string extends StoredField<T>
+		? Source | undefined
+		: "_source" extends StoredField<T>
+			? T extends { _source: false }
+				? FullSource<E, Index>
+				: Source
+			: "_source" extends keyof T
+				? Source
+				: ImplicitSource<T, Source>;
 
 type SourceFilterKey = "includes" | "include" | "excludes" | "exclude";
 type SourceSelection = string | readonly string[];

@@ -3,6 +3,17 @@ import type { TypedAsyncSearchSubmitResponse } from "../../src/override/async-se
 import type { CustomIndexes, testQueries } from "../shared";
 
 describe("Should return the correct type", () => {
+	test("omits the source when only stored fields are requested", () => {
+		type Hit = TypedAsyncSearchSubmitResponse<
+			{ index: "orders"; stored_fields: readonly ["total"] },
+			CustomIndexes
+		>["response"]["hits"]["hits"][number];
+		expectTypeOf<Hit["_source"]>().toBeUndefined();
+		expectTypeOf<Hit["fields"]>().toEqualTypeOf<
+			{ total?: number[] } | undefined
+		>();
+	});
+
 	test("response is a TypedSearchResponse", () => {
 		expectTypeOf<
 			TypedAsyncSearchSubmitResponse<

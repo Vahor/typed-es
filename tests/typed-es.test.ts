@@ -8,6 +8,12 @@ import type { TypedSearchResponse } from "../src/override/search-response";
 import { client } from "./shared";
 
 describe("typedEs Function", () => {
+	test("preserves readonly stored field selections", () => {
+		const stored_fields = ["total", "status"] as const;
+		const request = typedEs(client, { index: "orders", stored_fields });
+		expectTypeOf(request.stored_fields).toEqualTypeOf<typeof stored_fields>();
+	});
+
 	test("accepts reusable terms queries declared with interfaces", () => {
 		interface StatusTerms {
 			status: string[];

@@ -10,6 +10,7 @@ import type {
 } from "../..";
 import type { ArrayItem, PrettyArray } from "../../types/helpers";
 import type { RecursiveDotNotation } from "../../types/object-to-dot-notation";
+import type { HitSource, StoredField } from "../../types/requested-fields";
 import type { NestedPath } from "../helpers";
 
 // NOTE: Elasticsearch filters the root source before extracting the nested object.
@@ -49,37 +50,6 @@ type TopHitMetadata<BaseQuery, T> = Pick<
 			? never
 			: "matched_queries")
 >;
-
-type StoredField<T> = T extends { stored_fields: infer Fields }
-	? ArrayItem<Fields> & string
-	: never;
-
-// NOTE: Stored and script fields disable implicit source loading in Elasticsearch.
-type ImplicitSource<
-	T extends Record<string, unknown>,
-	Source,
-> = "stored_fields" extends keyof T
-	? undefined
-	: [ExtractScriptFieldsKeys<T>] extends [never]
-		? Source
-		: undefined;
-
-type TopHitSource<
-	T extends Record<string, unknown>,
-	E extends ElasticsearchIndexes,
-	Index extends string,
-	Source = ElasticsearchOutputFields<T, E, Index, "_source">,
-> = T extends { stored_fields: "_none_" | readonly ["_none_"] }
-	? undefined
-	: string extends StoredField<T>
-		? Source | undefined
-		: "_source" extends StoredField<T>
-			? T extends { _source: false }
-				? ElasticsearchOutputFields<{}, E, Index, "_source">
-				: Source
-			: "_source" extends keyof T
-				? Source
-				: ImplicitSource<T, Source>;
 
 // NOTE: Each index can map the same field to a different type.
 type TopHitFields<
@@ -192,7 +162,7 @@ export type TopHits<
 						_score: number | null;
 					} & TopHitMetadata<BaseQuery, T> &
 						TopHitFields<T, E, Index> &
-						TopHitDocument<TopHitSource<T, E, Index>, NestedPath<BaseQuery>>
+						TopHitDocument<HitSource<T, E, Index>, NestedPath<BaseQuery>>
 				>;
 			};
 		}

@@ -27,9 +27,11 @@ import type {
 	MergeFieldsOutputEntries,
 } from "./types/output-fields";
 import type {
+	AllIndex,
 	ExcludeQuerySource,
 	ExtractQueryFields,
 	ExtractQuerySource,
+	FullSource,
 	PartialSource,
 } from "./types/requested-fields";
 import type {
@@ -37,7 +39,6 @@ import type {
 	WildcardSearch,
 } from "./types/wildcard-search";
 
-type AllIndex = "_all";
 export type ElasticsearchIndex<Indexes extends ElasticsearchIndexes> =
 	| Extract<keyof Indexes, string>
 	| AllIndex
@@ -604,7 +605,7 @@ type SourceResult<
 	Index extends string,
 	Fields,
 	Paths,
-	Document = Index extends AllIndex ? E[keyof E] : E[Index],
+	Document = FullSource<E, Index>,
 > = string extends Fields
 	? PartialSource<Document>
 	: DeepPickFieldsForIndex<
@@ -647,9 +648,7 @@ export type ElasticsearchOutputFields<
 		? Source extends false
 			? undefined
 			: Source extends true | undefined | readonly []
-				? Index extends AllIndex
-					? E[keyof E]
-					: E[Index]
+				? FullSource<E, Index>
 				: Source extends string
 					? SourceResult<
 							QueryWithSource,
@@ -666,9 +665,7 @@ export type ElasticsearchOutputFields<
 							RequestedFields,
 							MatchedFields | Extract<RequestedFields, PossibleFieldPaths>
 						>
-		: Index extends AllIndex
-			? E[keyof E]
-			: E[Index]
+		: FullSource<E, Index>
 	: Extract<"fields" | "docvalue_fields", keyof QueryWithSource> extends never
 		? {}
 		: ElasticsearchFieldsResult<E, Index, OutputFields, VariantFields>;
@@ -720,6 +717,7 @@ export type OverwrittenSearchRequestFields =
 	| "collapse"
 	| "docvalue_fields"
 	| "script_fields"
+	| "stored_fields"
 	| "fields"
 	| "index"
 	| "track_total_hits"
@@ -797,6 +795,7 @@ export type SearchRequest = SearchFiltersAndAggregations &
 		>
 	> & {
 		index?: estypes.SearchRequest["index"] | RArray<string>;
+		stored_fields?: estypes.SearchRequest["stored_fields"] | RArray<string>;
 		_source?: estypes.SearchRequest["_source"] | SearchSourceRequest<string>;
 		fields?: estypes.SearchRequest["fields"] | SearchFieldsRequest<string>;
 		docvalue_fields?:
@@ -806,7 +805,13 @@ export type SearchRequest = SearchFiltersAndAggregations &
 	};
 
 type ReadonlyRequestFields =
-	"sort" | "query" | "index" | "_source" | "fields" | "docvalue_fields";
+	| "sort"
+	| "stored_fields"
+	| "query"
+	| "index"
+	| "_source"
+	| "fields"
+	| "docvalue_fields";
 
 type TypedSearchRequestForIndex<
 	Indexes extends ElasticsearchIndexes,
@@ -814,6 +819,7 @@ type TypedSearchRequestForIndex<
 	IndexInput = Index,
 > = {
 	index: IndexInput;
+	stored_fields?: SearchRequest["stored_fields"];
 	_source?: SearchSourceRequest<PossibleFieldsWithWildcards<Index, Indexes>>;
 	fields?: SearchFieldsRequest<
 		PossibleFieldsWithWildcards<Index, Indexes, true>
