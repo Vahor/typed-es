@@ -1,5 +1,6 @@
 import { describe, expectTypeOf, test } from "bun:test";
 import type { InvalidFieldInAggregation } from "../../../src/index";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Geo Centroid Aggregation", () => {
@@ -56,6 +57,28 @@ describe("Geo Centroid Aggregation", () => {
 					};
 				}>;
 			};
+		}>();
+	});
+
+	test("accepts a GeoJSON geometry collection", () => {
+		type Aggregations = TypedSearchResponse<
+			{
+				index: "places";
+				aggs: { result: { geo_centroid: { field: "geometry" } } };
+			},
+			{
+				places: {
+					geometry: {
+						type: "GeometryCollection";
+						geometries: { type: "Point"; coordinates: number[] }[];
+					};
+				};
+			}
+		>["aggregations"];
+
+		expectTypeOf<Aggregations["result"]>().toEqualTypeOf<{
+			location?: { lat: number; lon: number };
+			count: number;
 		}>();
 	});
 

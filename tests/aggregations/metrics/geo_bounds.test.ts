@@ -1,5 +1,6 @@
 import { describe, expectTypeOf, test } from "bun:test";
 import type { InvalidFieldInAggregation } from "../../../src/index";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("GeoBounds Aggregation", () => {
@@ -27,6 +28,27 @@ describe("GeoBounds Aggregation", () => {
 						lon: number;
 					};
 				};
+			};
+		}>();
+	});
+
+	test("accepts a shape field containing WKT and GeoJSON polygons", () => {
+		type Aggregations = TypedSearchResponse<
+			{
+				index: "places";
+				aggs: { result: { geo_bounds: { field: "geometry" } } };
+			},
+			{
+				places: {
+					geometry: string | { type: "Polygon"; coordinates: number[][][] };
+				};
+			}
+		>["aggregations"];
+
+		expectTypeOf<Aggregations["result"]>().toEqualTypeOf<{
+			bounds?: {
+				top_left: { lat: number; lon: number };
+				bottom_right: { lat: number; lon: number };
 			};
 		}>();
 	});

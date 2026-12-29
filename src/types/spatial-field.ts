@@ -3,13 +3,25 @@ import type {
 	AggregationFieldTypeResult,
 } from "../aggregations/helpers";
 import type { ElasticsearchIndexes, TypeOfField } from "../lib";
-import type { ArrayItem } from "./helpers";
+import type { IsNever } from "./helpers";
 
-// NOTE: Elasticsearch can map a coordinate object as one field.
+// NOTE: A spatial field can mix WKT strings, coordinate arrays and GeoJSON.
 type SpatialValue =
+	| string
+	| readonly number[]
 	| { lat: number; lon: number }
 	| { x: number; y: number }
-	| { type: string; coordinates: readonly unknown[] };
+	| { type: string; coordinates: readonly unknown[] }
+	| { type: "GeometryCollection"; geometries: readonly unknown[] };
+
+type IsSpatialField<Value> =
+	IsNever<Value> extends true
+		? false
+		: NonNullable<Value> extends
+					| SpatialValue
+					| readonly (SpatialValue | null | undefined)[]
+			? true
+			: false;
 
 export type SpatialFieldResult<
 	E extends ElasticsearchIndexes,
@@ -20,7 +32,7 @@ export type SpatialFieldResult<
 	Expected = never,
 	Value = TypeOfField<Field, E, Index>,
 > =
-	NonNullable<ArrayItem<Value>> extends SpatialValue
+	IsSpatialField<Value> extends true
 		? Result
 		: [Expected] extends [never]
 			? AggregationFieldResult<E, Index, Aggregation, Result, Field>

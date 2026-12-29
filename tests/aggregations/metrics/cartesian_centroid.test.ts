@@ -3,6 +3,7 @@ import type {
 	InvalidFieldInAggregation,
 	InvalidFieldTypeInAggregation,
 } from "../../../src/index";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { EsPoint, EsShape } from "../../../src/types/fields";
 import type { TestAggregationOutput } from "../../shared";
 
@@ -60,6 +61,40 @@ describe("CartesianCentroid Aggregations", () => {
 					};
 				}[];
 			};
+		}>();
+	});
+
+	test("accepts cartesian points stored as coordinate arrays", () => {
+		type Aggregations = TypedSearchResponse<
+			{
+				index: "museums";
+				aggs: { centroid: { cartesian_centroid: { field: "location" } } };
+			},
+			{ museums: { location: readonly [number, number] } }
+		>["aggregations"];
+
+		expectTypeOf<Aggregations["centroid"]>().toEqualTypeOf<{
+			location?: { x: number; y: number };
+			count: number;
+		}>();
+	});
+
+	test("accepts a shape field containing WKT and GeoJSON polygons", () => {
+		type Aggregations = TypedSearchResponse<
+			{
+				index: "places";
+				aggs: { centroid: { cartesian_centroid: { field: "geometry" } } };
+			},
+			{
+				places: {
+					geometry: string | { type: "Polygon"; coordinates: number[][][] };
+				};
+			}
+		>["aggregations"];
+
+		expectTypeOf<Aggregations["centroid"]>().toEqualTypeOf<{
+			location?: { x: number; y: number };
+			count: number;
 		}>();
 	});
 
