@@ -1,4 +1,5 @@
 import { describe, expectTypeOf, test } from "bun:test";
+import type { estypes } from "@elastic/elasticsearch";
 import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { CustomIndexes, TestAggregationOutput } from "../../shared";
 
@@ -69,6 +70,89 @@ describe("Top Hits Aggregations", () => {
 		type Root = Results["root"]["docs"]["hits"]["hits"][number];
 		expectTypeOf<Root["_source"]>().toEqualTypeOf<CustomIndexes["orders"]>();
 		expectTypeOf<Root>().not.toHaveProperty("_nested");
+	});
+
+	test("exposes optional hit metadata for the requested features", () => {
+		type Results = TypedSearchResponse<
+			{
+				index: "issues";
+				query: { match: { title: { query: "brakes"; _name: "title" } } };
+				aggs: {
+					docs: {
+						top_hits: {
+							explain: true;
+							highlight: { fields: { title: {} } };
+							version: true;
+							seq_no_primary_term: true;
+						};
+					};
+					plain: { top_hits: { version: false; explain: false } };
+				};
+			},
+			CustomIndexes
+		>["aggregations"];
+		type Hit = Results["docs"]["hits"]["hits"][number];
+		type Keys =
+			| "_explanation"
+			| "highlight"
+			| "_version"
+			| "_seq_no"
+			| "_primary_term"
+			| "matched_queries";
+		expectTypeOf<Pick<Hit, Keys>>().toEqualTypeOf<
+			Pick<estypes.SearchHit, Keys>
+		>();
+		type Plain = Results["plain"]["hits"]["hits"][number];
+		expectTypeOf<Plain>().not.toHaveProperty("_version");
+		expectTypeOf<Plain>().not.toHaveProperty("_explanation");
+		expectTypeOf<Plain>().not.toHaveProperty("_seq_no");
+		expectTypeOf<Plain>().not.toHaveProperty("highlight");
+	});
+
+	test("merges script fields with selected fields and disables implicit source loading", () => {
+		type Scripts = { doubled: { script: "doc['total'].value * 2" } };
+		type Results = TestAggregationOutput<
+			"orders",
+			{
+				docs: { top_hits: { script_fields: Scripts; fields: ["total"] } };
+				selected: { top_hits: { script_fields: Scripts; _source: ["id"] } };
+			}
+		>["aggregations"];
+		type Hit = Results["docs"]["hits"]["hits"][number];
+		expectTypeOf<Hit["_source"]>().toEqualTypeOf<undefined>();
+		expectTypeOf<Hit["fields"]>().toEqualTypeOf<
+			{ doubled?: unknown[]; total?: number[] } | undefined
+		>();
+		expectTypeOf<
+			Results["selected"]["hits"]["hits"][number]["_source"]
+		>().toEqualTypeOf<{ id: string }>();
+	});
+
+	test("returns stored fields and only loads the source when requested", () => {
+		type Results = TestAggregationOutput<
+			"orders",
+			{
+				docs: { top_hits: { stored_fields: "total" } };
+				with_source: {
+					top_hits: { stored_fields: readonly ["_source", "total"] };
+				};
+				disabled: { top_hits: { stored_fields: "_none_" } };
+			}
+		>["aggregations"];
+		type Hit = Results["docs"]["hits"]["hits"][number];
+		expectTypeOf<Hit["_source"]>().toEqualTypeOf<undefined>();
+		expectTypeOf<Hit["fields"]>().toEqualTypeOf<
+			{ total?: number[] } | undefined
+		>();
+		type WithSource = Results["with_source"]["hits"]["hits"][number];
+		expectTypeOf<WithSource["_source"]>().toEqualTypeOf<
+			CustomIndexes["orders"]
+		>();
+		expectTypeOf<WithSource["fields"]>().toEqualTypeOf<Hit["fields"]>();
+		type Disabled = Results["disabled"]["hits"]["hits"][number];
+		expectTypeOf<Disabled["_source"]>().toEqualTypeOf<undefined>();
+		expectTypeOf<Disabled["_id"]>().toEqualTypeOf<string | undefined>();
+		expectTypeOf<Disabled>().not.toHaveProperty("fields");
 	});
 
 	test("allows a single sort object to expand into several sort values", () => {

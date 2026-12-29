@@ -2,6 +2,8 @@ import type { estypes } from "@elastic/elasticsearch";
 import type {
 	ElasticsearchIndexes,
 	ElasticsearchOutputFields,
+	ExtractQueryFields,
+	ExtractScriptFieldsKeys,
 	InnerHitsQueryTotal,
 	SearchRequest,
 	TypeOfField,
@@ -35,19 +37,74 @@ type TopHitDocument<Source, Path> = Path extends string
 		}
 	: { _source: Source };
 
+type TopHitMetadata<BaseQuery, T> = Pick<
+	estypes.SearchHit,
+	| ("highlight" extends keyof T ? "highlight" : never)
+	| (true extends T["explain" & keyof T] ? "_explanation" : never)
+	| (true extends T["version" & keyof T] ? "_version" : never)
+	| (true extends T["seq_no_primary_term" & keyof T]
+			? "_seq_no" | "_primary_term"
+			: never)
+	| (Extract<"query" | "post_filter", keyof BaseQuery> extends never
+			? never
+			: "matched_queries")
+>;
+
+type StoredField<T> = T extends { stored_fields: infer Fields }
+	? ArrayItem<Fields> & string
+	: never;
+
+// NOTE: Stored and script fields disable implicit source loading in Elasticsearch.
+type ImplicitSource<
+	T extends Record<string, unknown>,
+	Source,
+> = "stored_fields" extends keyof T
+	? undefined
+	: [ExtractScriptFieldsKeys<T>] extends [never]
+		? Source
+		: undefined;
+
+type TopHitSource<
+	T extends Record<string, unknown>,
+	E extends ElasticsearchIndexes,
+	Index extends string,
+	Source = ElasticsearchOutputFields<T, E, Index, "_source">,
+> = T extends { stored_fields: "_none_" | readonly ["_none_"] }
+	? undefined
+	: string extends StoredField<T>
+		? Source | undefined
+		: "_source" extends StoredField<T>
+			? T extends { _source: false }
+				? ElasticsearchOutputFields<{}, E, Index, "_source">
+				: Source
+			: "_source" extends keyof T
+				? Source
+				: ImplicitSource<T, Source>;
+
 // NOTE: Each index can map the same field to a different type.
 type TopHitFields<
 	T extends Record<string, unknown>,
 	E extends ElasticsearchIndexes,
 	Index extends string,
-> =
-	Extract<"fields" | "docvalue_fields", keyof T> extends never
-		? {}
-		: {
-				fields?: Index extends string
-					? Partial<ElasticsearchOutputFields<T, E, Index, "fields">>
-					: never;
-			};
+	Fields extends string =
+		| ExtractQueryFields<T>
+		| Exclude<StoredField<T>, "_source" | "_none_">,
+	Scripts extends PropertyKey = ExtractScriptFieldsKeys<T>,
+> = [Fields | Scripts] extends [never]
+	? {}
+	: {
+			fields?: Index extends string
+				? Partial<
+						ElasticsearchOutputFields<
+							{ fields: Fields[] },
+							E,
+							Index,
+							"fields"
+						> &
+							Record<Scripts, unknown[]>
+					>
+				: never;
+		};
 
 type SortValue<Value> = [Value] extends [never]
 	? unknown
@@ -128,14 +185,14 @@ export type TopHits<
 				hits: PrettyArray<
 					{
 						_index: Index;
-						_id: string;
+						_id: "_none_" extends StoredField<T>
+							? estypes.SearchHit["_id"]
+							: string;
 						sort: TopHitSort<E, Index, T>;
 						_score: number | null;
-					} & TopHitFields<T, E, Index> &
-						TopHitDocument<
-							ElasticsearchOutputFields<T, E, Index, "_source">,
-							NestedPath<BaseQuery>
-						>
+					} & TopHitMetadata<BaseQuery, T> &
+						TopHitFields<T, E, Index> &
+						TopHitDocument<TopHitSource<T, E, Index>, NestedPath<BaseQuery>>
 				>;
 			};
 		}
