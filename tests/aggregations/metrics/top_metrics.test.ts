@@ -3,6 +3,23 @@ import type { MetricAggregations } from "../../../src";
 import type { CustomIndexes, TestAggregationOutput } from "../../shared";
 
 describe("top_metrics Aggregations", () => {
+	test("allows up to three hits when the requested size is 1 or 3", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				prices: {
+					top_metrics: {
+						metrics: { field: "price" };
+						sort: "_score";
+						size: 1 | 3;
+					};
+				};
+			}
+		>["aggregations"]["prices"]["top"];
+
+		expectTypeOf<Result["length"]>().toEqualTypeOf<0 | 1 | 2 | 3>();
+	});
+
 	test("returns scalar array values, formatted dates and booleans, and null for a missing metric", () => {
 		type Entry = MetricAggregations.TopMetrics<
 			{ logs: { active: boolean; at: Date; prices: number[]; note?: string } },
