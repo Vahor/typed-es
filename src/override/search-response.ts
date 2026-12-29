@@ -19,13 +19,14 @@ import type {
 	UnionToIntersection,
 } from "../types/helpers";
 
+type HitFieldKeys<Query> = Extract<"fields" | "docvalue_fields", keyof Query>;
+
 type BuildFieldsResult<
 	Query extends SearchRequest,
 	T_Fields,
-	T_ScriptFields extends string,
 > = "script_fields" extends keyof Query
-	? Prettify<T_Fields & Record<T_ScriptFields, unknown>>
-	: Extract<"fields" | "docvalue_fields", keyof Query> extends never
+	? Prettify<T_Fields & Record<ExtractScriptFieldsKeys<Query>, unknown>>
+	: HitFieldKeys<Query> extends never
 		? undefined
 		: Prettify<T_Fields>;
 
@@ -34,18 +35,22 @@ type BuildFieldsResult<
  * combined document type for suggestions.
  *
  * @template Query - The input query type
+ * @template E - Elasticsearch index map
+ * @template Index - The requested index
  * @template T_Source - Output type for `_source`
  * @template T_Fields - Output type for `fields`
- * @template T_ScriptFields - Names of the requested script fields
- * @template T_Aggs - Output type for `aggregations`
  * @template T_Doc - Document type for suggestions
  */
 type OverrideSearchResponse<
 	Query extends SearchRequest,
-	T_Source,
-	T_Fields,
-	T_ScriptFields extends string,
-	T_Aggs,
+	E extends ElasticsearchIndexes,
+	Index extends string,
+	T_Source = Query["_source"] extends false
+		? undefined
+		: ElasticsearchOutputFields<Query, E, Index, "_source">,
+	T_Fields = HitFieldKeys<Query> extends never
+		? {}
+		: ElasticsearchOutputFields<Query, E, Index, "fields">,
 	T_Doc = UnionToIntersection<T_Source | T_Fields>,
 > = Prettify<
 	Omit<estypes.SearchResponse<T_Doc>, "hits" | "aggregations"> & {
@@ -56,8 +61,8 @@ type OverrideSearchResponse<
 					estypes.SearchHit,
 					"_source" | "fields" | "sort" | "inner_hits"
 				> & {
-					_source: Query["_source"] extends false ? undefined : T_Source;
-					fields: BuildFieldsResult<Query, T_Fields, T_ScriptFields>;
+					_source: T_Source;
+					fields: BuildFieldsResult<Query, T_Fields>;
 					sort: "sort" extends keyof Query ? estypes.SortResults : undefined;
 					inner_hits: IsNever<ExtractHasChildInnerHitsKeys<Query>> extends true
 						? undefined
@@ -77,7 +82,7 @@ type OverrideSearchResponse<
 		};
 		aggregations: IsNever<ExtractAggs<Query>> extends true
 			? undefined
-			: NonNullable<T_Aggs>;
+			: AggregationOutputs<Query, Query, E, Index>;
 		"~type": "TypedSearchResponse";
 	}
 >;
@@ -96,11 +101,5 @@ export type TypedSearchResponse<
 	Index extends string = RequestedIndex<Query>,
 > =
 	Index extends ElasticsearchIndex<E>
-		? OverrideSearchResponse<
-				Query,
-				ElasticsearchOutputFields<Query, E, Index, "_source">,
-				ElasticsearchOutputFields<Query, E, Index, "fields">,
-				ExtractScriptFieldsKeys<Query>,
-				AggregationOutputs<Query, Query, E, Index>
-			>
+		? OverrideSearchResponse<Query, E, Index>
 		: `Index '${Index}' not found`;
