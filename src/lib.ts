@@ -546,20 +546,6 @@ type FieldsOutputForIndex<
 		? FieldsOutputForSchema<E[Index], Field, Value>
 		: Record<Field, Value>;
 
-type FieldsOutputEntry<
-	E extends ElasticsearchIndexes,
-	Index extends string,
-	Field extends string,
-	VariantFields,
-> = Field extends VariantFields
-	? FieldsOutputForIndex<E, Index, Field, unknown[]>
-	: FieldsOutputForIndex<
-			E,
-			Index,
-			Field,
-			Array<ArrayItem<TypeOfField<Field, E, Index>>>
-		>;
-
 type ElasticsearchFieldsResult<
 	E extends ElasticsearchIndexes,
 	Index extends string,
@@ -570,9 +556,14 @@ type ElasticsearchFieldsResult<
 	IsNever<Field> extends true
 		? {}
 		: MergeFieldsOutputEntries<
-				Field extends string
-					? FieldsOutputEntry<E, Index, Field, VariantFields>
-					: never
+				Field extends VariantFields
+					? FieldsOutputForIndex<E, Index, Field, unknown[]>
+					: FieldsOutputForIndex<
+							E,
+							Index,
+							Field,
+							Array<ArrayItem<TypeOfField<Field, E, Index>>>
+						>
 			>;
 
 type SourceResult<
