@@ -229,8 +229,8 @@ export type TypeOfField<
 
 type RequestedIndexValue<Index> = Index extends string
 	? Index
-	: Index extends RArray<infer I extends string>
-		? I
+	: Index extends readonly string[]
+		? Index[number]
 		: never;
 
 export type RequestedIndex<Query> = "index" extends keyof Query
