@@ -7,8 +7,9 @@ import type {
 	ToDecimal,
 	ToString,
 } from "../../types/helpers";
+import type { HistogramFieldResult } from "../../types/histogram-field";
 import type { NumericRange, SortNumbers } from "../../types/sort-numbers";
-import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
+import type { KeyedBucketBase } from "../helpers";
 
 type RangeEndpoint<N> =
 	IsNever<ToDecimal<N>> extends false
@@ -68,7 +69,7 @@ export type Range<
 		ranges: infer Ranges;
 	};
 }
-	? AggregationFieldTypeResult<
+	? HistogramFieldResult<
 			E,
 			Index,
 			Agg,

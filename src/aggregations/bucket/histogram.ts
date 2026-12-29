@@ -1,6 +1,7 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type { Prettify } from "../../types/helpers";
-import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
+import type { HistogramFieldResult } from "../../types/histogram-field";
+import type { KeyedBucketBase } from "../helpers";
 
 type HistogramAggOutput<
 	BaseQuery extends SearchRequest,
@@ -31,7 +32,7 @@ export type Histogram<
 		keyed?: infer Keyed;
 	};
 }
-	? AggregationFieldTypeResult<
+	? HistogramFieldResult<
 			E,
 			Index,
 			Agg,

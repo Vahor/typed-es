@@ -1,6 +1,7 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
 import type { DateKey, Prettify, PrettyArray } from "../../types/helpers";
-import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
+import type { HistogramFieldResult } from "../../types/histogram-field";
+import type { KeyedBucketBase } from "../helpers";
 
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-datehistogram-aggregation
@@ -17,7 +18,7 @@ export type DateHistogram<
 		keyed?: infer Keyed;
 	};
 }
-	? AggregationFieldTypeResult<
+	? HistogramFieldResult<
 			E,
 			Index,
 			Agg,

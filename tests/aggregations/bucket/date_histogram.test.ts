@@ -3,9 +3,33 @@ import type {
 	InvalidFieldInAggregation,
 	InvalidFieldTypeInAggregation,
 } from "../../../src/index";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Date Histogram Aggregations", () => {
+	test("accepts date range fields and keeps formatted bucket labels", () => {
+		type Buckets = TypedSearchResponse<
+			{
+				index: "sales";
+				aggs: {
+					days: {
+						date_histogram: {
+							field: "period";
+							calendar_interval: "day";
+							format: "yyyy-MM-dd";
+						};
+					};
+				};
+			},
+			{ sales: { period: { gte: string; lt: string } } }
+		>["aggregations"]["days"]["buckets"];
+		expectTypeOf<Buckets[number]>().toEqualTypeOf<{
+			key: number;
+			key_as_string: `${number}-${number}-${number}`;
+			doc_count: number;
+		}>();
+	});
+
 	test("returns a numeric string for epoch milliseconds", () => {
 		type Bucket = TestAggregationOutput<
 			"demo",

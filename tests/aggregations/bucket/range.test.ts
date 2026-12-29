@@ -3,9 +3,42 @@ import type {
 	InvalidFieldInAggregation,
 	InvalidFieldTypeInAggregation,
 } from "../../../src/index";
+import type { TypedSearchResponse } from "../../../src/override/search-response";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Range Aggregations", () => {
+	test("counts pre-aggregated histogram values in each range", () => {
+		type Buckets = TypedSearchResponse<
+			{
+				index: "metrics_index";
+				aggs: {
+					latency_ranges: {
+						range: {
+							field: "latency_histo";
+							ranges: [
+								{ to: 2 },
+								{ from: 2; to: 3 },
+								{ from: 3; to: 10 },
+								{ from: 10 },
+							];
+						};
+					};
+				};
+			},
+			{
+				metrics_index: {
+					latency_histo: { values: number[]; counts: number[] };
+				};
+			}
+		>["aggregations"]["latency_ranges"]["buckets"];
+		expectTypeOf<Buckets[1]>().toEqualTypeOf<{
+			key: "2.0-3.0";
+			from: 2;
+			to: 3;
+			doc_count: number;
+		}>();
+	});
+
 	test("a bucket selector can remove a named range", () => {
 		type Buckets = TestAggregationOutput<
 			"demo",
