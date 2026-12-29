@@ -12,6 +12,26 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("IpPrefix Aggregations", () => {
+	test("only exposes the netmask on IPv4 buckets for a dynamic address family", () => {
+		type Bucket = TestAggregationOutput<
+			"demo",
+			{
+				ips: {
+					ip_prefix: { field: "ip"; prefix_length: 24; is_ipv6: boolean };
+				};
+			}
+		>["aggregations"]["ips"]["buckets"][number];
+		expectTypeOf<
+			Extract<Bucket, { is_ipv6: false }>["netmask"]
+		>().toEqualTypeOf<"255.255.255.0">();
+		expectTypeOf<Extract<Bucket, { is_ipv6: true }>>().toEqualTypeOf<{
+			key: Ipv6;
+			is_ipv6: true;
+			prefix_length: 24;
+			doc_count: number;
+		}>();
+	});
+
 	test("handles partial octets and both endpoints of the IPv4 prefix range", () => {
 		type Mask<N extends number> = TestAggregationOutput<
 			"demo",

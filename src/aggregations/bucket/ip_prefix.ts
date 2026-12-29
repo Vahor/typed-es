@@ -40,19 +40,14 @@ type IpPrefixOutput<
 	PrefixLength extends number,
 	IsIpv6,
 > = PrettyArray<
-	KeyedBucketBase<
-		AppendPrefixLength extends true
-			? IsIpv6 extends true
-				? CidrIpv6<PrefixLength>
-				: CidrIpv4<PrefixLength>
-			: IsIpv6 extends true
-				? Ipv6
-				: Ipv4
-	> & {
-		is_ipv6: IsIpv6 extends true ? true : false;
+	(IsIpv6 extends true
+		? KeyedBucketBase<
+				AppendPrefixLength extends true ? CidrIpv6<PrefixLength> : Ipv6
+			> & { is_ipv6: true }
+		: KeyedBucketBase<
+				AppendPrefixLength extends true ? CidrIpv4<PrefixLength> : Ipv4
+			> & { is_ipv6: false; netmask: Netmask<PrefixLength> }) & {
 		prefix_length: PrefixLength;
-	} & {
-		[K in "netmask" as IsIpv6 extends true ? never : K]: Netmask<PrefixLength>;
 	} & AppendSubAggs<BaseQuery, E, Index, Agg>
 >;
 
