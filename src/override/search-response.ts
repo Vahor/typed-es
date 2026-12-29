@@ -85,11 +85,9 @@ type OverrideSearchResponse<
 				}
 			>;
 		};
-	} & {
 		aggregations: IsNever<ExtractAggs<Query>> extends true
 			? undefined
 			: NonNullable<T_Aggs>;
-	} & {
 		"~type": "TypedSearchResponse";
 	}
 >;
