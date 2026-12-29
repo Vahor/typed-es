@@ -2,9 +2,10 @@ import type { ElasticsearchIndexes } from "../../lib";
 import type { Percentiles } from "../metrics/percentiles";
 
 /**
- * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-pipeline-moving-percentiles-aggregation
+ * `moving_percentiles` inherits the output format of the referenced
+ * `percentiles` aggregation.
  *
- * > The output format of the moving_percentiles aggregation is inherited from the format of the referenced percentiles aggregation.
+ * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-pipeline-moving-percentiles-aggregation
  */
 export type MovingPercentiles<
 	SiblingAggregations,
