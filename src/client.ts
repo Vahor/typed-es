@@ -66,8 +66,26 @@ export type TypedClient<E extends ElasticsearchIndexes> = Omit<
 	"search" | "msearch" | "asyncSearch"
 > & {
 	/**
-	 * Run a search. Get search hits that match the query defined in the request. You can provide search queries using the `q` query string parameter or the request body. If both are specified, only the query parameter is used. If the Elasticsearch security features are enabled, you must have the read index privilege for the target data stream, index, or alias. For cross-cluster search, refer to the documentation about configuring CCS privileges. To search a point in time (PIT) for an alias, you must have the `read` index privilege for the alias's data streams or indices. **Search slicing** When paging through a large number of documents, it can be helpful to split the search into multiple slices to consume them independently with the `slice` and `pit` properties. By default the splitting is done first on the shards, then locally on each shard. The local splitting partitions the shard into contiguous ranges based on Lucene document IDs. For instance if the number of shards is equal to 2 and you request 4 slices, the slices 0 and 2 are assigned to the first shard and the slices 1 and 3 are assigned to the second shard. IMPORTANT: The same point-in-time ID should be used for all slices. If different PIT IDs are used, slices can overlap and miss documents. This situation can occur because the splitting criterion is based on Lucene document IDs, which are not stable across changes to the index.
-	 * @see {@link https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-search | Elasticsearch API documentation}
+	 * Search for documents and infer hits and aggregations from the request.
+	 * Use `typedEs` to preserve literal field names. If you supply both `q`
+	 * and a query in the request body, Elasticsearch uses `q`.
+	 *
+	 * With security enabled, you need `read` on the target index, data stream
+	 * or alias. A point-in-time (PIT) search on an alias requires `read` on
+	 * the underlying indices or data streams. For cross-cluster searches,
+	 * check the remote cluster privileges.
+	 *
+	 * **Search slicing**
+	 *
+	 * Use `slice` and `pit` to page through slices independently. Elasticsearch
+	 * splits the work across shards and then within each shard. With two
+	 * shards and four slices, the first shard handles slices 0 and 2 and
+	 * the second handles 1 and 3.
+	 *
+	 * Reuse the same PIT ID for all slices. Lucene document IDs can change
+	 * between snapshots, so different PIT IDs can cause gaps or duplicates.
+	 *
+	 * @see {@link https://www.elastic.co/docs/api/elasticsearch/operation/operation-search | Elasticsearch API documentation}
 	 */
 	search<
 		Query extends TypedSearchRequest<E>,
@@ -75,8 +93,11 @@ export type TypedClient<E extends ElasticsearchIndexes> = Omit<
 	>(query: Query, options?: O): WithTransport<O, TypedSearchResponse<Query, E>>;
 
 	/**
-	 * Run multiple independent searches in a single request.
-	 * @see {@link https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-msearch | Elasticsearch API documentation}
+	 * Run multiple independent searches in a single request. Alternate
+	 * headers and request bodies in `searches`. Use `as const` to preserve
+	 * each result's position in `responses`.
+	 *
+	 * @see {@link https://www.elastic.co/docs/api/elasticsearch/operation/operation-msearch | Elasticsearch API documentation}
 	 */
 	msearch<
 		Query extends TypedMsearchRequest<E>,
@@ -88,8 +109,14 @@ export type TypedClient<E extends ElasticsearchIndexes> = Omit<
 
 	asyncSearch: Omit<Client["asyncSearch"], "get" | "submit"> & {
 		/**
-		 * Get async search results. Retrieve the results of a previously submitted asynchronous search request. If the Elasticsearch security features are enabled, access to the results of a specific async search is restricted to the user or API key that submitted it.
-		 * @see {@link https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-async-search-submit | Elasticsearch API documentation}
+		 * Retrieve a submitted search by ID. Pass the original query type to
+		 * `client.asyncSearch.get<typeof query>({ id })` so TypeScript can infer
+		 * the nested `response`.
+		 *
+		 * With security enabled, only the submitting user or API key can
+		 * retrieve the results.
+		 *
+		 * @see {@link https://www.elastic.co/docs/api/elasticsearch/operation/operation-async-search-get | Elasticsearch API documentation}
 		 */
 		get<
 			Query extends TypedSearchRequest<E>,
@@ -100,8 +127,15 @@ export type TypedClient<E extends ElasticsearchIndexes> = Omit<
 		): WithTransport<O, TypedAsyncSearchGetResponse<Query, E>>;
 
 		/**
-		 * Run an async search. When the primary sort of the results is an indexed field, shards get sorted based on minimum and maximum value that they hold for that field. Partial results become available following the sort criteria that was requested. Warning: Asynchronous search does not support scroll or search requests that include only the suggest section. By default, Elasticsearch does not allow you to store an async search response larger than 10Mb and an attempt to do this results in an error. The maximum allowed size for a stored async search response can be set by changing the `search.max_async_search_response_size` cluster level setting.
-		 * @see {@link https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-async-search-submit | Elasticsearch API documentation}
+		 * Submit an asynchronous search. If the primary sort uses an indexed
+		 * field, Elasticsearch orders shards by their minimum and maximum
+		 * values and returns partial results in the requested sort order.
+		 *
+		 * Async search does not support scrolling or requests containing only
+		 * `suggest`. Storing a response larger than 10 MB fails by default.
+		 * Adjust `search.max_async_search_response_size` to change this limit.
+		 *
+		 * @see {@link https://www.elastic.co/docs/api/elasticsearch/operation/operation-async-search-submit | Elasticsearch API documentation}
 		 */
 		submit<
 			Query extends TypedSearchRequest<E>,
