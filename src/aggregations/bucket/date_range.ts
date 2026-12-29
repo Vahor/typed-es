@@ -7,9 +7,11 @@ import type {
 import type { SortByBounds, SortNumbers } from "../../types/sort-numbers";
 import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 
+type DateBound = string | number | Date;
+
 type RangeSpec = {
-	from?: string | number | undefined;
-	to?: string | number | undefined;
+	from?: DateBound | undefined;
+	to?: DateBound | undefined;
 };
 
 type EpochFormat = "epoch_millis" | "epoch_second";
@@ -78,13 +80,13 @@ type RangeOutput<
 						? `${FormatToKey<Format, F>}-${FormatToKey<Format, T>}`
 						: CustomKey
 				> & {
-					[K in "from" | "from_as_string" as F extends string | number
+					[K in "from" | "from_as_string" as F extends DateBound
 						? K
 						: never]: K extends "from_as_string"
 						? Formatted<Format, F>
 						: Milliseconds<Format, Integer<F>>;
 				} & {
-					[K in "to" | "to_as_string" as T extends string | number
+					[K in "to" | "to_as_string" as T extends DateBound
 						? K
 						: never]: K extends "to_as_string"
 						? Formatted<Format, T>

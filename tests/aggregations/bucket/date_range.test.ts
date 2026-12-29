@@ -6,6 +6,33 @@ import type {
 import type { TestAggregationOutput } from "../../shared";
 
 describe("DateRange Aggregations", () => {
+	test("includes numeric and formatted endpoints for Date bounds", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				dates: {
+					date_range: { field: "date"; ranges: [{ from: Date }, { to: Date }] };
+				};
+			}
+		>["aggregations"]["dates"]["buckets"];
+		expectTypeOf<Buckets>().toEqualTypeOf<
+			[
+				{
+					key: `*-${string}`;
+					to: number;
+					to_as_string: string;
+					doc_count: number;
+				},
+				{
+					key: `${string}-*`;
+					from: number;
+					from_as_string: string;
+					doc_count: number;
+				},
+			]
+		>();
+	});
+
 	test("does not sort custom day-first dates as ISO dates", () => {
 		type Buckets = TestAggregationOutput<
 			"demo",
