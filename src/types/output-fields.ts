@@ -42,10 +42,7 @@ export type FieldsOutputForSchema<
 	Schema,
 	Field extends string,
 	Value,
-	Parent extends string = Extract<
-		ClosestObjectArrayPath<Schema, Field>,
-		string
-	>,
+	Parent extends string = ClosestObjectArrayPath<Schema, Field>,
 > = [Parent] extends [never]
 	? Record<Field, Value>
 	: Field extends `${Parent}.${infer Rest}`
