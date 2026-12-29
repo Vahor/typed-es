@@ -6,7 +6,7 @@ import type {
 	InvalidPropertyTypeInAggregation,
 	TypeOfField,
 } from "../lib";
-import type { ArrayItem, IsSomeSortOf, ToString } from "../types/helpers";
+import type { ArrayItem, IsCompatible, ToString } from "../types/helpers";
 
 export type BucketBase = {
 	doc_count: number;
@@ -31,7 +31,7 @@ export type AggregationPropertyTypeResult<
 	Check = Got,
 	ExpectedLabel extends string = ToString<Expected>,
 > =
-	IsSomeSortOf<Check, Expected> extends true
+	IsCompatible<Check, Expected> extends true
 		? Result
 		: InvalidPropertyTypeInAggregation<
 				PropertyName,
@@ -82,7 +82,7 @@ type AggregationFieldTypeCheckResult<
 	Expected,
 	Result,
 > =
-	IsSomeSortOf<
+	IsCompatible<
 		NonNullable<ArrayItem<TypeOfField<Field, E, Index>>>,
 		Expected
 	> extends true

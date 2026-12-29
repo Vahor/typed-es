@@ -73,12 +73,12 @@ export type ToString<T> = T extends string | number | boolean | undefined | null
 					? "any"
 					: "unknown";
 
-export type IsSomeSortOf<T, U, AllowNever = true> =
-	IsNever<T> extends true
-		? AllowNever
-		: T extends U
+export type IsCompatible<Actual, Expected> =
+	IsNever<Actual> extends true
+		? true
+		: Actual extends Expected
 			? true
-			: U extends T
+			: Expected extends Actual
 				? true
 				: false;
 
