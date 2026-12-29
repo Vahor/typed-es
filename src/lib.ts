@@ -38,9 +38,7 @@ import type {
 
 type AllIndex = "_all";
 export type ElasticsearchIndex<Indexes extends ElasticsearchIndexes> =
-	| Extract<keyof Indexes, string>
-	| AllIndex
-	| RArray<Extract<keyof Indexes, string>>;
+	(keyof Indexes & string) | AllIndex | RArray<keyof Indexes & string>;
 
 /**
  * List field paths for an index, using dot notation for nested objects.
@@ -224,12 +222,7 @@ export type TypeOfField<
 	Indexes extends ElasticsearchIndexes,
 	Index extends string,
 > = Index extends AllIndex
-	? {
-			[K in Extract<keyof Indexes, string>]: RecursiveDotNotation<
-				Indexes[K],
-				Field
-			>;
-		}[Extract<keyof Indexes, string>]
+	? RecursiveDotNotation<Indexes[keyof Indexes & string], Field>
 	: Index extends keyof Indexes
 		? RecursiveDotNotation<Indexes[Index], Field>
 		: never;
@@ -496,13 +489,10 @@ type DeepPickFieldsForAllIndex<
 	E extends ElasticsearchIndexes,
 	Paths extends string,
 > = {
-	[K in Extract<keyof E, string>]: Extract<
-		Paths,
-		PossibleFields<K, E>
-	> extends never
+	[K in keyof E & string]: Extract<Paths, PossibleFields<K, E>> extends never
 		? {}
 		: DeepPickPaths<E[K], Extract<Paths, PossibleFields<K, E>>>;
-}[Extract<keyof E, string>];
+}[keyof E & string];
 
 type DeepPickPathsForIndex<
 	E extends ElasticsearchIndexes,
@@ -523,7 +513,7 @@ type DeepPickFieldsForIndex<
 > = Index extends AllIndex
 	? [Paths] extends [PossibleFields<Index, E>]
 		? [PossibleFields<Index, E>] extends [Paths]
-			? E[Extract<keyof E, string>]
+			? E[keyof E & string]
 			: DeepPickFieldsForAllIndex<E, Paths>
 		: DeepPickFieldsForAllIndex<E, Paths>
 	: Index extends keyof E
@@ -551,12 +541,8 @@ type FieldsOutputForIndex<
 	Value,
 > = Index extends AllIndex
 	? {
-			[K in Extract<keyof E, string>]: FieldsOutputForSchema<
-				E[K],
-				Field,
-				Value
-			>;
-		}[Extract<keyof E, string>]
+			[K in keyof E & string]: FieldsOutputForSchema<E[K], Field, Value>;
+		}[keyof E & string]
 	: Index extends keyof E
 		? FieldsOutputForSchema<E[Index], Field, Value>
 		: Record<Field, Value>;
@@ -848,16 +834,13 @@ export type TypedSearchRequest<Indexes extends ElasticsearchIndexes> =
 	} & Omit<estypes.SearchRequest, ReadonlyRequestFields | "collapse"> &
 		(
 			| {
-					[K in Extract<keyof Indexes, string>]: TypedSearchRequestForIndex<
-						Indexes,
-						K
-					>;
-			  }[Extract<keyof Indexes, string>]
+					[K in keyof Indexes & string]: TypedSearchRequestForIndex<Indexes, K>;
+			  }[keyof Indexes & string]
 			| TypedSearchRequestForIndex<Indexes, AllIndex>
 			| TypedSearchRequestForIndex<
 					Indexes,
-					Extract<keyof Indexes, string>,
-					RArray<Extract<keyof Indexes, string>>
+					keyof Indexes & string,
+					RArray<keyof Indexes & string>
 			  >
 		);
 
