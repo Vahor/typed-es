@@ -39,6 +39,7 @@ type IpPrefixOutput<
 	E extends ElasticsearchIndexes,
 	Index extends string,
 	Agg extends Record<string, unknown>,
+	//
 	AppendPrefixLength,
 	PrefixLength extends number,
 	IsIpv6,
