@@ -96,13 +96,14 @@ type TypedMSearchResponseForPair<
 	Pair,
 > = Pair extends {
 	Index: infer Index extends string;
-	Query: infer Search extends SearchRequest;
+	Query: infer Search;
 }
 	? { index: Index } & Omit<
 			InheritRestTotalHitsAsInt<Search, Query>,
 			"index"
 		> extends infer ResponseQuery extends SearchRequest
-		? TypedSearchResponse<ResponseQuery, E>
+		? TypedSearchResponse<ResponseQuery, E> &
+				Pick<estypes.MsearchMultiSearchItem, "status">
 		: never
 	: never;
 

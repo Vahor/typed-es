@@ -1,4 +1,5 @@
 import { describe, expectTypeOf, test } from "bun:test";
+import type { estypes } from "@elastic/elasticsearch";
 import type {
 	TypedMSearchResponse,
 	TypedMsearchRequest,
@@ -11,6 +12,30 @@ type SuccessfulMsearchResponse<T> = Extract<
 >;
 
 describe("msearch aggregation response types", () => {
+	test("keeps successful hits for a body containing only a query", () => {
+		type Response = TypedMSearchResponse<
+			{ index: "demo"; searches: readonly [{}, { query: { match_all: {} } }] },
+			CustomIndexes
+		>["responses"][0];
+		expectTypeOf<
+			SuccessfulMsearchResponse<Response>["hits"]["hits"][number]["_source"]
+		>().toEqualTypeOf<CustomIndexes["demo"]>();
+	});
+
+	test("preserves the client status on each successful search", () => {
+		type Response = TypedMSearchResponse<
+			{ index: "demo"; searches: readonly [{}, { _source: false }] },
+			CustomIndexes
+		>["responses"][0];
+
+		expectTypeOf<
+			Pick<SuccessfulMsearchResponse<Response>, "status">
+		>().toEqualTypeOf<Pick<estypes.MsearchMultiSearchItem, "status">>();
+		expectTypeOf<Response["status"]>().toEqualTypeOf<
+			estypes.MsearchResponseItem["status"]
+		>();
+	});
+
 	test("supports _all index", () => {
 		const query = {
 			index: "_all",
