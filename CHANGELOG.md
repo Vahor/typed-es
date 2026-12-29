@@ -1,5 +1,85 @@
 # @vahor/typed-es
 
+## 1.1.0
+
+### Upgrade notes
+
+- Handle a null `value` from `avg`, `min` or `max` when no documents match,
+  even for required fields. Empty `stats` buckets can also have `avg: null`.
+- Aggregation diagnostics now appear directly on the inferred result type.
+  Drop the final `["error"]` from `Result["aggregations"]["by_brand"]["error"]`.
+- Replace direct uses of `PipelineAggregations.BucketSelector` with `never`.
+  Existing `bucket_selector` queries still filter their parent buckets.
+- With `stored_fields` or nonempty `script_fields`, hits can omit `_source`.
+  Set `_source: true` to fetch the document or select fields explicitly.
+
+### New features
+
+- Use `AggregationField<"products", Indexes>` for field suggestions when
+  writing aggregations. Diagnostics now identify invalid fields and types.
+- Reuse filters and aggregation arrays declared with `as const`. Pass a
+  single field or wildcard to `_source`, `includes` or `excludes`.
+- Typed ES supports versions 8.x and 9.x of `@elastic/elasticsearch` and
+  `@elastic/transport`.
+
+### Search improvements
+
+- A dynamic `_source` string infers a partial document. An empty list
+  selects the full document. Field requests also accept `include_unmapped`.
+- `msearch` preserves each successful response's status and hits. For
+  dynamically generated searches, `responses.length` is `number`.
+- With `track_total_hits: false`, `hits.total` is `undefined` by default
+  and `-1` with `rest_total_hits_as_int: true`.
+- Combine built-in sorts with mapped fields. TypeScript flags `scroll` on
+  async search submissions.
+
+### Aggregation fixes
+
+- `terms` keeps string literal keys. `multi_terms` preserves field order.
+  Check for `after_key` before requesting the next `composite` page.
+- With `keyed: false`, `percentiles` and `percentile_ranks` infer numeric
+  order. For example, `[99, 25, 90.5]` yields `[25, 90.5, 99]`.
+- `range` orders buckets by lower bound, then upper bound. TypeScript infers
+  the exact range and percentile order for up to 16 fixed decimal entries.
+- Date histograms and ranges preserve formatted keys. `ip_prefix` infers
+  IPv4 netmasks from the prefix length.
+- `top_hits` preserves selected fields and sort order. `top_metrics` respects
+  the requested size. Conditional aggregations can be `undefined`.
+- Formatted statistics omit labels on empty input. Pipeline results can be
+  missing when there is no previous bucket or a script skips a value.
+
+### Performance
+
+We measured type instantiations on identical inputs with TypeScript 7.0.2
+and `@elastic/elasticsearch` 8.19.2. Both runs used `--singleThreaded`.
+
+| Project | 1.0.3 | 1.1.0 | Reduction |
+| --- | ---: | ---: | ---: |
+| 1.0.3 search example | 259,190 | 40,933 | 84.21% |
+| Library and 21 unchanged test files | 330,326 | 95,630 | 71.05% |
+
+<details>
+<summary>Pull requests by topic</summary>
+
+- Upgrade notes — [#626](https://github.com/Vahor/typed-es/pull/626), [#629](https://github.com/Vahor/typed-es/pull/629), [#640](https://github.com/Vahor/typed-es/pull/640), [#676](https://github.com/Vahor/typed-es/pull/676)
+- Client and query types — [#497](https://github.com/Vahor/typed-es/pull/497), [#509](https://github.com/Vahor/typed-es/pull/509), [#511](https://github.com/Vahor/typed-es/pull/511), [#519](https://github.com/Vahor/typed-es/pull/519), [#535](https://github.com/Vahor/typed-es/pull/535), [#544](https://github.com/Vahor/typed-es/pull/544), [#617](https://github.com/Vahor/typed-es/pull/617)
+- Search and multi-search — [#548](https://github.com/Vahor/typed-es/pull/548), [#575](https://github.com/Vahor/typed-es/pull/575), [#576](https://github.com/Vahor/typed-es/pull/576), [#577](https://github.com/Vahor/typed-es/pull/577), [#615](https://github.com/Vahor/typed-es/pull/615), [#616](https://github.com/Vahor/typed-es/pull/616)
+- Terms and filters — [#512](https://github.com/Vahor/typed-es/pull/512), [#517](https://github.com/Vahor/typed-es/pull/517), [#520](https://github.com/Vahor/typed-es/pull/520), [#521](https://github.com/Vahor/typed-es/pull/521), [#546](https://github.com/Vahor/typed-es/pull/546), [#553](https://github.com/Vahor/typed-es/pull/553), [#554](https://github.com/Vahor/typed-es/pull/554), [#556](https://github.com/Vahor/typed-es/pull/556)
+- Ranges and percentiles — [#522](https://github.com/Vahor/typed-es/pull/522), [#527](https://github.com/Vahor/typed-es/pull/527), [#542](https://github.com/Vahor/typed-es/pull/542), [#543](https://github.com/Vahor/typed-es/pull/543), [#555](https://github.com/Vahor/typed-es/pull/555), [#560](https://github.com/Vahor/typed-es/pull/560), [#648](https://github.com/Vahor/typed-es/pull/648)
+- Date formats and intervals — [#528](https://github.com/Vahor/typed-es/pull/528), [#558](https://github.com/Vahor/typed-es/pull/558), [#561](https://github.com/Vahor/typed-es/pull/561), [#586](https://github.com/Vahor/typed-es/pull/586), [#655](https://github.com/Vahor/typed-es/pull/655)
+- Bucket limits and sampling — [#513](https://github.com/Vahor/typed-es/pull/513), [#514](https://github.com/Vahor/typed-es/pull/514), [#539](https://github.com/Vahor/typed-es/pull/539), [#551](https://github.com/Vahor/typed-es/pull/551), [#591](https://github.com/Vahor/typed-es/pull/591), [#654](https://github.com/Vahor/typed-es/pull/654)
+- Metrics and statistics — [#515](https://github.com/Vahor/typed-es/pull/515), [#523](https://github.com/Vahor/typed-es/pull/523), [#524](https://github.com/Vahor/typed-es/pull/524), [#526](https://github.com/Vahor/typed-es/pull/526), [#536](https://github.com/Vahor/typed-es/pull/536), [#537](https://github.com/Vahor/typed-es/pull/537), [#538](https://github.com/Vahor/typed-es/pull/538), [#606](https://github.com/Vahor/typed-es/pull/606)
+- Top hits and metrics — [#530](https://github.com/Vahor/typed-es/pull/530), [#547](https://github.com/Vahor/typed-es/pull/547), [#557](https://github.com/Vahor/typed-es/pull/557), [#559](https://github.com/Vahor/typed-es/pull/559)
+- Conditional results and metadata — [#516](https://github.com/Vahor/typed-es/pull/516), [#541](https://github.com/Vahor/typed-es/pull/541), [#545](https://github.com/Vahor/typed-es/pull/545)
+- Pipeline results — [#525](https://github.com/Vahor/typed-es/pull/525), [#540](https://github.com/Vahor/typed-es/pull/540), [#552](https://github.com/Vahor/typed-es/pull/552), [#562](https://github.com/Vahor/typed-es/pull/562), [#607](https://github.com/Vahor/typed-es/pull/607), [#608](https://github.com/Vahor/typed-es/pull/608), [#612](https://github.com/Vahor/typed-es/pull/612), [#614](https://github.com/Vahor/typed-es/pull/614), [#652](https://github.com/Vahor/typed-es/pull/652)
+- Formatting — [#563](https://github.com/Vahor/typed-es/pull/563), [#610](https://github.com/Vahor/typed-es/pull/610), [#630](https://github.com/Vahor/typed-es/pull/630), [#631](https://github.com/Vahor/typed-es/pull/631), [#632](https://github.com/Vahor/typed-es/pull/632), [#633](https://github.com/Vahor/typed-es/pull/633), [#634](https://github.com/Vahor/typed-es/pull/634), [#635](https://github.com/Vahor/typed-es/pull/635)
+- Field inference — [#642](https://github.com/Vahor/typed-es/pull/642), [#646](https://github.com/Vahor/typed-es/pull/646), [#649](https://github.com/Vahor/typed-es/pull/649), [#651](https://github.com/Vahor/typed-es/pull/651), [#653](https://github.com/Vahor/typed-es/pull/653), [#656](https://github.com/Vahor/typed-es/pull/656), [#658](https://github.com/Vahor/typed-es/pull/658), [#660](https://github.com/Vahor/typed-es/pull/660), [#661](https://github.com/Vahor/typed-es/pull/661), [#671](https://github.com/Vahor/typed-es/pull/671)
+- Search performance — [#570](https://github.com/Vahor/typed-es/pull/570), [#644](https://github.com/Vahor/typed-es/pull/644), [#645](https://github.com/Vahor/typed-es/pull/645), [#657](https://github.com/Vahor/typed-es/pull/657), [#669](https://github.com/Vahor/typed-es/pull/669)
+- Aggregation performance — [#662](https://github.com/Vahor/typed-es/pull/662), [#664](https://github.com/Vahor/typed-es/pull/664), [#666](https://github.com/Vahor/typed-es/pull/666), [#667](https://github.com/Vahor/typed-es/pull/667), [#668](https://github.com/Vahor/typed-es/pull/668), [#670](https://github.com/Vahor/typed-es/pull/670), [#672](https://github.com/Vahor/typed-es/pull/672)
+- Development tools — [#495](https://github.com/Vahor/typed-es/pull/495)
+
+</details>
+
 ## 1.0.3
 
 ### Patch Changes
