@@ -36,6 +36,19 @@ describe("msearch aggregation response types", () => {
 		>();
 	});
 
+	test("a failed search returns the client error and status without hits", () => {
+		type Response = TypedMSearchResponse<
+			{ index: "demo"; searches: readonly [{}, { _source: ["score"] }] },
+			CustomIndexes
+		>["responses"][0];
+		type Failure = Extract<Response, { hits: undefined }>;
+
+		expectTypeOf<Failure["error"]>().toEqualTypeOf<
+			estypes.ErrorResponseBase["error"]
+		>();
+		expectTypeOf<Failure["status"]>().toEqualTypeOf<number>();
+	});
+
 	test("supports _all index", () => {
 		const query = {
 			index: "_all",
