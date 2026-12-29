@@ -17,8 +17,8 @@ import type { AggregationFieldTypeResult, KeyedBucketBase } from "../helpers";
 type IpRangeSpec =
 	| AtLeastOneOf<
 			{
-				from?: string;
-				to?: string;
+				from?: string | null;
+				to?: string | null;
 				key?: string;
 			},
 			"from" | "to"
@@ -28,7 +28,17 @@ type IpRangeSpec =
 			key?: string;
 	  };
 
-type FormatToKey<S> = S extends string ? S : undefined extends S ? "*" : never;
+type FormatToKey<S> = S extends string ? S : "*";
+
+type RangeBound<
+	Key extends "from" | "to",
+	Value,
+	Address = Extract<Value, string>,
+> = [Address] extends [never]
+	? {}
+	: null extends Value
+		? Partial<Record<Key, Address>>
+		: Record<Key, Address>;
 
 type PadOctet<S extends string> = S extends `${infer _}${infer _}${infer Rest}`
 	? Rest extends ""
@@ -37,11 +47,13 @@ type PadOctet<S extends string> = S extends `${infer _}${infer _}${infer Rest}`
 	: `00${S}`;
 
 // NOTE: The leading digit keeps zero-padded addresses valid numeric literals.
-type AddressOrder<S> = S extends `${infer A}.${infer B}.${infer C}.${infer D}`
-	? `1${PadOctet<A>}${PadOctet<B>}${PadOctet<C>}${PadOctet<D>}` extends `${infer N extends number}`
-		? N
-		: number
-	: number;
+type AddressOrder<S> = S extends null | undefined
+	? null
+	: S extends `${infer A}.${infer B}.${infer C}.${infer D}`
+		? `1${PadOctet<A>}${PadOctet<B>}${PadOctet<C>}${PadOctet<D>}` extends `${infer N extends number}`
+			? N
+			: number
+		: number;
 
 type IpBounds<Ranges extends readonly IpRangeSpec[]> = {
 	[K in keyof Ranges]: Ranges[K] extends { mask: string }
@@ -101,11 +113,7 @@ type IpRangeOutput<
 				> &
 					(M extends string
 						? MaskBounds<M>
-						: {
-								[K in "from" as F extends string ? K : never]: F;
-							} & {
-								[K in "to" as T extends string ? K : never]: T;
-							}) &
+						: RangeBound<"from", F> & RangeBound<"to", T>) &
 					AppendSubAggs<BaseQuery, E, Index, Agg>
 			>
 		: never;

@@ -7,6 +7,48 @@ import type { Ipv4 } from "../../../src/types/helpers";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("IpRange Aggregations", () => {
+	test("uses null bounds as open ends when ordering and naming ranges", () => {
+		type Buckets = TestAggregationOutput<
+			"demo",
+			{
+				ips: {
+					ip_range: {
+						field: "ip";
+						ranges: [
+							{ from: "10.0.0.5"; to: null },
+							{ from: null; to: "10.0.0.5" },
+						];
+					};
+				};
+			}
+		>["aggregations"]["ips"]["buckets"];
+		expectTypeOf<Buckets>().toEqualTypeOf<
+			[
+				{ key: "*-10.0.0.5"; to: "10.0.0.5"; doc_count: number },
+				{ key: "10.0.0.5-*"; from: "10.0.0.5"; doc_count: number },
+			]
+		>();
+	});
+
+	test("omits a nullable upper bound when it is open", () => {
+		type Bucket = TestAggregationOutput<
+			"demo",
+			{
+				ips: {
+					ip_range: {
+						field: "ip";
+						keyed: true;
+						ranges: [{ key: "early"; to: "10.0.0.5" | null }];
+					};
+				};
+			}
+		>["aggregations"]["ips"]["buckets"]["early"];
+		expectTypeOf<Bucket>().toEqualTypeOf<{
+			doc_count: number;
+			to?: "10.0.0.5";
+		}>();
+	});
+
 	test("distinguishes all IPv4 addresses from an open IPv6 range", () => {
 		type Networks = TestAggregationOutput<
 			"demo",
