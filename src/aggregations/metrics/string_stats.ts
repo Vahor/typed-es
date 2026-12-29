@@ -2,6 +2,16 @@ import type { ElasticsearchIndexes } from "../..";
 import type { Prettify } from "../../types/helpers";
 import type { AggregationFieldTypeResult } from "../helpers";
 
+type Distribution = Record<string, number> | null;
+
+type CharacterDistribution<Options> = Options extends {
+	show_distribution: true;
+}
+	? { distribution: Distribution }
+	: true extends Options[keyof Options & "show_distribution"]
+		? { distribution?: Distribution }
+		: {};
+
 /**
  * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-string-stats-aggregation
  */
@@ -13,7 +23,6 @@ export type StringStats<
 	string_stats: {
 		field?: infer Field extends string;
 		script?: unknown;
-		show_distribution?: infer ShowDistribution;
 	};
 }
 	? AggregationFieldTypeResult<
@@ -28,11 +37,7 @@ export type StringStats<
 					max_length: number | null;
 					avg_length: number | null;
 					entropy: number | null;
-				} & {
-					[K in "distribution" as ShowDistribution extends true
-						? K
-						: never]: Record<string, number> | null;
-				}
+				} & CharacterDistribution<Agg["string_stats"]>
 			>,
 			Field
 		>

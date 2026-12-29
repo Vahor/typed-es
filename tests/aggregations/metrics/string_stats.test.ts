@@ -47,6 +47,31 @@ describe("String Stats Aggregation", () => {
 		}>();
 	});
 
+	test("allows an omitted distribution for a runtime flag", () => {
+		type Results = TestAggregationOutput<
+			"reviews",
+			{
+				dynamic: {
+					string_stats: { field: "rating.string"; show_distribution: boolean };
+				};
+				disabled: {
+					string_stats: { field: "rating.string"; show_distribution: false };
+				};
+			}
+		>["aggregations"];
+		expectTypeOf<Results["dynamic"]>().toEqualTypeOf<{
+			count: number;
+			min_length: number | null;
+			max_length: number | null;
+			avg_length: number | null;
+			entropy: number | null;
+			distribution?: Record<string, number> | null;
+		}>();
+		expectTypeOf<
+			"distribution" extends keyof Results["disabled"] ? true : false
+		>().toEqualTypeOf<false>();
+	});
+
 	test("fails when using an invalid type field", () => {
 		type Aggregations = TestAggregationOutput<
 			"reviews",
