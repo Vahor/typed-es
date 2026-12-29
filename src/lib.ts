@@ -75,14 +75,7 @@ export type PossibleFields<
 	OnlyLeaf = false,
 	AllowVariants = false,
 > = Index extends AllIndex
-	? {
-			[K in Extract<keyof Indexes, string>]: PossibleFields<
-				K,
-				Indexes,
-				OnlyLeaf,
-				AllowVariants
-			>;
-		}[Extract<keyof Indexes, string>]
+	? PossibleFields<keyof Indexes & string, Indexes, OnlyLeaf, AllowVariants>
 	: Index extends keyof Indexes
 		?
 				| JoinKeys<Indexes[Index], OnlyLeaf>

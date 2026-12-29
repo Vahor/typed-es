@@ -3,6 +3,16 @@ import type { PossibleFields } from "../src/index";
 import type { CustomIndexes } from "./shared";
 
 describe("Field Extraction", () => {
+	test("`_all` includes leaf fields and variants from every index", () => {
+		type Indexes = {
+			products: { details: { name: string } };
+			orders: { total: number };
+		};
+		expectTypeOf<PossibleFields<"_all", Indexes, true, true>>().toEqualTypeOf<
+			"details.name" | `details.name.${string}` | "total" | `total.${string}`
+		>();
+	});
+
 	test("open dictionaries retain the parent prefix", () => {
 		type Fields = PossibleFields<
 			"logs",
