@@ -39,8 +39,6 @@ export type RecursiveDotNotation<T, Path extends string> = T extends unknown
 			: never
 	: never;
 
-export type FLAT_UNKNOWN = "FLAT_UNKNOWN";
-
 export type RemoveLastDot<T> = T extends `${infer Prefix}.${infer Rest}`
 	? Rest extends `${string}.${string}`
 		? `${Prefix}.${RemoveLastDot<Rest>}`
