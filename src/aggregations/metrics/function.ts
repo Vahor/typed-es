@@ -1,4 +1,5 @@
-import type { ElasticsearchIndexes } from "../..";
+import type { ElasticsearchIndexes, TypeOfField } from "../..";
+import type { HistogramFieldResult } from "../../types/histogram-field";
 import type {
 	AggregationFieldResult,
 	AggregationFieldTypeResult,
@@ -35,9 +36,21 @@ type FunctionOutput<
 	Fn extends AggFunction,
 	Field extends string,
 	Result = MetricValue<Fn>,
-> = Fn extends AggFunctionsNumericField
-	? AggregationFieldTypeResult<E, Index, Agg, number, Result, Field>
-	: AggregationFieldResult<E, Index, Agg, Result, Field>;
+	Fallback = Fn extends AggFunctionsNumericField
+		? AggregationFieldTypeResult<E, Index, Agg, number, Result, Field>
+		: AggregationFieldResult<E, Index, Agg, Result, Field>,
+> = Agg extends { cardinality: unknown } | Record<Fn, { missing: unknown }>
+	? Fallback
+	: HistogramFieldResult<
+			E,
+			Index,
+			Agg,
+			number,
+			Result,
+			Field,
+			NonNullable<TypeOfField<Field, E, Index>>,
+			Fallback
+		>;
 
 export type Function<
 	E extends ElasticsearchIndexes,

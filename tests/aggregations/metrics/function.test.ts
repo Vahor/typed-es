@@ -13,6 +13,54 @@ import {
 } from "../../shared";
 
 describe("Leaf Function Aggregations", () => {
+	test("numeric metrics and value_count accept pre-aggregated histograms", () => {
+		type Latency = { field: "latency_histo" };
+		type Result = TypedSearchResponse<
+			{
+				index: "metrics_index";
+				aggs: {
+					avg_latency: { avg: Latency };
+					min_latency: { min: Latency };
+					max_latency: { max: Latency };
+					total_latency: { sum: Latency };
+					total_requests: { value_count: Latency };
+					distinct: { cardinality: Latency };
+					fallback: { sum: { field: "latency_histo"; missing: 0 } };
+					incomplete: { avg: { field: "incomplete" } };
+				};
+			},
+			{
+				metrics_index: {
+					latency_histo: {
+						values: readonly number[];
+						counts: readonly number[];
+					};
+					incomplete: { values: number[] };
+				};
+			}
+		>["aggregations"];
+		expectTypeOf<Result["avg_latency"]["value"]>().toEqualTypeOf<
+			number | null
+		>();
+		expectTypeOf<Result["min_latency"]["value"]>().toEqualTypeOf<
+			number | null
+		>();
+		expectTypeOf<Result["max_latency"]["value"]>().toEqualTypeOf<
+			number | null
+		>();
+		expectTypeOf<Result["total_latency"]["value"]>().toEqualTypeOf<number>();
+		expectTypeOf<Result["total_requests"]["value"]>().toEqualTypeOf<number>();
+		expectTypeOf<Result["distinct"]>().toMatchTypeOf<
+			InvalidFieldInAggregation<"latency_histo", "metrics_index", unknown>
+		>();
+		expectTypeOf<Result["fallback"]>().toMatchTypeOf<
+			InvalidFieldInAggregation<"latency_histo", "metrics_index", unknown>
+		>();
+		expectTypeOf<Result["incomplete"]>().toMatchTypeOf<
+			InvalidFieldInAggregation<"incomplete", "metrics_index", unknown>
+		>();
+	});
+
 	test("script-only extrema can be null while sums remain numeric", () => {
 		type Script = { script: { source: "return 1" } };
 		type Result = TestAggregationOutput<
