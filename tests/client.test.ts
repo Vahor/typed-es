@@ -126,102 +126,39 @@ describe("Client", () => {
 		});
 	});
 
-	// NOTE: skip as the client is undefined, only used for type checking
-	describe.skip("using the client directly", () => {
-		test("search", async () => {
-			const result = await client.search({
-				index: "demo",
-				_source: ["score"],
-				aggregations: {
-					test: {
-						terms: {
-							field: "entity_id",
-						},
-					},
-				},
-			} as const);
-			type Result = typeof result;
-			expectTypeOf<Result>().toHaveProperty("aggregations");
+	describe("direct client requests", () => {
+		const request = {
+			index: "demo",
+			_source: ["score"],
+			aggregations: { entities: { terms: { field: "entity_id" } } },
+		} as const;
 
-			type Aggregations = Result["aggregations"];
-			expectTypeOf<Aggregations>().toHaveProperty("test");
-			expectTypeOf<Aggregations["test"]>().toHaveProperty("buckets");
+		const search = () => client.search(request);
+		type SearchResult = Awaited<ReturnType<typeof search>>;
 
-			expectTypeOf<Result>().toHaveProperty("hits");
-			expectTypeOf<Result["hits"]>().toHaveProperty("hits");
-			expectTypeOf<Result["hits"]["hits"]>().toHaveProperty(0);
-			type Hits0 = (typeof result)["hits"]["hits"][0];
-			expectTypeOf<Hits0>().toHaveProperty("_source");
-			expectTypeOf<Hits0["_source"]>().toEqualTypeOf<{
+		test("search infers selected fields and term buckets", () => {
+			expectTypeOf<
+				SearchResult["hits"]["hits"][number]["_source"]
+			>().toEqualTypeOf<{
 				score: number;
 			}>();
+			expectTypeOf<
+				SearchResult["aggregations"]["entities"]["buckets"][number]["key"]
+			>().toEqualTypeOf<string | number>();
 		});
 
-		test("asyncSearch.get", async () => {
-			type query = {
-				index: "demo";
-				_source: ["score"];
-				aggregations: {
-					test: {
-						terms: {
-							field: "entity_id";
-						};
-					};
-				};
-			};
-			const result = await client.asyncSearch.get<query>({
-				id: "abc",
-			});
-			type Result = typeof result;
-			expectTypeOf<Result>().toHaveProperty("response");
+		test("asyncSearch.get uses the original request for hits and aggregations", () => {
+			const get = () => client.asyncSearch.get<typeof request>({ id: "abc" });
+			type Response = Awaited<ReturnType<typeof get>>["response"];
 
-			type Response = (typeof result)["response"];
-			expectTypeOf<Response>().toHaveProperty("aggregations");
-
-			type Aggregations = Response["aggregations"];
-			expectTypeOf<Aggregations>().toHaveProperty("test");
-			expectTypeOf<Aggregations["test"]>().toHaveProperty("buckets");
-
-			expectTypeOf<Response>().toHaveProperty("hits");
-			expectTypeOf<Response["hits"]>().toHaveProperty("hits");
-			expectTypeOf<Response["hits"]["hits"]>().toHaveProperty(0);
-			type Hits0 = Response["hits"]["hits"][0];
-			expectTypeOf<Hits0>().toHaveProperty("_source");
-			expectTypeOf<Hits0["_source"]>().toEqualTypeOf<{
-				score: number;
-			}>();
+			expectTypeOf<Response>().toEqualTypeOf<SearchResult>();
 		});
 
-		test("asyncSearch.submit", async () => {
-			const result = await client.asyncSearch.submit({
-				index: "demo",
-				_source: ["score"],
-				aggregations: {
-					test: {
-						terms: {
-							field: "entity_id",
-						},
-					},
-				},
-			} as const);
-			type Result = typeof result;
-			expectTypeOf<Result>().toHaveProperty("response");
+		test("asyncSearch.submit infers hits and aggregations from the request", () => {
+			const submit = () => client.asyncSearch.submit(request);
+			type Response = Awaited<ReturnType<typeof submit>>["response"];
 
-			type Response = (typeof result)["response"];
-			expectTypeOf<Response>().toHaveProperty("aggregations");
-
-			type Aggregations = Response["aggregations"];
-			expectTypeOf<Aggregations>().toHaveProperty("test");
-			expectTypeOf<Aggregations["test"]>().toHaveProperty("buckets");
-
-			expectTypeOf<Response>().toHaveProperty("hits");
-			expectTypeOf<Response["hits"]>().toHaveProperty("hits");
-			expectTypeOf<Response["hits"]["hits"]>().toHaveProperty(0);
-			type Hits0 = Response["hits"]["hits"][0];
-			expectTypeOf<Hits0>().toHaveProperty("_source");
-			expectTypeOf<Hits0["_source"]>().toEqualTypeOf<{
-				score: number;
-			}>();
+			expectTypeOf<Response>().toEqualTypeOf<SearchResult>();
 		});
 	});
 });
