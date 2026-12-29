@@ -30,13 +30,15 @@ export type JoinKeys<
 // Inverse steps
 
 export type RecursiveDotNotation<T, Path extends string> = T extends unknown
-	? Path extends `${infer Key}.${infer Rest}`
-		? Key extends keyof T
-			? RecursiveDotNotation<ArrayItem<T[Key]>, Rest>
-			: never
-		: Path extends keyof T
-			? T[Path]
-			: never
+	? Path extends keyof T
+		? T[Path]
+		: Path extends `${infer Key}.${infer Rest}`
+			? Key extends keyof T
+				? RecursiveDotNotation<ArrayItem<T[Key]>, Rest>
+				: never
+			: Path extends keyof T
+				? T[Path]
+				: never
 	: never;
 
 export type FLAT_UNKNOWN = "FLAT_UNKNOWN";

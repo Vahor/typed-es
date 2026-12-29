@@ -1,7 +1,47 @@
 import { describe, expectTypeOf, test } from "bun:test";
-import type { TestAggregationOutput } from "./shared";
+import { typedEs } from "../src";
+import type { TypedSearchResponse } from "../src/override/search-response";
+import {
+	type CustomIndexes,
+	client,
+	type TestAggregationOutput,
+} from "./shared";
 
 describe("AggregationOutput", () => {
+	test("resolves runtime fields in nested aggregations without changing _source", () => {
+		const request = typedEs(client, {
+			index: "orders",
+			runtime_mappings: {
+				"status.length": {
+					type: "long",
+					script: "emit(doc['status'].value.length())",
+				},
+				high_value: {
+					type: "boolean",
+					script: "emit(doc['total'].value > 100)",
+				},
+			},
+			aggs: {
+				groups: {
+					terms: { field: "high_value" },
+					aggs: {
+						lengths: { terms: { field: "status.length" } },
+						examples: { top_hits: {} },
+					},
+				},
+			},
+		});
+		type Result = TypedSearchResponse<typeof request, CustomIndexes>;
+		type Bucket = Result["aggregations"]["groups"]["buckets"][number];
+		expectTypeOf<Bucket["key"]>().toEqualTypeOf<0 | 1>();
+		expectTypeOf<
+			Bucket["lengths"]["buckets"][number]["key"]
+		>().toEqualTypeOf<number>();
+		expectTypeOf<
+			Bucket["examples"]["hits"]["hits"][number]["_source"]
+		>().toEqualTypeOf<CustomIndexes["orders"]>();
+	});
+
 	test("metadata preserves missing derivative results", () => {
 		type Result = TestAggregationOutput<
 			"demo",

@@ -23,6 +23,7 @@ import type {
 	StoredField,
 	WithUrlSource,
 } from "../types/requested-fields";
+import type { AggregationIndexes } from "../types/runtime-fields";
 
 // NOTE: A mapping may not store all requested fields.
 type StoredFieldsResult<
@@ -140,6 +141,6 @@ export type TypedSearchResponse<
 				ElasticsearchOutputFields<Query, E, Index, "fields">,
 				ExtractScriptFieldsKeys<Query>,
 				StoredFieldsResult<Query, E, Index>,
-				AggregationOutputs<Query, Query, E, Index>
+				AggregationOutputs<Query, Query, AggregationIndexes<Query, E>, Index>
 			>
 		: `Index '${Index}' not found`;

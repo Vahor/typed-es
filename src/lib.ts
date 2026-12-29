@@ -36,6 +36,7 @@ import type {
 	PartialSource,
 	WithUrlSource,
 } from "./types/requested-fields";
+import type { SourceIndexes } from "./types/runtime-fields";
 import type {
 	InverseWildcardSearch,
 	WildcardSearch,
@@ -355,7 +356,7 @@ type AggregationOutputMap<
 	stats: Metric.Stats<E, Index, Agg>;
 	string_stats: Metric.StringStats<E, Index, Agg>;
 	t_test: Metric.TTest<E, Index, Agg>;
-	top_hits: Metric.TopHits<BaseQuery, E, Index, Agg>;
+	top_hits: Metric.TopHits<BaseQuery, SourceIndexes<E>, Index, Agg>;
 	top_metrics: Metric.TopMetrics<E, Index, Agg>;
 	weighted_avg: Metric.WeightedAvg<E, Index, Agg>;
 	// Pipeline aggregations
