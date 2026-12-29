@@ -112,13 +112,13 @@ type BucketSortSize<Children> = {
 		: never;
 }[keyof Children];
 
-// NOTE: `AtMostN` stops at the first literal limit it reaches.
+// NOTE: `bucket_sort` stops at the smaller of the size and the parent length.
 type SortedBuckets<Buckets extends readonly unknown[], Size extends number> = [
 	Size,
 ] extends [never]
-	? AtMostN<Buckets[number], Buckets["length"]>
+	? BoundedArray<Buckets[number], Buckets["length"]>
 	: Size extends number
-		? AtMostN<
+		? BoundedArray<
 				Buckets[number],
 				number extends Size
 					? Buckets["length"]
@@ -150,7 +150,7 @@ export type KeyedArrayToObject<O> = O extends readonly { key: string }[]
 	: never;
 
 // NOTE: Large tuples can exceed the compiler’s recursion limit.
-export type AtMostN<
+type BoundedArray<
 	T,
 	N extends number,
 	R extends T[] = [],
@@ -161,7 +161,11 @@ export type AtMostN<
 		? Result | R
 		: R["length"] extends 64
 			? T[]
-			: AtMostN<T, N, [T, ...R], Result | R>;
+			: BoundedArray<T, N, [T, ...R], Result | R>;
+
+export type AtMostN<T, N extends number> = N extends number
+	? BoundedArray<T, N>
+	: never;
 
 export type SeparatedString<
 	Sep extends string,

@@ -7,6 +7,19 @@ import type { AtMostN } from "../../../src/types/helpers";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("VariableWidthHistogram Aggregations", () => {
+	test("allows up to three buckets when the requested limit is 1 or 3", () => {
+		type Result = TestAggregationOutput<
+			"demo",
+			{
+				prices: {
+					variable_width_histogram: { field: "price"; buckets: 1 | 3 };
+				};
+			}
+		>["aggregations"]["prices"]["buckets"];
+
+		expectTypeOf<Result["length"]>().toEqualTypeOf<0 | 1 | 2 | 3>();
+	});
+
 	test("default to at most ten buckets", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
