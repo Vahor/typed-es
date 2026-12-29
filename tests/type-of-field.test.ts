@@ -14,6 +14,18 @@ describe("TypeOfField", () => {
 		>().toEqualTypeOf<number>();
 	});
 
+	test("`_all` combines nested field types across named indexes", () => {
+		type Indexes = {
+			orders: { item: { id: string } };
+			products: { item: { id: number } };
+			reviews: { rating: number };
+			0: { item: { id: boolean } };
+		};
+		expectTypeOf<TypeOfField<"item.id", Indexes, "_all">>().toEqualTypeOf<
+			string | number
+		>();
+	});
+
 	test("handle simple fields", () => {
 		type Value = TypeOfField<"id", CustomIndexes, "orders">;
 		type Expected = CustomIndexes["orders"]["id"];
