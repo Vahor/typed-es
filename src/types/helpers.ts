@@ -58,14 +58,13 @@ export type ToString<T> = T extends string | number | boolean | undefined | null
 					? "any"
 					: "unknown";
 
-export type IsCompatible<Actual, Expected> =
-	IsNever<Actual> extends true
+export type IsCompatible<Actual, Expected> = [Actual] extends [never]
+	? true
+	: Actual extends Expected
 		? true
-		: Actual extends Expected
+		: Expected extends Actual
 			? true
-			: Expected extends Actual
-				? true
-				: false;
+			: false;
 
 export type ToDecimal<N extends number> = number extends N
 	? `${number}`
