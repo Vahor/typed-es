@@ -40,6 +40,30 @@ describe("Moving Percentiles Pipeline Aggregation", () => {
 		}>();
 	});
 
+	test("fails when `window` is omitted", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				my_date_histo: {
+					date_histogram: { field: "date"; calendar_interval: "1M" };
+					aggs: {
+						the_percentile: {
+							percentiles: { field: "price"; percents: [1.0, 99.0] };
+						};
+						the_movperc: {
+							moving_percentiles: {
+								buckets_path: "the_percentile";
+							};
+						};
+					};
+				};
+			}
+		>;
+		expectTypeOf<
+			Aggregations["aggregations"]["my_date_histo"]["buckets"][number]["the_movperc"]
+		>().toEqualTypeOf<never>();
+	});
+
 	test("inherits sorted keys from unkeyed percentiles", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",

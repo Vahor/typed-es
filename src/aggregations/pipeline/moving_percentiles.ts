@@ -13,7 +13,7 @@ export type MovingPercentiles<
 	Index extends string,
 	Agg,
 > = Agg extends {
-	moving_percentiles: { buckets_path: infer BucketPath };
+	moving_percentiles: { buckets_path: infer BucketPath; window: number };
 }
 	? BucketPath extends keyof SiblingAggregations
 		? Percentiles<E, Index, SiblingAggregations[BucketPath]> | undefined
