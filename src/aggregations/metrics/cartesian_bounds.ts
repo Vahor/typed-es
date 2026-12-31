@@ -1,4 +1,5 @@
 import type { ElasticsearchIndexes } from "../..";
+import type { EsPoint, EsShape } from "../../types/fields";
 import type { SpatialFieldResult } from "../../types/spatial-field";
 
 /**
@@ -29,6 +30,7 @@ export type CartesianBounds<
 					};
 				};
 			},
-			Field
+			Field,
+			EsPoint | EsShape
 		>
 	: never;

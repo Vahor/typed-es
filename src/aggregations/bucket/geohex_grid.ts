@@ -1,4 +1,5 @@
 import type { AppendSubAggs, ElasticsearchIndexes, SearchRequest } from "../..";
+import type { EsPoint, EsShape } from "../../types/fields";
 import type { PrettyArray, RangeInclusive } from "../../types/helpers";
 import type { SpatialFieldResult } from "../../types/spatial-field";
 import type {
@@ -41,6 +42,7 @@ export type GeoHexGrid<
 				GetPrecision<Precision>,
 				"an integer from 0 to 15"
 			>,
-			Field
+			Field,
+			EsPoint | EsShape
 		>
 	: never;

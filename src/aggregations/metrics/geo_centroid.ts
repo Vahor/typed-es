@@ -1,4 +1,5 @@
 import type { ElasticsearchIndexes } from "../..";
+import type { EsPoint, EsShape } from "../../types/fields";
 import type { SpatialFieldResult } from "../../types/spatial-field";
 
 /**
@@ -24,6 +25,7 @@ export type GeoCentroid<
 				};
 				count: number;
 			},
-			Field
+			Field,
+			EsPoint | EsShape
 		>
 	: never;
