@@ -10,7 +10,8 @@ export type Rate<
 	Agg,
 > = Agg extends {
 	rate: {
-		unit: string;
+		// NOTE: `unit` defaults to the parent `date_histogram` interval.
+		unit?: string;
 		field?: infer Field extends string;
 	};
 }

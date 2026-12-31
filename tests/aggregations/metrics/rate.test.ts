@@ -75,6 +75,40 @@ describe("Rate Aggregations", () => {
 		}>();
 	});
 
+	test("without unit (defaults to the parent date_histogram interval)", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				by_date: {
+					date_histogram: {
+						field: "date";
+						calendar_interval: "month";
+					};
+					aggs: {
+						my_rate: {
+							rate: {
+								field: "price";
+							};
+						};
+					};
+				};
+			}
+		>;
+		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
+			by_date: {
+				buckets: Array<{
+					key_as_string: string;
+					key: number;
+					doc_count: number;
+					my_rate: {
+						value: number;
+						value_as_string?: string;
+					};
+				}>;
+			};
+		}>();
+	});
+
 	test("infers a rate and numeric month key per composite bucket", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
