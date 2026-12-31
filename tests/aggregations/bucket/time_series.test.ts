@@ -42,6 +42,27 @@ describe("Time Series Bucket Aggregation", () => {
 		}>();
 	});
 
+	test("defaults to a keyed map when `keyed` is omitted", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				ts: { time_series: {} };
+			}
+		>;
+
+		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
+			ts: {
+				buckets: Record<
+					string,
+					{
+						key: TimeSeriesKey;
+						doc_count: number;
+					}
+				>;
+			};
+		}>();
+	});
+
 	test("with nested aggregations", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
