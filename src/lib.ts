@@ -694,6 +694,7 @@ export type OverwrittenSearchRequestFields =
 	| ReadonlyRequestFields
 	| "collapse"
 	| "script_fields"
+	| "stored_fields"
 	| "track_total_hits"
 	| "rest_total_hits_as_int";
 
