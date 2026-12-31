@@ -89,6 +89,8 @@ type OverrideSearchResponse<
  * @template Query - The input query type
  * @template E - Elasticsearch index map
  * @template Index - The index string (defaulted via RequestedIndex<Query>)
+ *
+ * @see {@link https://www.elastic.co/docs/api/elasticsearch/operation/operation-search | Elasticsearch API documentation}
  */
 export type TypedSearchResponse<
 	Query extends SearchRequest,

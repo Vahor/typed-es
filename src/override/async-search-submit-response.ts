@@ -15,6 +15,8 @@ import type { TypedSearchResponse } from "./search-response";
  * @template Query - The input query type
  * @template E - Elasticsearch index map
  * @template Index - The index string (defaulted via RequestedIndex<Query>)
+ *
+ * @see {@link https://www.elastic.co/docs/api/elasticsearch/operation/operation-async-search-submit | Elasticsearch API documentation}
  */
 export type TypedAsyncSearchSubmitResponse<
 	Query extends SearchRequest,
