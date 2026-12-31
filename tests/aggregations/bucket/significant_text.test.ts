@@ -31,6 +31,36 @@ describe("Significant Text Aggregations", () => {
 		}>();
 	});
 
+	test("does not infer child aggregations (unsupported by `significant_text`)", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				significant_products: {
+					significant_text: {
+						field: "entity_id";
+					};
+					aggs: {
+						avg_score: {
+							avg: { field: "score" };
+						};
+					};
+				};
+			}
+		>;
+
+		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
+			significant_products: {
+				doc_count: number;
+				buckets: Array<{
+					key: string;
+					doc_count: number;
+					score: number;
+					bg_count: number;
+				}>;
+			};
+		}>();
+	});
+
 	test("fails when using an invalid field", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",

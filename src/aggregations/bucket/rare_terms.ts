@@ -12,7 +12,7 @@ export type RareTerms<
 	Index extends string,
 	Agg,
 > = Agg extends {
-	rare_terms: { field?: infer Field extends string; script?: unknown };
+	rare_terms: { field: infer Field extends string };
 }
 	? AggregationFieldResult<
 			E,
