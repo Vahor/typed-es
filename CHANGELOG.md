@@ -1,5 +1,30 @@
 # @vahor/typed-es
 
+## 1.1.1
+
+### Patch Changes
+
+- [#681](https://github.com/Vahor/typed-es/pull/681) [`f3aabf6`](https://github.com/Vahor/typed-es/commit/f3aabf64f1e37bc80d46a8bb3cad693f459f4d60) Thanks [@Vahor](https://github.com/Vahor)! - Add missing `@see` links to the Elasticsearch documentation on `Function` (avg, sum, min, max, value_count, cardinality), `TypedMsearchRequest`, `TypedMSearchResponse`, `TypedAsyncSearchSubmitResponse`, `TypedAsyncSearchGetResponse`, `TypedSearchResponse`, `SearchRequest` and `TypedSearchRequest`.
+
+- [#678](https://github.com/Vahor/typed-es/pull/678) [`1f294dd`](https://github.com/Vahor/typed-es/commit/1f294dd1bafcb66ef8b42179e40dc82aafb25d42) Thanks [@Vahor](https://github.com/Vahor)! - Fix bucket aggregation inference to match the Elasticsearch documentation:
+  
+  - `time_series` now infers a keyed map when `keyed` is omitted, matching the documented default (`keyed: true`). Explicit `keyed: false` still infers an array, and a dynamic `boolean` infers both shapes.
+  - `rare_terms` now requires `field`, as documented. Queries without a field infer `never` instead of a silent result.
+  - `significant_text` no longer infers child aggregations in its buckets, which Elasticsearch does not support.
+
+- [#680](https://github.com/Vahor/typed-es/pull/680) [`9da398d`](https://github.com/Vahor/typed-es/commit/9da398d3d3f96dd8f038f6d3d225ca9a9baaa6e7) Thanks [@Vahor](https://github.com/Vahor)! - Fix field validation to match the Elasticsearch documentation:
+  
+  - `rate` no longer requires `unit`: it defaults to the parent `date_histogram` interval, and queries without it now infer a result instead of `never`.
+  - `weighted_avg` rejects multi-valued `weight` fields (Elasticsearch aborts the search), while multi-valued `value` fields remain supported.
+  - `cartesian_bounds`, `geo_bounds`, `geo_centroid`, `geohash_grid`, `geohex_grid` and `geotile_grid` now reject non-spatial fields (for example numeric fields) with a type diagnostic, like `cartesian_centroid` already did.
+
+- [#679](https://github.com/Vahor/typed-es/pull/679) [`aa5c016`](https://github.com/Vahor/typed-es/commit/aa5c016bc42d44449b0fd7a701ca31e9a925f26a) Thanks [@Vahor](https://github.com/Vahor)! - Fix pipeline aggregation inference to match the Elasticsearch documentation:
+  
+  - `moving_fn` results are no longer typed `| undefined`: the documentation shows the key always present, with `value: null` when the window cannot be computed.
+  - `moving_percentiles` now requires `window`, as documented. Queries without it infer `never` instead of a silent result.
+
+- [#682](https://github.com/Vahor/typed-es/pull/682) [`b498b41`](https://github.com/Vahor/typed-es/commit/b498b414b37eb322fa5565f6408ea5c99b5d9522) Thanks [@Vahor](https://github.com/Vahor)! - `stored_fields` can no longer be reassigned after `typedEs()`, keeping the inferred `_source` in sync with the request.
+
 ## 1.1.0
 
 ### Upgrade notes
