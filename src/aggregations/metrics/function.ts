@@ -39,6 +39,17 @@ type FunctionOutput<
 	? AggregationFieldTypeResult<E, Index, Agg, number, Result, Field>
 	: AggregationFieldResult<E, Index, Agg, Result, Field>;
 
+/**
+ * Single-value metrics: `avg`, `sum`, `min`, `max`, `value_count` and
+ * `cardinality`.
+ *
+ * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation
+ * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-sum-aggregation
+ * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-min-aggregation
+ * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-max-aggregation
+ * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation
+ * @see https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-cardinality-aggregation
+ */
 export type Function<
 	E extends ElasticsearchIndexes,
 	Index extends string,

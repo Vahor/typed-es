@@ -758,6 +758,9 @@ type SearchFiltersAndAggregations = {
 	aggregations?: SearchAggregations;
 };
 
+/**
+ * @see {@link https://www.elastic.co/docs/api/elasticsearch/operation/operation-search | Elasticsearch API documentation}
+ */
 export type SearchRequest = SearchFiltersAndAggregations &
 	Pick<
 		estypes.SearchRequest,
@@ -818,6 +821,8 @@ type TypedSearchRequestForIndex<
  * // `typedEs` flags `brand` in the source list.
  * // typedEs(client, { index: "products", _source: ["brand"] });
  * ```
+ *
+ * @see {@link https://www.elastic.co/docs/api/elasticsearch/operation/operation-search | Elasticsearch API documentation}
  */
 export type TypedSearchRequest<Indexes extends ElasticsearchIndexes> =
 	SearchFiltersAndAggregations & {

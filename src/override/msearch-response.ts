@@ -43,6 +43,9 @@ type ExtractAllPairs<Data> = Data extends readonly [
 			: Array<PairFromSearchItem<UnionToIntersection<T>>>
 		: [];
 
+/**
+ * @see {@link https://www.elastic.co/docs/api/elasticsearch/operation/operation-msearch | Elasticsearch API documentation}
+ */
 export type TypedMsearchRequest<Indexes extends ElasticsearchIndexes> = Omit<
 	estypes.MsearchRequest,
 	"index" | "searches"
@@ -97,6 +100,9 @@ type TypedMSearchResponseForPair<
 		: never
 	: never;
 
+/**
+ * @see {@link https://www.elastic.co/docs/api/elasticsearch/operation/operation-msearch | Elasticsearch API documentation}
+ */
 export type TypedMSearchResponse<
 	Query extends TypedMsearchRequest<E>,
 	E extends ElasticsearchIndexes,
