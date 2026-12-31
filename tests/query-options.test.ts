@@ -152,5 +152,14 @@ describe("Query Options", () => {
 			});
 			query.timeout = "10s";
 		});
+
+		test("stored_fields cannot be reassigned", () => {
+			const query = typedEs(client, {
+				index: "demo",
+			});
+			// @ts-expect-error `stored_fields` is overwritten by the lib to
+			// keep the inferred `_source` in sync with the request.
+			query.stored_fields = ["score"];
+		});
 	});
 });
