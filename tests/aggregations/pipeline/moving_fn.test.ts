@@ -29,9 +29,7 @@ describe("Moving Function Pipeline Aggregation", () => {
 					key: number;
 					doc_count: number;
 					the_sum: { value: number; value_as_string?: string };
-					the_movfn:
-						| undefined
-						| { value: number | null; value_as_string?: string };
+					the_movfn: { value: number | null; value_as_string?: string };
 				}>;
 			};
 		}>();
