@@ -1,8 +1,10 @@
 import { describe, expectTypeOf, test } from "bun:test";
 import type {
 	InvalidFieldInAggregation,
+	InvalidFieldTypeInAggregation,
 	InvalidPropertyTypeInAggregation,
 } from "../../../src/index";
+import type { EsPoint, EsShape } from "../../../src/types/fields";
 import type { RangeInclusive } from "../../../src/types/helpers";
 import type { TestAggregationOutput } from "../../shared";
 
@@ -99,6 +101,28 @@ describe("GeoHexGrid Aggregations", () => {
 				30,
 				RangeInclusive<0, 15>,
 				"an integer from 0 to 15"
+			>;
+		}>();
+	});
+
+	test("fails when using an invalid field type", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				invalid_stats: {
+					geohex_grid: {
+						field: "score";
+					};
+				};
+			}
+		>;
+		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
+			invalid_stats: InvalidFieldTypeInAggregation<
+				"score",
+				"demo",
+				Aggregations["input"]["invalid_stats"],
+				number,
+				EsPoint | EsShape
 			>;
 		}>();
 	});

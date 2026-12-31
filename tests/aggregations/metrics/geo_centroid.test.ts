@@ -1,5 +1,9 @@
 import { describe, expectTypeOf, test } from "bun:test";
-import type { InvalidFieldInAggregation } from "../../../src/index";
+import type {
+	InvalidFieldInAggregation,
+	InvalidFieldTypeInAggregation,
+} from "../../../src/index";
+import type { EsPoint, EsShape } from "../../../src/types/fields";
 import type { TestAggregationOutput } from "../../shared";
 
 describe("Geo Centroid Aggregation", () => {
@@ -56,6 +60,28 @@ describe("Geo Centroid Aggregation", () => {
 					};
 				}>;
 			};
+		}>();
+	});
+
+	test("fails when using an invalid field type", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				invalid_stats: {
+					geo_centroid: {
+						field: "score";
+					};
+				};
+			}
+		>;
+		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
+			invalid_stats: InvalidFieldTypeInAggregation<
+				"score",
+				"demo",
+				Aggregations["input"]["invalid_stats"],
+				number,
+				EsPoint | EsShape
+			>;
 		}>();
 	});
 

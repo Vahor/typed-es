@@ -95,6 +95,33 @@ describe("WeightedAvg Aggregations", () => {
 		}>();
 	});
 
+	test("fails when the weight field is multi-valued", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				invalid_stats: {
+					weighted_avg: {
+						value: {
+							field: "score";
+						};
+						weight: {
+							field: "score_array";
+						};
+					};
+				};
+			}
+		>;
+		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
+			invalid_stats: InvalidFieldTypeInAggregation<
+				"score_array",
+				"demo",
+				Aggregations["input"]["invalid_stats"],
+				Array<number>,
+				number
+			>;
+		}>();
+	});
+
 	test("fails when using an invalid field (weight)", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",

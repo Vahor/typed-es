@@ -1,9 +1,11 @@
 import { describe, expectTypeOf, test } from "bun:test";
 import type {
 	InvalidFieldInAggregation,
+	InvalidFieldTypeInAggregation,
 	InvalidPropertyTypeInAggregation,
 } from "../../../src/index";
 import type { TypedSearchResponse } from "../../../src/override/search-response";
+import type { EsPoint, EsShape } from "../../../src/types/fields";
 import type { RangeInclusive } from "../../../src/types/helpers";
 import type { TestAggregationOutput } from "../../shared";
 
@@ -119,6 +121,28 @@ describe("Geotile Aggregations", () => {
 		expectTypeOf<
 			Aggregations["aggregations"]["invalid_stats"]
 		>().toEqualTypeOf<"Property 'precision' expects an integer from 0 to 29, got 30">();
+	});
+
+	test("fails when using an invalid field type", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				invalid_stats: {
+					geotile_grid: {
+						field: "score";
+					};
+				};
+			}
+		>;
+		expectTypeOf<Aggregations["aggregations"]>().toEqualTypeOf<{
+			invalid_stats: InvalidFieldTypeInAggregation<
+				"score",
+				"demo",
+				Aggregations["input"]["invalid_stats"],
+				number,
+				EsPoint | EsShape
+			>;
+		}>();
 	});
 
 	test("fails when using an invalid field", () => {
