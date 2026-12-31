@@ -31,6 +31,9 @@ export type WeightedAvg<
 			{
 				value: number | null;
 				value_as_string?: string;
-			}
+			},
+			// NOTE: `weight` rejects multi-valued fields (the search aborts),
+			// so the array item is not unwrapped for the weight check.
+			false
 		>
 	: never;

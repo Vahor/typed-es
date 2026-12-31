@@ -75,8 +75,12 @@ type AggregationFieldTypeCheckResult<
 	Result,
 	//
 	Value = TypeOfField<Field, E, Index>,
+	Unwrap extends boolean = true,
 > =
-	IsCompatible<NonNullable<ArrayItem<Value>>, Expected> extends true
+	IsCompatible<
+		Unwrap extends true ? NonNullable<ArrayItem<Value>> : NonNullable<Value>,
+		Expected
+	> extends true
 		? Result
 		: InvalidFieldTypeInAggregation<Field, Index, Aggregation, Value, Expected>;
 
@@ -111,6 +115,7 @@ export type AggregationTwoFieldTypeResult<
 	SecondField extends string,
 	SecondExpected,
 	Result,
+	SecondUnwrap extends boolean = true,
 > = AggregationFieldResult<
 	E,
 	Index,
@@ -131,7 +136,9 @@ export type AggregationTwoFieldTypeResult<
 				Aggregation,
 				SecondField,
 				SecondExpected,
-				Result
+				Result,
+				TypeOfField<SecondField, E, Index>,
+				SecondUnwrap
 			>
 		>,
 		SecondField
