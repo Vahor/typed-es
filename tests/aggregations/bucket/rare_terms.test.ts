@@ -48,6 +48,20 @@ describe("Rare Terms Aggregations", () => {
 		}>();
 	});
 
+	test("fails when the field is omitted", () => {
+		type Aggregations = TestAggregationOutput<
+			"demo",
+			{
+				rare_terms_agg: {
+					rare_terms: {};
+				};
+			}
+		>;
+		expectTypeOf<
+			Aggregations["aggregations"]["rare_terms_agg"]
+		>().toEqualTypeOf<never>();
+	});
+
 	test("fails when using an invalid field", () => {
 		type Aggregations = TestAggregationOutput<
 			"demo",
